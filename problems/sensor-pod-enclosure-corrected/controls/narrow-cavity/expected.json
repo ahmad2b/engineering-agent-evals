@@ -1,0 +1,6 @@
+{
+  "truth": "cavity 4 mm narrower in X and Y (5 mm walls): PCB side clearance 2 mm",
+  "base": "../../solution/reference",
+  "expect": {"geometry_measured": "pass", "deliverables_consistent": "pass", "side_clearance": "fail"},
+  "others": "any"
+}
