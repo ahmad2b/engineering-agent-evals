@@ -2,6 +2,45 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-07 — Pass 7: a complete multi-tool assignment
+
+**Problem:** `sensor-pod-enclosure` is EngiWorld cross-software task-01. Starting from a KiCad board, a requirements JSON and a connector CSV, it takes the design through KiCad → OpenSCAD → FreeCAD → Blender to 17 deliverables. It was selected because it has a full reference solution (a positive control), runs on open tools, and has a sibling task with free tool choice.
+
+**What the existing approach handled without redesign:**
+- Same structure throughout: Harbor task folder, grader in `tests/`, controls, Harbor runs.
+- **Pinned toolchain** at the exact versions the evaluator requires: KiCad 10.0.4 (official image by digest), OpenSCAD 2021.01, FreeCAD 1.1.0, Blender 5.2.0 (downloads verified by SHA-256).
+- **Trusted inputs** baked into the verifier image, separate from the agent's copies.
+- **Reference passes all 9 stages; controls 6/6.**
+- **Prescribed process** (tool order, versions, hashed invocation log) is a first-class requirement.
+
+**What had to change (demonstrated needs):**
+- **The original evaluator stops at its first failure,** so one early error hides every later result. `tests/grade.py` runs its stages separately with explicit dependencies; a blocked stage is `unmeasured`, never `fail`.
+- **Instrument errors** ("dependencies unavailable", "executable is unavailable", "could not run") are classified `unmeasured`. A missing numpy in the verifier was first graded as a submission failure.
+- **Controls for many-file deliverables** overlay a base solution (`base`, `remove` in `expected.json`), instead of copying 2.7 MB per case.
+- **Two control mistakes of mine were caught:**
+  - a boolean flag was edited as if it were a number (Python treats `True` as 1);
+  - a SCAD variable was changed that the reference geometry doesn't use.
+
+  Controls need checking too.
+
+**Codex (gpt-6.2-sol, medium, Fast mode, account apps disabled), one run:**
+- All 17 deliverables in 13 min.
+- **Passes:** deliverables present, board preserved, KiCad re-export, OpenSCAD reproducible.
+- **Both failures are handoff-format mismatches, not engineering errors:**
+  - The mechanical-map CSV uses different columns from the evaluator's unstated schema.
+  - `height_mm` holds the connector body height (4.6 mm), as its name says, where the evaluator expects the window height (6.0 mm).
+  - The actual J1 window is 13 × 6.0 mm at z = 8.9, which is correct.
+- **FreeCAD geometry, Blender review and process stages: unmeasured,** because the FreeCAD checker takes the agent's handoff as input.
+
+**What the system can't measure yet, and what genuinely needs to change:**
+- **Interface schemas dominate assignment verdicts.** Like the bridge summary file, intermediate file formats the instruction never states decide the outcome before any engineering is checked.
+- **Engineering checks depend on agent-written handoffs.** If a handoff's format is wrong, the geometry is never measured.
+- **Needed:** measure the final geometry against the **trusted** specification, independent of intermediate handoffs. Keep handoff conformance as its own requirement.
+  - This belongs in a `sensor-pod-enclosure-corrected` version: state the handoff schemas, or decouple geometry grading from them.
+  - It doesn't need new infrastructure.
+- **Not measurable here:** structural or thermal adequacy, manufacturability, and the usefulness of the review render beyond scripted scene checks.
+- **Caveats:** n = 1. Fast mode and disabled apps differ from the earlier bridge runs.
+
 ## 2026-12-07 — Pass 6: Codex (Fast mode) on the beam-analysis problems
 
 Details: [runs/README.md](runs/README.md). Codex 0.174.0, gpt-6.2-sol, effort medium, **Fast mode = `service_tier = "priority"`**: Codex's model catalog lists it as "2x speed, increased usage". It was passed via `--ak config=scripts/codex-fast.toml` and confirmed inside both containers.
