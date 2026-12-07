@@ -1,0 +1,7 @@
+valid variant      max vol err  original  tol 0.1%  tol 0.25%  tol 0.5%
+exact_brep             0.0000%      True      True       True      True
+hole_polygon_64        0.0084%      True      True       True      True
+hole_polygon_30        0.0381%      True      True       True      True
+hole_polygon_18        0.1053%      True     False       True      True
+mesh_tol_0.01mm        0.0086%      True      True       True      True
+mesh_tol_0.1mm         0.0086%      True      True       True      True
