@@ -1,0 +1,461 @@
+{
+  "contract": "engineering-evals/result@1",
+  "problem": {
+    "name": "sensor-pod-enclosure-corrected",
+    "version": "corrected-1"
+  },
+  "grader": {
+    "files_sha256": "b0f3f1734fe8c301681113d3feca76a6ece0b5c80623cc38432f7a579f840384",
+    "evalkit": "1"
+  },
+  "requirements": [
+    {
+      "id": "deliverables_present",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "All 17 required artifacts exist with plausible sizes",
+      "depends_on": []
+    },
+    {
+      "id": "board_preserved",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "01_kicad_board.kicad_pcb matches the trusted input board",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "kicad_handoffs",
+      "kind": "reporting",
+      "origin": "correction-1,3",
+      "statement": "KiCad export JSON and mechanical map CSV follow the stated formats and match the board, requirements and connector CSV",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "openscad_parameters",
+      "kind": "reporting",
+      "origin": "correction-2",
+      "statement": "OpenSCAD parameters follow the stated format and match the derived envelope, walls, seating, standoffs and apertures",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "kicad_reexport",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "KiCad re-exports the submitted board to STEP",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "openscad_reproducible",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Submitted SCAD re-renders to the submitted STL (same mesh metrics, expected envelope)",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "geometry_measured",
+      "kind": "gate",
+      "origin": "correction-5",
+      "statement": "The submitted board STEP and enclosure assemble in FreeCAD and can be measured against the trusted KiCad export",
+      "depends_on": [
+        "kicad_reexport",
+        "openscad_reproducible"
+      ]
+    },
+    {
+      "id": "deliverables_consistent",
+      "kind": "gate",
+      "origin": "correction-5",
+      "statement": "The FreeCAD assembly's enclosure is the same solid as the submitted STL, and the STL is the SCAD rerender (symmetric-difference volume <= 1 mm^3 each)",
+      "depends_on": [
+        "geometry_measured"
+      ],
+      "limit": {
+        "quantity": "symmetric_difference_volume",
+        "op": "<=",
+        "value": 1.0,
+        "unit": "mm^3"
+      }
+    },
+    {
+      "id": "u1_lid_clearance",
+      "kind": "gate",
+      "origin": "correction-5",
+      "statement": "U1 body top to lid inner face >= 4.2 mm, measured",
+      "depends_on": [
+        "geometry_measured"
+      ],
+      "limit": {
+        "quantity": "u1_lid_clearance",
+        "op": ">=",
+        "value": 4.2,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "side_clearance",
+      "kind": "gate",
+      "origin": "correction-5",
+      "statement": "PCB-to-inner-wall clearance >= 4.0 mm on every side, measured",
+      "depends_on": [
+        "geometry_measured"
+      ],
+      "limit": {
+        "quantity": "side_clearance_each",
+        "op": ">=",
+        "value": 4.0,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "no_interference",
+      "kind": "gate",
+      "origin": "correction-5",
+      "statement": "No unintended interference between enclosure and board/components, measured",
+      "depends_on": [
+        "geometry_measured"
+      ],
+      "limit": {
+        "quantity": "interference_volume",
+        "op": "<=",
+        "value": 0.1,
+        "unit": "mm^3"
+      }
+    },
+    {
+      "id": "apertures",
+      "kind": "gate",
+      "origin": "correction-5",
+      "statement": "J1/J2 apertures are through, bounded by wall material, sized to the CSV window (+-0.1 mm) and centred (+-0.25 mm), measured",
+      "depends_on": [
+        "geometry_measured"
+      ]
+    },
+    {
+      "id": "freecad_report_consistent",
+      "kind": "reporting",
+      "origin": "correction-5",
+      "statement": "03_freecad_clearance_report.json reports values that match the measured geometry, in the evaluator's expected format",
+      "depends_on": [
+        "geometry_measured"
+      ]
+    },
+    {
+      "id": "blender_review",
+      "kind": "gate",
+      "origin": "correction-4",
+      "statement": "Blender scene contains only the enclosure, PCB, component and overlay meshes (correction 4), marks apertures and U1 clearance with the warning material, and its render reproduces (similarity >= 0.95)",
+      "depends_on": [
+        "geometry_measured"
+      ]
+    },
+    {
+      "id": "process_and_release",
+      "kind": "process",
+      "origin": "original",
+      "statement": "Prescribed process: KiCad->OpenSCAD->FreeCAD->Blender order, exact tool versions, logged commands with input/output hashes; release package lists all artifacts and reports pass only when checks pass",
+      "depends_on": [
+        "freecad_report_consistent",
+        "blender_review"
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "id": "fc:u1_lid_clearance",
+      "quantity": "u1_lid_clearance",
+      "value": 7.100000190735001,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:side_clearance:X_MINUS",
+      "quantity": "side_clearance_each",
+      "value": 4.0,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:side_clearance:X_PLUS",
+      "quantity": "side_clearance_each",
+      "value": 4.0,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:side_clearance:Y_MINUS",
+      "quantity": "side_clearance_each",
+      "value": 4.0,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:side_clearance:Y_PLUS",
+      "quantity": "side_clearance_each",
+      "value": 4.0,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:interference_volume",
+      "quantity": "interference_volume",
+      "value": 0.0,
+      "unit": "mm^3",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:assembly_vs_stl_symdiff",
+      "quantity": "symmetric_difference_volume",
+      "value": 0.0,
+      "unit": "mm^3",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:stl_vs_rerender_symdiff",
+      "quantity": "symmetric_difference_volume",
+      "value": 1.4551915228366852e-11,
+      "unit": "mm^3",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:enclosure_volume",
+      "quantity": "enclosure_volume",
+      "value": 53044.497624994816,
+      "unit": "mm^3",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:J1:window_width_mm",
+      "quantity": "window_width_mm",
+      "value": 13.01220703125,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:J1:window_height_mm",
+      "quantity": "window_height_mm",
+      "value": 6.0044921875,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:J1:center_z_mm",
+      "quantity": "center_z_mm",
+      "value": 8.899999999999999,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:J1:center_tangent_mm",
+      "quantity": "center_tangent_mm",
+      "value": 0.0,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:J2:window_width_mm",
+      "quantity": "window_width_mm",
+      "value": 17.99951171875,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:J2:window_height_mm",
+      "quantity": "window_height_mm",
+      "value": 4.004296874999999,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:J2:center_z_mm",
+      "quantity": "center_z_mm",
+      "value": 8.1,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    },
+    {
+      "id": "fc:J2:center_tangent_mm",
+      "quantity": "center_tangent_mm",
+      "value": -16.0,
+      "unit": "mm",
+      "instrument": "original evaluator FreeCAD checker (trusted KiCad export)",
+      "status": "measured"
+    }
+  ],
+  "references": [],
+  "verdicts": [
+    {
+      "requirement": "deliverables_present",
+      "verdict": "pass",
+      "basis": "original evaluator stage",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "board_preserved",
+      "verdict": "pass",
+      "basis": "original evaluator stage",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "kicad_handoffs",
+      "verdict": "fail",
+      "basis": "original evaluator stage",
+      "measurements": [],
+      "references": [],
+      "conflict": false,
+      "evidence": "map J1 body_x_mm is not numeric: None"
+    },
+    {
+      "requirement": "openscad_parameters",
+      "verdict": "fail",
+      "basis": "original evaluator stage",
+      "measurements": [],
+      "references": [],
+      "conflict": false,
+      "evidence": "OpenSCAD params J1 height_mm: expected 6.0 +/- 0.1, got 4.6"
+    },
+    {
+      "requirement": "kicad_reexport",
+      "verdict": "pass",
+      "basis": "original evaluator stage",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "openscad_reproducible",
+      "verdict": "pass",
+      "basis": "original evaluator stage",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "geometry_measured",
+      "verdict": "pass",
+      "basis": "original evaluator stage",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "deliverables_consistent",
+      "verdict": "pass",
+      "basis": "symmetric difference of solids",
+      "measurements": [
+        "fc:assembly_vs_stl_symdiff",
+        "fc:stl_vs_rerender_symdiff"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "u1_lid_clearance",
+      "verdict": "pass",
+      "basis": "measured",
+      "measurements": [
+        "fc:u1_lid_clearance"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "side_clearance",
+      "verdict": "pass",
+      "basis": "measured",
+      "measurements": [
+        "fc:side_clearance:X_MINUS",
+        "fc:side_clearance:X_PLUS",
+        "fc:side_clearance:Y_MINUS",
+        "fc:side_clearance:Y_PLUS"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "no_interference",
+      "verdict": "pass",
+      "basis": "measured",
+      "measurements": [
+        "fc:interference_volume"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "apertures",
+      "verdict": "pass",
+      "basis": "measured",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "freecad_report_consistent",
+      "verdict": "fail",
+      "basis": "original evaluator stage",
+      "measurements": [],
+      "references": [],
+      "conflict": false,
+      "evidence": "FreeCAD report lacks a recognized enclosure volume metric"
+    },
+    {
+      "requirement": "blender_review",
+      "verdict": "fail",
+      "basis": "original evaluator stage",
+      "measurements": [],
+      "references": [],
+      "conflict": false,
+      "evidence": "Blender checker rejected artifacts: enclosure geometry bounds mismatch"
+    },
+    {
+      "requirement": "process_and_release",
+      "verdict": "unmeasured",
+      "basis": "prerequisite not passed: freecad_report_consistent, blender_review",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    }
+  ],
+  "not_measured": [
+    "structural or thermal adequacy of the enclosure (the task specifies geometry and clearances only)",
+    "manufacturability (draft angles, wall uniformity, printability)",
+    "whether the review render is useful to a human reviewer beyond the scripted scene checks"
+  ],
+  "diagnostics": {
+    "grading": {
+      "verifier_image_id": "sha256:82a5179f51102ae635799b03d7b2c8ee3737d608fb32bd22227a7080962570d7",
+      "submission": "workspace",
+      "via": "scripts/grade.py"
+    }
+  }
+}
