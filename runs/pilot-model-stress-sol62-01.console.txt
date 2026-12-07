@@ -1,0 +1,301 @@
+⠋ 0/1 Running trials...                                          0:00:30 -:--:--╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ <repo>/.venv/lib/python3.12/site-packages/ │
+│ harbor/cli/jobs.py:2100 in start                                             │
+│                                                                              │
+│   2097 │   options.apply_defaults()                                          │
+│   2098 │   try:                                                              │
+│   2099 │   │   config = build_job_config(**options.arguments)                │
+│ ❱ 2100 │   │   return _execute_job(                                          │
+│   2101 │   │   │   config,                                                   │
+│   2102 │   │   │   diff_sources=options.arguments["diff_sources"],           │
+│   2103 │   │   │   print_config=options.arguments["print_config"],           │
+│                                                                              │
+│ <repo>/.venv/lib/python3.12/site-packages/ │
+│ harbor/cli/jobs.py:2454 in _execute_job                                      │
+│                                                                              │
+│   2451 │   # (when --upload is set) so everything stays on one event loop.   │
+│        See                                                                   │
+│   2452 │   # the long comment in `HarborHubUploadPlugin.on_job_end` for why  │
+│        this matters.                                                         │
+│   2453 │   try:                                                              │
+│ ❱ 2454 │   │   job, job_result = run_async(_run_job())                       │
+│   2455 │   except DATASET_RESOLUTION_ERRORS as exc:                          │
+│   2456 │   │   abort_dataset_resolution(console, exc, "No job was started.") │
+│   2457                                                                       │
+│                                                                              │
+│ <repo>/.venv/lib/python3.12/site-packages/ │
+│ harbor/cli/utils.py:164 in run_async                                         │
+│                                                                              │
+│   161 │   │   return asyncio.run(                                            │
+│   162 │   │   │   _with_command_cleanup(coro),                               │
+│       loop_factory=asyncio.ProactorEventLoop                                 │
+│   163 │   │   )                                                              │
+│ ❱ 164 │   return asyncio.run(_with_command_cleanup(coro))                    │
+│   165                                                                        │
+│   166                                                                        │
+│   167 def parse_kwargs(kwargs_list: list[str] | None) -> dict[str, Any]:     │
+│                                                                              │
+│ /usr/lib/python3.12/asyncio/runners.py:194 in run                            │
+│                                                                              │
+│   191 │   │   │   "asyncio.run() cannot be called from a running event       │
+│       loop")                                                                 │
+│   192 │                                                                      │
+│   193 │   with Runner(debug=debug, loop_factory=loop_factory) as runner:     │
+│ ❱ 194 │   │   return runner.run(main)                                        │
+│   195                                                                        │
+│   196                                                                        │
+│   197 def _cancel_all_tasks(loop):                                           │
+│                                                                              │
+│ /usr/lib/python3.12/asyncio/runners.py:118 in run                            │
+│                                                                              │
+│   115 │   │                                                                  │
+│   116 │   │   self._interrupt_count = 0                                      │
+│   117 │   │   try:                                                           │
+│ ❱ 118 │   │   │   return self._loop.run_until_complete(task)                 │
+│   119 │   │   except exceptions.CancelledError:                              │
+│   120 │   │   │   if self._interrupt_count > 0:                              │
+│   121 │   │   │   │   uncancel = getattr(task, "uncancel", None)             │
+│                                                                              │
+│ /usr/lib/python3.12/asyncio/base_events.py:687 in run_until_complete         │
+│                                                                              │
+│    684 │   │   if not future.done():                                         │
+│    685 │   │   │   raise RuntimeError('Event loop stopped before Future      │
+│        completed.')                                                          │
+│    686 │   │                                                                 │
+│ ❱  687 │   │   return future.result()                                        │
+│    688 │                                                                     │
+│    689 │   def stop(self):                                                   │
+│    690 │   │   """Stop running the event loop.                               │
+│                                                                              │
+│ <repo>/.venv/lib/python3.12/site-packages/ │
+│ harbor/cli/utils.py:149 in _with_command_cleanup                             │
+│                                                                              │
+│   146                                                                        │
+│   147 async def _with_command_cleanup[T](coro: Awaitable[T]) -> T:           │
+│   148 │   async with api_client_scope():                                     │
+│ ❱ 149 │   │   return await with_async_cleanup(coro)                          │
+│   150                                                                        │
+│   151                                                                        │
+│   152 def run_async[T](coro: Awaitable[T]) -> T:                             │
+│                                                                              │
+│ <repo>/.venv/lib/python3.12/site-packages/ │
+│ harbor/utils/async_cleanup.py:40 in with_async_cleanup                       │
+│                                                                              │
+│   37 │   │   async with stack:                                               │
+│   38 │   │   │   token = _exit_stack.set(stack)                              │
+│   39 │   │   │   try:                                                        │
+│ ❱ 40 │   │   │   │   return await coro                                       │
+│   41 │   │   │   finally:                                                    │
+│   42 │   │   │   │   _exit_stack.reset(token)                                │
+│   43 │   finally:                                                            │
+│                                                                              │
+│ <repo>/.venv/lib/python3.12/site-packages/ │
+│ harbor/cli/jobs.py:2411 in _run_job                                          │
+│                                                                              │
+│   2408 │   │   │   )                                                         │
+│   2409 │   │   │   await hub_plugin.on_job_start(job)                        │
+│   2410 │   │                                                                 │
+│ ❱ 2411 │   │   job_result = await job.run()                                  │
+│   2412 │   │                                                                 │
+│   2413 │   │   # Print the run summary BEFORE plugin and Harbor Hub finalize │
+│        so users                                                              │
+│   2414 │   │   # see results even if downstream operations fail.             │
+│                                                                              │
+│ <repo>/.venv/lib/python3.12/site-packages/ │
+│ harbor/job.py:1189 in run                                                    │
+│                                                                              │
+│   1186 │   │   │   │   │   │   completed=n_existing,                         │
+│   1187 │   │   │   │   │   )                                                 │
+│   1188 │   │   │   │   │                                                     │
+│ ❱ 1189 │   │   │   │   │   trial_results = await                             │
+│        self._run_trials_with_queue(                                          │
+│   1190 │   │   │   │   │   │   loading_progress, progress_task,              │
+│        running_progress                                                      │
+│   1191 │   │   │   │   │   )                                                 │
+│   1192                                                                       │
+│                                                                              │
+│ <repo>/.venv/lib/python3.12/site-packages/ │
+│ harbor/job.py:1341 in _run_trials_with_queue                                 │
+│                                                                              │
+│   1338 │   │                                                                 │
+│   1339 │   │   coros =                                                       │
+│        self._trial_queue.submit_batch(self._remaining_trial_configs)         │
+│   1340 │   │                                                                 │
+│ ❱ 1341 │   │   async with asyncio.TaskGroup() as tg:                         │
+│   1342 │   │   │   tasks = [tg.create_task(coro) for coro in coros]          │
+│   1343 │   │                                                                 │
+│   1344 │   │   return [t.result() for t in tasks]                            │
+│                                                                              │
+│ /usr/lib/python3.12/asyncio/taskgroups.py:145 in __aexit__                   │
+│                                                                              │
+│   142 │   │   │   # a bunch of them.                                         │
+│   143 │   │   │   try:                                                       │
+│   144 │   │   │   │   me = BaseExceptionGroup('unhandled errors in a         │
+│       TaskGroup', self._errors)                                              │
+│ ❱ 145 │   │   │   │   raise me from None                                     │
+│   146 │   │   │   finally:                                                   │
+│   147 │   │   │   │   self._errors = None                                    │
+│   148                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+
+╭────────────────────────────── Sub-exception #1 ──────────────────────────────╮
+│ ╭─────────────────── Traceback (most recent call last) ────────────────────╮ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/trial/queue.py:223 in _run_trial                              │ │
+│ │                                                                          │ │
+│ │   220 │   async def _run_trial(self, trial_config: TrialConfig) ->       │ │
+│ │       TrialResult:                                                       │ │
+│ │   221 │   │   """Execute a single trial, acquiring the semaphore for     │ │
+│ │       concurrency control."""                                            │ │
+│ │   222 │   │   async with self._semaphore:                                │ │
+│ │ ❱ 223 │   │   │   return await                                           │ │
+│ │       self._execute_trial_with_retries(trial_config)                     │ │
+│ │   224 │                                                                  │ │
+│ │   225 │   def submit(self, trial_config: TrialConfig) -> Coroutine[Any,  │ │
+│ │       Any, TrialResult]:                                                 │ │
+│ │   226 │   │   """                                                        │ │
+│ │                                                                          │ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/trial/queue.py:179 in _execute_trial_with_retries             │ │
+│ │                                                                          │ │
+│ │   176 │   │   from harbor.trial.trial import Trial                       │ │
+│ │   177 │   │                                                              │ │
+│ │   178 │   │   for attempt in range(self._retry_config.max_retries + 1):  │ │
+│ │ ❱ 179 │   │   │   trial = await Trial.create(trial_config)               │ │
+│ │   180 │   │   │   self._setup_hooks(trial)                               │ │
+│ │   181 │   │   │   result = await trial.run()                             │ │
+│ │   182                                                                    │ │
+│ │                                                                          │ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/trial/trial.py:525 in create                                  │ │
+│ │                                                                          │ │
+│ │    522 │   │   else:                                                     │ │
+│ │    523 │   │   │   from harbor.trial.single_step import SingleStepTrial  │ │
+│ │    524 │   │   │                                                         │ │
+│ │ ❱  525 │   │   │   trial = SingleStepTrial(                              │ │
+│ │    526 │   │   │   │   config,                                           │ │
+│ │    527 │   │   │   │   _task=task,                                       │ │
+│ │    528 │   │   │   │   _task_download_result=task_download_result,       │ │
+│ │                                                                          │ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/trial/single_step.py:29 in __init__                           │ │
+│ │                                                                          │ │
+│ │    26 │   ):                                                             │ │
+│ │    27 │   │   if _task is not None and _task.has_steps:                  │ │
+│ │    28 │   │   │   raise ValueError("SingleStepTrial requires a task      │ │
+│ │       without [[steps]].")                                               │ │
+│ │ ❱  29 │   │   super().__init__(                                          │ │
+│ │    30 │   │   │   config,                                                │ │
+│ │    31 │   │   │   _task=_task,                                           │ │
+│ │    32 │   │   │   _task_download_result=_task_download_result,           │ │
+│ │                                                                          │ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/trial/trial.py:214 in __init__                                │ │
+│ │                                                                          │ │
+│ │    211 │   │   │   self._init_timeouts()                                 │ │
+│ │    212 │   │   │   self._init_agent()                                    │ │
+│ │    213 │   │   │   self._init_user_agent()                               │ │
+│ │ ❱  214 │   │   │   self._init_agent_environment()                        │ │
+│ │    215 │   │   │   self._init_artifact_handler()                         │ │
+│ │    216 │   │   │   self._validate_network_policy_modes()                 │ │
+│ │    217 │   │   except BaseException:                                     │ │
+│ │                                                                          │ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/trial/trial.py:1510 in _init_agent_environment                │ │
+│ │                                                                          │ │
+│ │   1507 │   │   │   for step in steps                                     │ │
+│ │   1508 │   │   │   if not self.config.is_regrade                         │ │
+│ │   1509 │   │   ]                                                         │ │
+│ │ ❱ 1510 │   │   self.agent_environment =                                  │ │
+│ │        EnvironmentFactory.create_environment_from_config(                │ │
+│ │   1511 │   │   │   config=self.config.environment,                       │ │
+│ │   1512 │   │   │   environment_dir=self.task.paths.environment_dir,      │ │
+│ │   1513 │   │   │   environment_name=self.task.short_name,                │ │
+│ │                                                                          │ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/environments/factory.py:475 in create_environment_from_config │ │
+│ │                                                                          │ │
+│ │   472 │   │   │   │   **env_constructor_kwargs,                          │ │
+│ │   473 │   │   │   )                                                      │ │
+│ │   474 │   │   elif config.type is not None:                              │ │
+│ │ ❱ 475 │   │   │   return cls.create_environment(                         │ │
+│ │   476 │   │   │   │   type=config.type,                                  │ │
+│ │   477 │   │   │   │   environment_dir=environment_dir,                   │ │
+│ │   478 │   │   │   │   environment_name=environment_name,                 │ │
+│ │                                                                          │ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/environments/factory.py:301 in create_environment             │ │
+│ │                                                                          │ │
+│ │   298 │   ) -> BaseEnvironment:                                          │ │
+│ │   299 │   │   environment_class = _load_environment_class(type)          │ │
+│ │   300 │   │                                                              │ │
+│ │ ❱ 301 │   │   return environment_class(                                  │ │
+│ │   302 │   │   │   environment_dir=environment_dir,                       │ │
+│ │   303 │   │   │   environment_name=environment_name,                     │ │
+│ │   304 │   │   │   session_id=session_id,                                 │ │
+│ │                                                                          │ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/environments/docker/docker.py:248 in __init__                 │ │
+│ │                                                                          │ │
+│ │    245 │   │   │   )                                                     │ │
+│ │    246 │   │   │   and self._egress_control_kernel_support()             │ │
+│ │    247 │   │   )                                                         │ │
+│ │ ❱  248 │   │   super().__init__(                                         │ │
+│ │    249 │   │   │   environment_dir=environment_dir,                      │ │
+│ │    250 │   │   │   environment_name=environment_name,                    │ │
+│ │    251 │   │   │   session_id=session_id,                                │ │
+│ │                                                                          │ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/environments/base.py:400 in __init__                          │ │
+│ │                                                                          │ │
+│ │    397 │   │   self._validate_resource_mode_support()                    │ │
+│ │    398 │   │   self._validate_gpu_support()                              │ │
+│ │    399 │   │   self._validate_tpu_support()                              │ │
+│ │ ❱  400 │   │   self._validate_network_policy_support()                   │ │
+│ │    401 │   │   self._validate_windows_support()                          │ │
+│ │    402 │                                                                 │ │
+│ │    403 │   @cached_property                                              │ │
+│ │                                                                          │ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/environments/base.py:1106 in _validate_network_policy_support │ │
+│ │                                                                          │ │
+│ │   1103 │                                                                 │ │
+│ │   1104 │   def _validate_network_policy_support(self):                   │ │
+│ │   1105 │   │   """Validate that this provider can enforce the requested  │ │
+│ │        network policy."""                                                │ │
+│ │ ❱ 1106 │   │   self.validate_network_policy_support()                    │ │
+│ │   1107 │   │   for network_policy in self._phase_network_policies:       │ │
+│ │   1108 │   │   │   self.validate_network_policy_support(network_policy)  │ │
+│ │   1109                                                                   │ │
+│ │                                                                          │ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/environments/docker/docker.py:719 in                          │ │
+│ │ validate_network_policy_support                                          │ │
+│ │                                                                          │ │
+│ │    716 │   │   │   │   "by docker environment "                          │ │
+│ │    717 │   │   │   │   "for Windows containers."                         │ │
+│ │    718 │   │   │   )                                                     │ │
+│ │ ❱  719 │   │   super().validate_network_policy_support(network_policy)   │ │
+│ │    720 │                                                                 │ │
+│ │    721 │   def _compose_env_vars(self, include_os_env: bool = True) ->   │ │
+│ │        dict[str, str]:                                                   │ │
+│ │    722 │   │   user_env: dict[str, str] = {}                             │ │
+│ │                                                                          │ │
+│ │ <repo>/.venv/lib/python3.12/site-packa │ │
+│ │ ges/harbor/environments/base.py:1058 in validate_network_policy_support  │ │
+│ │                                                                          │ │
+│ │   1055 │   │   │   network_policy.network_mode == NetworkMode.ALLOWLIST  │ │
+│ │   1056 │   │   │   and not self.capabilities.network_allowlist           │ │
+│ │   1057 │   │   ):                                                        │ │
+│ │ ❱ 1058 │   │   │   raise ValueError(                                     │ │
+│ │   1059 │   │   │   │   f"network_mode='allowlist' is not supported by    │ │
+│ │        {self.type()} "                                                   │ │
+│ │   1060 │   │   │   │   "environment. Environment providers must enforce  │ │
+│ │        the requested "                                                   │ │
+│ │   1061 │   │   │   │   "network policy or reject the task."              │ │
+│ ╰──────────────────────────────────────────────────────────────────────────╯ │
+│ ValueError: network_mode='allowlist' is not supported by                     │
+│ EnvironmentType.DOCKER environment. Environment providers must enforce the   │
+│ requested network policy or reject the task.                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
