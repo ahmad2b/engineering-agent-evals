@@ -3,7 +3,7 @@
     "id": "611c58e3-e8b0-4e95-8cfa-af8394067ff6",
     "task_name": "engineering-evals/openscad-bridge-03",
     "trial_name": "openscad-bridge-03__camzZMJ",
-    "trial_uri": "file:///home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/regrade-thin-web/openscad-bridge-03__camzZMJ",
+    "trial_uri": "file://<repo>/experiments/framework-harbor/jobs/regrade-thin-web/openscad-bridge-03__camzZMJ",
     "task_id": {
         "path": "tasks/openscad-bridge-03"
     },
@@ -85,7 +85,7 @@
             "action": "regrade",
             "type": "local",
             "trial_id": "0dfdfbf8-0edd-44d2-8d18-b7ba2b538e6b",
-            "path": "/home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/scripted-thin-web/openscad-bridge-03__YWY2SXp"
+            "path": "<repo>/experiments/framework-harbor/jobs/scripted-thin-web/openscad-bridge-03__YWY2SXp"
         }
     },
     "agent_info": {
