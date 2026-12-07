@@ -1,0 +1,7 @@
+{
+  "truth": "section axes swapped",
+  "expect": {
+    "deck_conforms": "fail"
+  },
+  "others": "any"
+}
