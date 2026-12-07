@@ -1,0 +1,33 @@
+*Node
+1, 0.0, 0, 0
+2, 12.5, 0, 0
+3, 25.0, 0, 0
+4, 37.5, 0, 0
+5, 50.0, 0, 0
+6, 62.5, 0, 0
+7, 75.0, 0, 0
+8, 87.5, 0, 0
+9, 100.0, 0, 0
+*Element, type=B32, elset=EB
+1, 1, 2, 3
+2, 3, 4, 5
+3, 5, 6, 7
+4, 7, 8, 9
+*Nset, nset=TIP
+9
+*Material, name=Steel
+*Elastic
+210000.0, 0.3
+*Beam Section, elset=EB, material=Steel, section=RECT
+10.0, 10.0
+*Step
+*Static
+*Boundary
+1,1,6
+*Cload
+9,2,-100.0
+*Node Print, NSET=TIP
+U
+*El Print, ELSET=EB
+S
+*End Step
