@@ -1,0 +1,7 @@
+{
+  "truth": "physically far too flexible",
+  "expect": {
+    "physical_deflection": "fail"
+  },
+  "others": "pass"
+}
