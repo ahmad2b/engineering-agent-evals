@@ -1,20 +1,20 @@
 Traceback (most recent call last):
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py", line 77, in _run_agent
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py", line 77, in _run_agent
     await self._run_agent_phase(
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 800, in _run_agent_phase
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 800, in _run_agent_phase
     await wait_for_real_time(
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/trial/deadline.py", line 56, in wait_for_real_time
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/deadline.py", line 56, in wait_for_real_time
     result = await aw
              ^^^^^^^^
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 202, in wrapper
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 202, in wrapper
     return await fn(self, instruction, *args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/agents/installed/codex.py", line 2290, in run
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/agents/installed/codex.py", line 2290, in run
     await self.exec_as_agent(
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1126, in exec_as_agent
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1126, in exec_as_agent
     return await self._exec(
            ^^^^^^^^^^^^^^^^^
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1093, in _exec
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1093, in _exec
     raise self._classify_exec_error(command, result)
 harbor.agents.installed.base.AgentAuthenticationError: Command failed (exit 1): if [ -s ~/.nvm/nvm.sh ]; then . ~/.nvm/nvm.sh; fi; CODEX_API_KEY= codex exec --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check --model gpt-6.2-sol --json --enable unified_exec -c model_reasoning_effort=medium -c web_search=disabled -- - 2>&1 </tmp/codex-instruction-3b43a2cab5014c129c591a8e4dd6d686.txt | tee /logs/agent/codex.txt
 stdout: 2026-12-07T13:23:06.140305Z ERROR codex_models_manager::manager: failed to refresh available models: unexpected status 401 Unauthorized: {"detail":"Unauthorized"}, url: https://chatgpt.com/backend-api/codex/models?client_version=0.174.0, cf-ray: a663 ... [4107 chars truncated] ... com/account/api-keys., url: https://api.openai.com/v1/responses, cf-ray: a663d8642f74d1f4-MCT, request id: req_d15fc54eec6a421e85c6e24d00ba7913)"}
