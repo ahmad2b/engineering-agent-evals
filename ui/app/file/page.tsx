@@ -28,7 +28,8 @@ export default async function FilePage({ searchParams }: { searchParams: SP }) {
   const parts = rel.split("/");
   const size = fs.statSync(abs).size;
   const isStl = abs.toLowerCase().endsWith(".stl");
-  const buf = isStl || size > MAX_TEXT ? null : fs.readFileSync(abs);
+  const isImage = /\.(png|jpe?g|webp|gif|svg)$/i.test(abs);
+  const buf = isStl || isImage || size > MAX_TEXT ? null : fs.readFileSync(abs);
   const binary = buf ? buf.subarray(0, 8000).includes(0) : false;
   const text = buf && !binary ? buf.toString("utf8") : null;
 
@@ -52,7 +53,10 @@ export default async function FilePage({ searchParams }: { searchParams: SP }) {
         <span className="font-mono text-xs text-muted-foreground">{bytes(size)}</span>
         <a href={rawHref(rel)} className="text-sm text-muted-foreground hover:text-foreground hover:underline">Raw</a>
       </div>
-      {isStl ? (
+      {isImage ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={rawHref(rel)} alt={`${path.basename(abs)}, as delivered`} className="max-h-[75vh] max-w-full rounded-md border bg-muted/30" />
+      ) : isStl ? (
         <StlViewer url={rawHref(rel)} label={path.basename(abs)} height={560} />
       ) : text !== null ? (
         <pre className="overflow-auto rounded-md border text-[12.5px] leading-5">
