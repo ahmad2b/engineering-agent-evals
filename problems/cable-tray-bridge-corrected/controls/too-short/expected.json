@@ -1,0 +1,7 @@
+{
+  "truth": "110 mm long: shorter than the 124 mm minimum span",
+  "expect": {
+    "min_spans": "fail"
+  },
+  "others": "any"
+}
