@@ -3,7 +3,7 @@
     "id": "78c0501b-0cbc-493e-ab0a-839c15694e1f",
     "task_name": "engineering-evals/cable-tray-bridge-corrected",
     "trial_name": "cable-tray-bridge-corrected__3Dp43QK",
-    "trial_uri": "file:///home/ahmad/code/engineering-agent-evals/runs/codex-bridge-corrected-04/cable-tray-bridge-corrected__3Dp43QK",
+    "trial_uri": "file://<repo>/runs/codex-bridge-corrected-04/cable-tray-bridge-corrected__3Dp43QK",
     "task_id": {
         "path": "problems/cable-tray-bridge-corrected"
     },
