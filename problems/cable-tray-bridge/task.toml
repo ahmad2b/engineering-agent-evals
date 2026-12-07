@@ -1,0 +1,45 @@
+schema_version = "1.4"
+
+artifacts = [
+  "/home/user/Desktop/optimized.stl",
+  "/home/user/Desktop/design_summary.json",
+  { source = "/home/user/Desktop", destination = "workspace" },
+]
+
+[task]
+name = "engineering-evals/cable-tray-bridge"
+description = "Design a lightweight 130 mm cable-tray bridge in OpenSCAD under a stated beam-theory stiffness proxy. Original EngiWorld problem, preserved unchanged."
+keywords = ["structural", "design-optimization", "openscad", "geometry"]
+
+[metadata]
+family = "cable-tray-bridge"
+version = "original"
+split = "development"
+source = "https://github.com/Hongcheng-Gao/EngiWorld/tree/e10788b0d6e90adb3e4aa9d26cca1989df77b4a6/task/design-optimization/cli/openscad/task-03"
+source_id = "design-optimization--cli--openscad--task-03--ubuntu"
+source_commit = "e10788b0d6e90adb3e4aa9d26cca1989df77b4a6"
+source_license = "MIT (EngiWorld Authors)"
+preserved = "instruction.md, environment inputs, tests/engiworld_eval.py and solution/reference.scad are byte-identical to the source"
+known_limits = "Scoring proxy ignores shear and end regions and saturates at 1.0; it overstates stiffness about 1.9x vs 3D FE (FINDINGS.md pass 3). Summary-file schema is not stated in the instruction."
+
+[agent]
+timeout_sec = 2700.0
+user = "user"
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 2
+memory_mb = 4096
+
+[environment]
+# Agents need their model API (and package registries to install their CLI); nothing else, so the
+# public source task and its checker can't be fetched during a run.
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com", "*.openai.com", "chatgpt.com", "*.chatgpt.com", "registry.npmjs.org", "*.npmjs.org", "deb.nodesource.com", "nodejs.org", "archive.ubuntu.com", "security.ubuntu.com"]
+cpus = 2
+memory_mb = 4096
+workdir = "/home/user/Desktop"
