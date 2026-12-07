@@ -1,0 +1,33 @@
+CalculiX 2.21 cantilever analysis
+Units: N, mm, MPa.
+
+Final model: beam.inp, derived from beam_rect.inp.
+20 B32R quadratic reduced-integration beam elements, each 5 mm long.
+Node 1: x=0, degrees of freedom 1 through 6 fixed.
+Node 2: x=100, FY=-100 N. Node 3 retained at (50,0,0).
+Each element has endpoint / middle node / endpoint connectivity.
+Section: rectangular 10 x 10 mm. E=210000 MPa, nu=0.3.
+
+Reproduce from /home/user/Desktop:
+  /usr/bin/ccx beam
+  python3 postprocess_beam.py
+
+Final beam.dat tip UY: -0.1905049 mm
+Recovered root extreme-fibre bending stress magnitude: 59.9999987 MPa
+Summary format: tip_uy, max_stress
+
+Stress recovery uses element 1's first eight Gauss-point Sxx results.
+Opposite-fibre differences isolate bending; sqrt(3) extrapolates to
+surface fibres; the two axial Gauss stations extrapolate to x=0.
+Thus the reported quantity is root surface bending stress, rather
+than raw integration-point stress or von Mises stress.
+
+Independent checks:
+I = 833.333333 mm^4
+Euler-Bernoulli tip UY = -0.19047619 mm
+Relative difference from this bending reference = 0.0150725%
+Elementary root bending stress PLc/I = 60 MPa
+40-element check (beam_validation/beam_40.inp): UY=-0.1909529 mm,
+stress=59.999994 MPa; deflection change = 0.234613%.
+The final submitted model remains the 20-element beam.inp, and its
+own beam.dat displacement is written directly to summary.txt.
