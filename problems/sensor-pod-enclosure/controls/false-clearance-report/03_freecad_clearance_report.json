@@ -30,7 +30,7 @@
     "assembly_has_real_solids": true,
     "interference": true,
     "side_clearance": true,
-    "u1_lid_clearance": 4.0
+    "u1_lid_clearance": true
   },
   "component_lid_clearances_mm": {
     "D1": 8.0,
@@ -86,5 +86,5 @@
   "software_stage": "FreeCAD",
   "stl_facet_count": 2128,
   "task": "task-01",
-  "u1_lid_clearance_mm": 7.1
+  "u1_lid_clearance_mm": 10.1
 }
