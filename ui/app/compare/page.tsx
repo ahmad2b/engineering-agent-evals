@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { allProblems, allTrials, families, type Requirement, type Trial } from "@/lib/repo";
+import { allProblems, allTrials, families, getProblem, type Requirement, type Trial } from "@/lib/repo";
+import { problemView, type Quantity } from "@/lib/engineering";
+import { QuantityGauge, domainOf, limitText } from "@/components/quantity";
 import { duration, fmt, outcome, tokens, trialHref } from "@/lib/summary";
 import { Conflict, Kind, Origin, OutcomeLabel, Verdict } from "@/components/evidence";
 import { cn } from "@/lib/utils";
@@ -46,6 +48,14 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
   const configs = cols.map((t) => `${t.problem}|${t.agent}|${t.model}|${JSON.stringify(t.agentKwargs)}`);
   const singleRuns = new Set(configs).size === configs.length;
 
+  // Key quantities per run, from each run's own problem version, drawn on one shared scale per quantity.
+  const perRun = cols.map((t) => {
+    const p = getProblem(t.problem);
+    const v = p ? problemView(p) : null;
+    return { t, qs: v ? v.quantities(t.grader!) : [] };
+  });
+  const quantityIds = [...new Set(perRun.flatMap((r) => r.qs.map((q) => q.id)))];
+
   return (
     <>
       <div className="mb-4 flex flex-wrap items-baseline gap-3">
@@ -78,6 +88,43 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
               These runs were graded against different problem versions. <span className="text-foreground">Not required</span> means the requirement does not exist in that version; it is not a pass.
             </p>
           ) : null}
+          {quantityIds.length ? (
+            <section aria-labelledby="h-quant" className="mb-8">
+              <h2 id="h-quant" className="mb-3 text-base font-semibold tracking-tight">Measured Against Limits</h2>
+              <div className="grid gap-x-10 gap-y-7 xl:grid-cols-2">
+                {quantityIds.map((id) => {
+                  const rows = perRun.map((r) => ({ t: r.t, q: r.qs.find((q) => q.id === id) })).filter((r): r is { t: Trial; q: Quantity } => !!r.q);
+                  const domain = domainOf(rows.map((r) => r.q));
+                  const head = rows[rows.length - 1].q;
+                  // Versions of a problem can define a quantity differently; then each row carries its own limit.
+                  const uniformDef = rows.every((r) => JSON.stringify([r.q.label, r.q.limit && { ...r.q.limit, source: "" }]) === JSON.stringify([head.label, head.limit && { ...head.limit, source: "" }]));
+                  return (
+                    <div key={id} className="min-w-0">
+                      <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
+                        <span className="text-sm font-medium">{head.label}</span>
+                        <span className="font-mono text-xs text-muted-foreground">
+                          {uniformDef ? limitText(head.limit, head.unit) ?? (head.role === "objective" ? "objective · higher is better" : "") : "defined differently per version"}
+                        </span>
+                      </div>
+                      <div className="space-y-3">
+                        {rows.map(({ t, q }, i) => (
+                          <div key={t.dir}>
+                            <div className="mb-1 flex flex-wrap items-baseline gap-x-2 text-xs">
+                              <Link href={trialHref(t)} className="font-mono hover:underline">{t.job}</Link>
+                              {!uniformDef ? <span className="text-muted-foreground">{q.label} · <span className="font-mono">{limitText(q.limit, q.unit)}</span></span> : null}
+                            </div>
+                            <QuantityGauge q={q} domain={domain} showHeader={false} axis={!uniformDef || i === rows.length - 1} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
+
+          <h2 className="mb-3 text-base font-semibold tracking-tight">Requirement Verdicts</h2>
           <div className="overflow-x-auto rounded-md border">
             <table className="text-sm">
               <thead>
