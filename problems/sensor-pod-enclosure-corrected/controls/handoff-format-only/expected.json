@@ -1,0 +1,10 @@
+{
+  "truth": "reference geometry; mechanical map missing body_x_mm/body_y_mm columns (handoff format error only)",
+  "base": "../../solution/reference",
+  "expect": {
+    "kicad_handoffs": "fail",
+    "blender_review": "pass",
+    "geometry_measured": "pass"
+  },
+  "others": "any"
+}
