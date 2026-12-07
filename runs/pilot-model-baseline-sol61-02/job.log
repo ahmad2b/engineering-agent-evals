@@ -1,0 +1,37 @@
+Inference credentials: 1 mappings across 1 trials
+codex / openai (1 trials): native authentication; base URL=unknown (configured/default); API format=openai_responses (agent_default)
+Skipping image OS validation for hb__441b519e4c8ebb068403c9dbc47ec45b: docker inspect returned 1
+Codex is already available at the requested version
+Harbor could not determine or estimate the inference endpoint for agent 'codex'; no inference hosts were automatically added for this agent. Inference requests may be blocked. Use --allow-agent-host <hostname> to allow the required destination.
+Agent 'codex': automatically applied disable_web_search=True because the rollout network policy is restricted.
+Running command: printf "\nCODEX_RUNTIME_ID %s %s\n" "$(id -u)" "$(id -g)"
+Command outputs captured
+Running command: mkdir -p /installed-agent/codex-home && chown -R 1001:1001 /installed-agent/codex-home && chmod 700 /installed-agent/codex-home
+Command outputs captured
+Running command: mkdir -p "$CODEX_HOME" /tmp/codex-secrets /logs/agent
+Command outputs captured
+Codex auth: using auth.json from <home>/.codex/auth.json
+Running command: chown 1001:1001 /tmp/codex-secrets/auth.json && chmod 600 /tmp/codex-secrets/auth.json
+Command outputs captured
+Running command: chown user /installed-agent/codex-home/config.toml && chmod 600 /installed-agent/codex-home/config.toml
+Command outputs captured
+Running command: ln -sf /tmp/codex-secrets/auth.json "$CODEX_HOME/auth.json"
+
+Command outputs captured
+Running command: chown user /tmp/codex-instruction-9ece7797f831480ea5e03500fa7a2c37.txt && chmod 600 /tmp/codex-instruction-9ece7797f831480ea5e03500fa7a2c37.txt
+Command outputs captured
+Running command: if [ -s ~/.nvm/nvm.sh ]; then . ~/.nvm/nvm.sh; fi; CODEX_API_KEY= OPENAI_API_KEY= codex exec --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check --model gpt-6.1-sol --json --enable unified_exec -c model_reasoning_effort=medium -c web_search=disabled -- - 2>&1 </tmp/codex-instruction-9ece7797f831480ea5e03500fa7a2c37.txt | tee /logs/agent/codex.txt
+Command outputs captured
+Running command: mkdir -p /logs/agent
+if [ -d "$CODEX_HOME/sessions" ]; then
+  rm -rf /logs/agent/sessions
+  cp -R "$CODEX_HOME/sessions" /logs/agent/sessions
+fi
+Command outputs captured
+Running command: rm -rf /tmp/codex-secrets /installed-agent/codex-home
+Command outputs captured
+Wrote Codex trajectory to runs/pilot-model-baseline-sol61-02/cantilever-beam-analysis-correct__LyszbYA/agent/trajectory.json
+Collecting main service artifacts
+Both `keep_containers` and `--delete` option are set. keep_containers takes precedence.
+Skipping image OS validation for hb__0c81912c2cca4a8fa8de64e10f476861: docker inspect returned 1
+Both `keep_containers` and `--delete` option are set. keep_containers takes precedence.
