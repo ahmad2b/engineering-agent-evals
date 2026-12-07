@@ -1,8 +1,9 @@
 {
   "problem": "cable-tray-bridge",
-  "date_utc": "2026-12-07T17:47:58Z",
-  "verifier_image_id": "sha256:21b802f93f053e21d880a7151a81d1a1538d213c4b970d29ebff91c5c38eec1b",
+  "date_utc": "2026-12-07T18:30:15Z",
+  "verifier_image_id": "sha256:71a4c7bd9c5f75f3c64c227069edf747fdb71462810adfdc1522f6d08dc5122d",
   "all_ok": true,
+  "uncovered_requirements": [],
   "cases": [
     {
       "case": "disconnected-sections",
@@ -41,6 +42,27 @@
         "min_I": "pass",
         "proxy_deflection": "pass",
         "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "flat-plate",
+      "truth": "4 mm plate only: beam-theory bending stress far above 12 MPa",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "fail",
+        "volume_range": "fail",
+        "support_contact": "pass",
+        "load_patches": "fail",
+        "connected_sections": "pass",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "fail",
         "summary_file": "pass",
         "stiffness_per_volume": "measured"
       },
@@ -99,6 +121,27 @@
         "min_spans": "pass",
         "volume_range": "pass",
         "support_contact": "fail",
+        "load_patches": "pass",
+        "connected_sections": "fail",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "open-mesh",
+      "truth": "reference mesh with one triangle removed (not watertight)",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "fail",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
         "load_patches": "pass",
         "connected_sections": "fail",
         "min_I": "fail",
@@ -188,6 +231,27 @@
         "min_I": "pass",
         "proxy_deflection": "pass",
         "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "too-short",
+      "truth": "110 mm long: shorter than the 124 mm minimum span",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "fail",
+        "volume_range": "fail",
+        "support_contact": "fail",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "fail",
         "summary_file": "pass",
         "stiffness_per_volume": "measured"
       },
