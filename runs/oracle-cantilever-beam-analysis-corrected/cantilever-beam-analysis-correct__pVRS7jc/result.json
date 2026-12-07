@@ -3,7 +3,7 @@
     "id": "e5b09bcc-5765-4904-97e5-3b6a533e1043",
     "task_name": "engineering-evals/cantilever-beam-analysis-corrected",
     "trial_name": "cantilever-beam-analysis-correct__pVRS7jc",
-    "trial_uri": "file:///home/ahmad/code/engineering-agent-evals/runs/oracle-cantilever-beam-analysis-corrected/cantilever-beam-analysis-correct__pVRS7jc",
+    "trial_uri": "file://<repo>/runs/oracle-cantilever-beam-analysis-corrected/cantilever-beam-analysis-correct__pVRS7jc",
     "task_id": {
         "path": "problems/cantilever-beam-analysis-corrected"
     },
