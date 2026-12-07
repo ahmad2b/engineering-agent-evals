@@ -15,6 +15,8 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_result  # noqa: E402  (contract validation of every control result)
 
 problem = Path(sys.argv[1]).resolve()
 only = set(sys.argv[2:])
@@ -49,6 +51,7 @@ for case in sorted(p for p in (problem / "controls").iterdir() if (p / "expected
         out = Path(tmp) / "result.json"
         cp = subprocess.run(["docker", "cp", f"{name}:/logs/verifier/result.json", str(out)], capture_output=True)
         result = json.loads(out.read_text()) if cp.returncode == 0 else None
+        contract_errors = check_result.check(str(out)) if result and result.get("contract") else ["result has no contract"] if result else []
     subprocess.run(["docker", "rm", "-f", name], capture_output=True)
     if result is None:
         rows.append({"case": case.name, "ok": False, "problem": "no result.json"})
@@ -63,6 +66,7 @@ for case in sorted(p for p in (problem / "controls").iterdir() if (p / "expected
         for req, verdict in got.items():
             if req not in expected["expect"] and verdict not in ("pass", "measured"):
                 mismatches.append(f"{req}: expected pass, got {verdict}")
+    mismatches += [f"contract: {e}" for e in contract_errors]
     ok = not mismatches
     all_ok &= ok
     conflicts = [v["requirement"] for v in result["verdicts"] if v.get("conflict")]
