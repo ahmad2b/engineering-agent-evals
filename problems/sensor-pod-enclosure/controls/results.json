@@ -1,7 +1,7 @@
 {
   "problem": "sensor-pod-enclosure",
-  "date_utc": "2026-12-07T16:28:27Z",
-  "verifier_image_id": "sha256:7cdfb0c6266a070fb941b13cad1d1c35fbb48230480385793ad9c7e08aa69288",
+  "date_utc": "2026-12-07T18:01:28Z",
+  "verifier_image_id": "sha256:49f6b84c2aabb7cbe9814788c44af2ab620db4802dbdadc782e9d0fc1fd5fbc4",
   "all_ok": true,
   "cases": [
     {
