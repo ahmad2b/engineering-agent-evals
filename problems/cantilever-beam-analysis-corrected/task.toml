@@ -1,0 +1,44 @@
+schema_version = "1.4"
+
+artifacts = [
+  "/home/user/Desktop/beam.inp",
+  "/home/user/Desktop/summary.txt",
+  { source = "/home/user/Desktop", destination = "workspace" },
+]
+
+[task]
+name = "engineering-evals/cantilever-beam-analysis-corrected"
+description = "Corrected version of cantilever-beam-analysis: reports the physical tip deflection (2%) and root bending stress (5%) from a model that must reproduce them."
+keywords = ["structural", "analysis", "finite-element", "calculix"]
+
+[metadata]
+family = "cantilever-beam-analysis"
+version = "corrected-1"
+parent = "cantilever-beam-analysis"
+changes = "1) accuracy within 2% of the converged/analytical tip deflection replaces the prescribed one-element answer; 2) stress quantity defined as root extreme-fibre bending stress (5%); 3) submitted deck must reproduce the reported deflection (1%). Original instruction text, input and checker kept unchanged."
+split = "development"
+source = "https://github.com/Hongcheng-Gao/EngiWorld/tree/e10788b0d6e90adb3e4aa9d26cca1989df77b4a6/task/single-software-execution/cli/calculix/task-01"
+source_id = "single-software-execution--cli--calculix--task-01--ubuntu"
+source_commit = "e10788b0d6e90adb3e4aa9d26cca1989df77b4a6"
+source_license = "MIT (EngiWorld Authors); task derived from CalculiX-Examples (MIT)"
+preserved = "instruction.md begins with the original text unchanged; environment/beam_rect.inp and tests/engiworld_eval.py are byte-identical to the source"
+known_limits = "References: tip deflection -0.1910 mm (40 B32 elements; Euler-Bernoulli 0.1905, Timoshenko 0.1920); root stress 60 MPa (beam theory). The deck is checked by re-solving it, not by inspecting its inputs, so a wrong model that happens to give the right answer would pass."
+
+[agent]
+timeout_sec = 1800.0
+user = "user"
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+workdir = "/home/user/Desktop"
