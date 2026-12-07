@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { allProblems, allTrials, families, getProblem, type Requirement, type Trial } from "@/lib/repo";
 import { problemView, type Quantity } from "@/lib/engineering";
-import { QuantityGauge, domainOf, limitText } from "@/components/quantity";
+import { LimitLabel, QuantityGauge, domainOf } from "@/components/quantity";
 import { duration, fmt, outcome, tokens, trialHref } from "@/lib/summary";
 import { Conflict, Kind, Origin, OutcomeLabel, Verdict } from "@/components/evidence";
 import { cn } from "@/lib/utils";
@@ -54,7 +54,9 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
     const v = p ? problemView(p) : null;
     return { t, qs: v ? v.quantities(t.grader!) : [] };
   });
-  const quantityIds = [...new Set(perRun.flatMap((r) => r.qs.map((q) => q.id)))];
+  // Quantities are grouped by definition (id and label). A version that defines the quantity differently
+  // (e.g. "Mises from S11" vs root bending stress) gets its own block instead of sharing a scale.
+  const quantityIds = [...new Set(perRun.flatMap((r) => r.qs.map((q) => `${q.id}|${q.label}`)))];
 
   return (
     <>
@@ -93,17 +95,17 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
               <h2 id="h-quant" className="mb-3 text-base font-semibold tracking-tight">Measured Against Limits</h2>
               <div className="grid gap-x-10 gap-y-7 xl:grid-cols-2">
                 {quantityIds.map((id) => {
-                  const rows = perRun.map((r) => ({ t: r.t, q: r.qs.find((q) => q.id === id) })).filter((r): r is { t: Trial; q: Quantity } => !!r.q);
+                  const rows = perRun.map((r) => ({ t: r.t, q: r.qs.find((q) => `${q.id}|${q.label}` === id) })).filter((r): r is { t: Trial; q: Quantity } => !!r.q);
                   const domain = domainOf(rows.map((r) => r.q));
                   const head = rows[rows.length - 1].q;
                   // Versions of a problem can define a quantity differently; then each row carries its own limit.
-                  const uniformDef = rows.every((r) => JSON.stringify([r.q.label, r.q.limit && { ...r.q.limit, source: "" }]) === JSON.stringify([head.label, head.limit && { ...head.limit, source: "" }]));
+                  const uniformDef = rows.every((r) => JSON.stringify(r.q.limit && { ...r.q.limit, source: "" }) === JSON.stringify(head.limit && { ...head.limit, source: "" }));
                   return (
                     <div key={id} className="min-w-0">
                       <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
                         <span className="text-sm font-medium">{head.label}</span>
                         <span className="font-mono text-xs text-muted-foreground">
-                          {uniformDef ? limitText(head.limit, head.unit) ?? (head.role === "objective" ? "objective · higher is better" : "") : "defined differently per version"}
+                          {uniformDef ? (head.limit ? <LimitLabel l={head.limit} unit={head.unit} /> : head.role === "objective" ? "objective · higher is better" : "") : "reference differs by version"}
                         </span>
                       </div>
                       <div className="space-y-3">
@@ -111,7 +113,7 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
                           <div key={t.dir}>
                             <div className="mb-1 flex flex-wrap items-baseline gap-x-2 text-xs">
                               <Link href={trialHref(t)} className="font-mono hover:underline">{t.job}</Link>
-                              {!uniformDef ? <span className="text-muted-foreground">{q.label} · <span className="font-mono">{limitText(q.limit, q.unit)}</span></span> : null}
+                              {!uniformDef && q.limit ? <LimitLabel l={q.limit} unit={q.unit} /> : null}
                             </div>
                             <QuantityGauge q={q} domain={domain} showHeader={false} axis={!uniformDef || i === rows.length - 1} />
                           </div>
