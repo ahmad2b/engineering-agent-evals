@@ -1,0 +1,45 @@
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/home/user/Desktop", destination = "workspace" },
+]
+
+[task]
+name = "engineering-evals/sensor-pod-enclosure-corrected"
+description = "Corrected version of sensor-pod-enclosure: handoff formats stated; geometry graded independently of agent handoffs. Complete engineering assignment: from a KiCad board, requirements JSON and connector CSV, design and release an enclosure through KiCad -> OpenSCAD -> FreeCAD -> Blender with 17 deliverables. Original EngiWorld problem, preserved unchanged."
+keywords = ["assignment", "multi-tool", "enclosure", "kicad", "openscad", "freecad", "blender"]
+
+[metadata]
+family = "sensor-pod-enclosure"
+version = "corrected-1"
+parent = "sensor-pod-enclosure"
+changes = "1) mechanical-map columns stated; 2) OpenSCAD parameter keys and aperture fields stated (height_mm vs window_height_mm disambiguated); 3) FreeCAD geometry graded against a trusted KiCad export (tests/trusted/01_kicad_export.json, the validated reference handoff) instead of the agent's, so handoff conformance and engineering are separate requirements. Instruction text, inputs and evaluator kept unchanged."
+split = "development"
+source = "https://github.com/Hongcheng-Gao/EngiWorld/tree/e10788b0d6e90adb3e4aa9d26cca1989df77b4a6/task/cross-software-coordination/cli/kicad--openscad--freecad--blender/task-01"
+source_id = "cross-software-coordination--cli--kicad--openscad--freecad--blender--task-01--ubuntu"
+source_commit = "e10788b0d6e90adb3e4aa9d26cca1989df77b4a6"
+source_license = "MIT (EngiWorld Authors)"
+preserved = "instruction.md begins with the original text unchanged; environment inputs, tests/engiworld_eval.py and solution/reference/ are byte-identical to the source"
+known_limits = "The evaluator requires exact tool versions (KiCad 10.0.4, OpenSCAD 2021.01, FreeCAD 1.1.0, Blender 5.2.0) and stops at its first failure (tests/grade.py runs its stages separately). The source's reference was produced by unpublished internal scripts, so the oracle installs the reference deliverables rather than re-deriving them."
+related_problem = "EngiWorld open-environment-engineering/cli/agent-selected/task-01: the same product with a free choice of tools"
+
+[agent]
+timeout_sec = 3600.0
+user = "user"
+
+[verifier]
+timeout_sec = 1800.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 2
+memory_mb = 4096
+
+[environment]
+# Agents need their model API (and package registries); nothing else, so the public source task can't be fetched.
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com", "*.openai.com", "chatgpt.com", "*.chatgpt.com", "registry.npmjs.org", "*.npmjs.org"]
+cpus = 2
+memory_mb = 4096
+workdir = "/home/user/Desktop"
