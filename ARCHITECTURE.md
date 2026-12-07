@@ -2,7 +2,9 @@
 
 7 December 2026. An assessment of the system against the README's objectives, based on three problem families and their runs. The goal: what's genuinely missing before external teams can adopt, run and extend the problem sets, and the smallest architecture that closes those gaps. Evidence references point to [FINDINGS.md](FINDINGS.md) passes.
 
-## 1. Where we stand
+This is the foundation review at the seven-problem checkpoint. Current priorities and handover live in [ROADMAP.md](ROADMAP.md).
+
+## 1. State at the foundation review
 
 | Family | Problems | Kind of work | Controls | Agent runs |
 | --- | --- | --- | --- | --- |
@@ -152,7 +154,7 @@ Each criterion is checkable from a clean checkout.
 | 8 | Blender mismatch explained and handled | **met** | presentation meshes (ground plane, panels) counted as enclosure. Unstated rule, now correction 4 plus control `extra-scene-mesh` |
 | 9 | Execution from a clean checkout is documented and scripted, with sanitising and cleanup | **met** | README workflow; `scripts/run_agent.sh` (oracle run: 45 s, contract ok, sanitised, images removed) |
 | 10 | Evidence for future learning data: provenance, licence and family split in `task.toml`; runs sanitised; variants inherit family and split | **met** (no pipeline, by design) | `task.toml [metadata]`; `scripts/sanitize_run.py` |
-| 11 | The UI reads contract v1 instead of parsing grader code | **pending** | contract sent to the UI branch; the UI currently regex-parses `grade.py` |
+| 11 | The UI reads contract v1 instead of parsing grader code | **met** | PR #1 merged in `da5a1bf`; requirements and recorded gradings read through `ui/lib/repo.ts` |
 
 **Decisions made while implementing, with evidence:**
 - **Requirements are data** (`requirements.json`), not code. The UI was regex-parsing `grade.py`, and graders duplicated requirement lists.
