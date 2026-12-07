@@ -1,0 +1,23 @@
+/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/cli/tasks.py:112: SyntaxWarning: invalid escape sequence '\['
+  Option("--no-package", help="Do not include \[task] section in task.toml."),
+  1/1 Running trials... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:11 0:00:00
+adhoc • codex • gpt-6.2-sol
+┏━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Trials ┃ Exceptions ┃
+┡━━━━━━━━╇━━━━━━━━━━━━┩
+│      0 │          1 │
+└────────┴────────────┘
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ Exception              ┃ Count ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━┩
+│ NetworkConnectionError │     1 │
+└────────────────────────┴───────┘
+
+Job Info
+Total runtime: 11s
+Results written to runs/codex-bridge-original-02/result.json
+Inspect results by running `harbor view runs`
+Share results by running `harbor upload runs/codex-bridge-original-02`
+
+exit=0
