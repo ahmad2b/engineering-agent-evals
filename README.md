@@ -114,28 +114,50 @@ Think from first principles. Challenge assumptions, investigate existing solutio
 
 ## Technical decisions (December 2026)
 
-- **Problem format:** each problem is a [Harbor](https://github.com/harbor-framework/harbor) task folder under `problems/` (`task.toml`, `instruction.md`, `environment/`, `solution/`, `tests/`). Harbor runs agents, collects artifacts and keeps job records; `harbor job regrade` re-grades stored runs.
-- **Independent evaluation:** each problem's `tests/grade.py` is a plain script that also runs without Harbor. It writes `result.json` with **requirements, measurements and verdicts kept separate**: conflicting instruments are both kept, and anything not measured is reported as `unmeasured`, never 0. Harbor's `reward.json` is only a numeric mirror and isn't used for reporting.
-- **Originals preserved:** source instructions, inputs and checkers are kept byte-for-byte. Corrections become separate problems (`<name>-corrected`) that name their parent and list their changes in `task.toml`.
-- **Controls:** known-valid and known-invalid deliverables under `problems/<name>/controls/` test each grader (`scripts/check_controls.py`). Passing controls is evidence of a grader's validity, not proof of its correctness.
-- **Provenance and splits:** recorded in each `task.toml` `[metadata]`. A family (an original plus its versions) is the split boundary. All current problems come from public sources and are `development` data.
-- **Minimal infrastructure:** plain files and scripts; abstractions are extracted only when repetition demands it.
+- **Problem format:** each problem is a [Harbor](https://github.com/harbor-framework/harbor)-compatible task folder under `problems/` (`task.toml`, `instruction.md`, `environment/`, `solution/`, `tests/`). Harbor is only a runner. Any submission folder can be graded without it (`scripts/grade.py`).
+- **Result contract v1** ([docs/result-contract.md](docs/result-contract.md)):
+  - Each problem declares its requirements, with structured limits, in `tests/requirements.json`.
+  - Its grader writes `result.json` with measurements, references and verdicts kept separate. Conflicting instruments are both kept, and anything not measured is `unmeasured`, never 0.
+  - Consumers (reports, the UI, future learning data) read these files, never grader code or prose.
+- **Shared helper:** `shared/evalkit.py` is canonical. Each problem carries an identical copy in `tests/`, so it stays independently executable (`scripts/sync_shared.py --check`).
+- **Originals preserved:** source instructions, inputs and checkers are kept byte-for-byte. Corrections (`<name>-corrected`) and variations are separate problems that name their parent and list their changes in `task.toml`.
+- **Single parameter source:** graders derive expectations from trusted inputs in `tests/` (e.g. `tests/parameters.json`), never from hard-coded copies. Variations change parameters, not graders.
+- **Controls:** known-valid and known-invalid deliverables under `problems/<name>/controls/` test each grader (`scripts/check_controls.py`, which also validates the contract). Passing controls is evidence of a grader's validity, not proof of its correctness.
+- **Provenance and splits:** recorded in each `task.toml` `[metadata]`. A family (an original plus its corrections and variations) is the split boundary. All current problems derive from public sources and are `development` data.
+- **Minimal infrastructure:** plain files and scripts. Abstractions are extracted only when repetition demands it ([ARCHITECTURE.md](ARCHITECTURE.md)).
 
 ## Problems
 
-| Problem | Kind | Parent | Controls |
-| --- | --- | --- | --- |
-| `cable-tray-bridge` | Design optimisation (OpenSCAD geometry, beam-theory proxy) | — (EngiWorld, MIT) | 11 |
-| `cable-tray-bridge-corrected` | Adds a 3D FE deflection requirement and a physical objective | `cable-tray-bridge` | 11 |
-| `cantilever-beam-analysis` | Structural analysis (CalculiX input deck and results) | — (EngiWorld, MIT) | 4 |
-| `cantilever-beam-analysis-corrected` | Physical accuracy, a defined stress quantity, deck must reproduce results | `cantilever-beam-analysis` | 6 |
+| Problem | Family | Kind | Parent | Controls |
+| --- | --- | --- | --- | --- |
+| `cable-tray-bridge` | cable-tray-bridge | Design optimisation (OpenSCAD geometry, beam-theory proxy) | — (EngiWorld, MIT) | 11 |
+| `cable-tray-bridge-corrected` | cable-tray-bridge | Adds a 3D FE deflection requirement and a physical objective | `cable-tray-bridge` | 11 |
+| `cantilever-beam-analysis` | cantilever-beam-analysis | Structural analysis (CalculiX input deck and results) | — (EngiWorld, MIT) | 4 |
+| `cantilever-beam-analysis-corrected` | cantilever-beam-analysis | Physical accuracy, a defined stress quantity; the deck must reproduce the results | `cantilever-beam-analysis` | 6 |
+| `cantilever-beam-aluminium-long` | cantilever-beam-analysis | Variation: aluminium, 150 mm, 12 × 8 mm section, 50 N | `cantilever-beam-analysis-corrected` | 4 |
+| `sensor-pod-enclosure` | sensor-pod-enclosure | Complete 4-tool assignment (KiCad → OpenSCAD → FreeCAD → Blender), 17 deliverables | — (EngiWorld, MIT) | 6 |
+| `sensor-pod-enclosure-corrected` | sensor-pod-enclosure | Formats stated; geometry graded independently; deliverable consistency | `sensor-pod-enclosure` | 9 |
 
-## Running
+## Workflow from a clean checkout
 
-Requires Docker and Python 3.12. For agent runs, Harbor 0.28.0 (`uv pip install harbor==0.28.0`, with `HARBOR_TELEMETRY=0`).
+Requires Docker and Python 3.12 (standard library only for the scripts). Agent runs also need Harbor and an agent login.
 
 ```bash
-python3 scripts/check_controls.py problems/cable-tray-bridge-corrected      # validate a grader
-harbor run -p problems/cable-tray-bridge-corrected -a oracle -o runs -y     # reference solution
-harbor run -p problems/cable-tray-bridge-corrected -a codex -m openai/gpt-6.2-sol -o runs -y
+git clone https://github.com/ahmad2b/engineering-agent-evals && cd engineering-agent-evals
+python3 scripts/check_result.py --all                                   # requirements declarations are valid
+python3 scripts/check_controls.py problems/cantilever-beam-aluminium-long   # grader accepts valid work, rejects invalid
+python3 scripts/grade.py problems/cantilever-beam-aluminium-long \
+        submissions/cantilever-beam-aluminium-long/external-manual-01       # grade any submission folder, no Harbor
 ```
+
+Running an agent (Harbor 0.28.0 in a local virtualenv; Codex uses your existing `~/.codex` login):
+```bash
+uv venv .venv && VIRTUAL_ENV=.venv uv pip install harbor==0.28.0
+scripts/run_agent.sh cantilever-beam-aluminium-long oracle              # reference solution, no model calls
+scripts/run_agent.sh cantilever-beam-aluminium-long codex               # Fast mode, account apps off, network allowlist
+```
+`run_agent.sh` writes `runs/<job>/`, validates every result against the contract, removes local paths, refuses to pass credentials or account identifiers, and removes the images it built.
+
+Authoring and extending:
+- **New problem:** copy a problem folder. Declare requirements in `tests/requirements.json`, state every machine-read deliverable format in `instruction.md`, keep grading inputs in `tests/` (trusted), add controls (at least one valid, one invalid per gate, and one format-only), then run `scripts/sync_shared.py` and `scripts/check_controls.py`.
+- **New variation of the beam family:** `python3 problems/cantilever-beam-analysis-corrected/make_variant.py <name> key=value ...`, then add controls and validate them.
