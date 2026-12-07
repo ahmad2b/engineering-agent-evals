@@ -1,0 +1,9 @@
+{
+  "truth": "FreeCAD report states u1_lid_clearance_mm 10.1 while the geometry gives 7.1",
+  "base": "../../solution/reference",
+  "expect": {
+    "freecad_report_consistent": "fail",
+    "u1_lid_clearance": "pass"
+  },
+  "others": "any"
+}
