@@ -3,7 +3,7 @@
     "id": "485b9073-807e-4147-bfb0-0738a6d31e87",
     "task_name": "engineering-evals/openscad-bridge-03",
     "trial_name": "openscad-bridge-03__cboksKo",
-    "trial_uri": "file:///home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/oracle-1/openscad-bridge-03__cboksKo",
+    "trial_uri": "file://<repo>/experiments/framework-harbor/jobs/oracle-1/openscad-bridge-03__cboksKo",
     "task_id": {
         "path": "tasks/openscad-bridge-03"
     },
