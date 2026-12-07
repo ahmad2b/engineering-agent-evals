@@ -1,0 +1,80 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+
+const NAV = [
+  { href: "/", label: "Problems", match: (p: string) => p === "/" || p.startsWith("/problems") },
+  { href: "/runs", label: "Runs", match: (p: string) => p.startsWith("/runs") },
+  { href: "/compare", label: "Compare", match: (p: string) => p.startsWith("/compare") },
+];
+
+export function TopBar() {
+  const path = usePathname();
+  return (
+    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+      <div className="mx-auto flex h-12 w-full max-w-[1280px] items-center gap-3 px-4 sm:gap-6 sm:px-6">
+        <Link href="/" className="text-sm font-semibold tracking-tight whitespace-nowrap">
+          <span className="sm:hidden">Evals</span>
+          <span className="hidden sm:inline">Engineering Evals</span>
+        </Link>
+        <nav aria-label="Main" className="flex items-center gap-1 text-sm">
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-current={n.match(path) ? "page" : undefined}
+              className={cn(
+                "rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                n.match(path) && "text-foreground",
+              )}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="ml-auto shrink-0">
+          <ThemeSwitch />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function ThemeSwitch() {
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const options = [
+    { value: "system", label: "System theme", Icon: Monitor },
+    { value: "light", label: "Light theme", Icon: Sun },
+    { value: "dark", label: "Dark theme", Icon: Moon },
+  ];
+  return (
+    <div role="radiogroup" aria-label="Theme" className="flex items-center rounded-md border p-0.5">
+      {options.map(({ value, label, Icon }) => {
+        const active = mounted && theme === value;
+        return (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            aria-label={label}
+            title={label}
+            onClick={() => setTheme(value)}
+            className={cn(
+              "grid size-6 place-items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              active && "bg-muted text-foreground",
+            )}
+          >
+            <Icon className="size-3.5" aria-hidden="true" />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
