@@ -3,7 +3,7 @@
     "id": "21898cfc-0828-4399-9dfe-fc465e0fcbea",
     "task_name": "engineering-evals/cantilever-beam-analysis",
     "trial_name": "cantilever-beam-analysis__8r99JGy",
-    "trial_uri": "file:///home/ahmad/code/engineering-agent-evals/runs/oracle-cantilever-beam-analysis/cantilever-beam-analysis__8r99JGy",
+    "trial_uri": "file://<repo>/runs/oracle-cantilever-beam-analysis/cantilever-beam-analysis__8r99JGy",
     "task_id": {
         "path": "problems/cantilever-beam-analysis"
     },
