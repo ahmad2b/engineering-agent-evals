@@ -1,0 +1,136 @@
+# Architecture review and proposal
+
+7 December 2026. An assessment of the system against the README's objectives, based on three problem families and their runs. The goal: what's genuinely missing before external teams can adopt, run and extend the problem sets, and the smallest architecture that closes those gaps. Evidence references point to [FINDINGS.md](FINDINGS.md) passes.
+
+## 1. Where we stand
+
+| Family | Problems | Kind of work | Controls | Agent runs |
+| --- | --- | --- | --- | --- |
+| cable-tray-bridge | original, corrected | Geometry design optimisation (STL; beam proxy and 3D FE) | 11, 11 | Codex: pilot plus 2 Harbor runs |
+| cantilever-beam-analysis | original, corrected | Structural analysis (solver input deck plus results) | 4, 6 | Codex: 2 runs (Fast mode) |
+| sensor-pod-enclosure | original, corrected | Complete 4-tool assignment, 17 deliverables | 6, 8 | Codex: 1 run, re-graded under the corrected version |
+
+**What works and should stay:**
+- Harbor task folders as the problem package.
+- An independent grader per problem.
+- Requirements, measurements and verdicts kept separate, with `unmeasured` kept distinct.
+- Originals preserved, with corrected versions as separate problems.
+- Controls to validate graders.
+- Pinned environments, and re-grading from stored artifacts.
+
+The same design took on a 17-deliverable, 4-tool assignment without a redesign.
+
+## 2. Assessment against the README dimensions
+
+| Dimension | State | Evidence |
+| --- | --- | --- |
+| Engineering outcomes | **Works, per problem.** Independent instruments (FE, re-solve, FreeCAD measurement) catch what the original checkers missed | Passes 3, 5, 7 |
+| Agent evaluation | **Partly.** Transcripts and tokens are kept; claims are compared with measurements on two families; behaviour isn't analysed systematically | Passes 4, 5 |
+| Runtime evaluation | **Partly.** Isolation, allowlist and pinned toolchains work; recovery and authority aren't measured | Passes 5–7 |
+| Model evaluation | **Not yet.** One agent, one model; no controlled comparison | — |
+| Task generation (variations) | **Blocked** by how parameters are stored (see 3d) | UI derive-version finding |
+| Learning data | **Not started.** Records exist, but there's no labelled export or split enforcement | — |
+| Adoption by external teams | **Fragile.** Running needs tribal knowledge (Codex flags, sanitising, cleanup); outputs differ per family | Passes 5–7, UI adapters |
+
+## 3. Demonstrated gaps, in priority order
+
+**a. Hidden interface formats decide verdicts.**
+- *Evidence:*
+  - The bridge summary needed a token the instruction never mentions.
+  - In the sensor pod, the mechanical-map columns, parameter keys and report key names were all unstated. Codex's geometry was correct, yet it failed three times on formats alone.
+- *Need:* an **authoring rule**: every machine-read deliverable format is stated in the instruction. Format conformance is its own `reporting` requirement, never a prerequisite for engineering requirements. Each problem gets at least one *format-only* control (sensor-pod `handoff-format-only`).
+
+**b. Bundled and fail-fast checks hide requirements.**
+- *Evidence:*
+  - EngiWorld's evaluator stops at its first failure.
+  - Its FreeCAD stage bundles geometry with the agent's report format. Splitting them showed a geometry that passes every clearance and aperture requirement.
+  - A missing numpy was first graded as the submission's failure.
+- *Need:* **one verdict per requirement**, with explicit dependencies. A blocked requirement is `unmeasured`; an instrument error is `unmeasured`, not `fail`.
+
+**c. The result format isn't standardised.**
+- *Evidence:*
+  - Seven graders write `result.json` differently (`original_checker`, `summary`, `diagnostics`, measurement shapes).
+  - The UI needed per-family adapters to read them.
+- *Need:* a **minimal versioned result contract**:
+  - `requirements[]`: id, kind, statement, origin, depends_on
+  - `measurements[]`: id, value, unit, instrument, status
+  - `verdicts[]`: requirement, verdict, basis, evidence, conflict
+  - `not_measured[]`
+  - `conditions`
+
+  Plus a validator script.
+
+**d. Parameters are duplicated between inputs and graders.**
+- *Evidence:*
+  - The bridge grader hard-codes `CASE_SPEC`, and the FE instrument hard-codes the 100 N load, separately from `environment/constraints.json`. Changing a parameter means editing several files consistently, by hand.
+  - The sensor-pod evaluator does it right: it derives expectations from **trusted inputs** (`tests/trusted/`).
+- *Need:* graders **derive expectations from trusted inputs**. That's the precondition for any variation generation.
+
+**e. Running an agent needs tribal knowledge.**
+- *Evidence:* six manual run setups produced several distinct failures:
+  - stdin hang
+  - Node.js install timeout
+  - GitHub blocked by the allowlist
+  - login ignored
+  - account apps exposed as tools
+  - local paths in the public records
+  - leftover Docker images filling the disk
+- *Need:* **one run script** with fixed, recorded settings, plus sanitise and cleanup steps.
+
+**f. Control coverage isn't visible.**
+- *Evidence:*
+  - Some requirements have no failing control (e.g. sensor-pod `blender_review`).
+  - Two of my controls were wrong: a boolean edited as a number, and an unused SCAD variable changed. Only the expectations caught them.
+- *Need:* `check_controls.py` reports, per requirement, whether some control shows it can fail. Each control states the single fact it changes.
+
+**g. Nothing checks that the deliverables agree with each other.**
+- *Evidence:* sensor-pod control `low-u1-clearance` changes the enclosure SCAD and STL so U1 clearance is about 3.3 mm. Clearance is measured on the separate FreeCAD assembly STEP, which still holds the reference lid, so it reads 7.1 mm and passes.
+- *Need:* in assignments, **consistency between deliverables** is its own requirement (e.g. the assembly enclosure matches the rendered STL), per problem.
+
+## 4. Hypothetical needs: defer until evidence appears
+- Package registry or problem catalogue service, a database or run store beyond Harbor job folders.
+- An automated variant generator. First, prove one variant by hand once 3d is fixed.
+- Learning-data export pipeline and training formats. First, decide splits and rights per family (already recorded).
+- An Inspect adapter, cloud execution, multi-agent orchestration, LLM judges.
+- A plugin system for instruments. Instruments are plain scripts in `tests/` until reuse across families appears; the FE instrument and the KiCad/FreeCAD toolchain are each used by one family so far.
+
+## 5. Standardise, keep problem-specific, or reuse
+
+| Standardise (small, shared) | Keep problem-specific | Existing tools already cover |
+| --- | --- | --- |
+| Result contract and validator | Requirements, instruments, tolerances, reference kinds | Sandboxing, artifact capture, job records, re-grading (Harbor) |
+| Verdict semantics: dependencies, `unmeasured`, instrument errors, conflicts | Trusted inputs and how expectations are derived from them | Agent CLIs and their trajectories (Harbor) |
+| Authoring rules: stated formats, trusted inputs, format-only control, `[metadata]` provenance and split | Controls and their expected verdicts | CAD and solver tools (KiCad, OpenSCAD, FreeCAD, Blender, CalculiX, TetGen) |
+| Run script: settings, isolation, sanitise, cleanup | Environment Dockerfiles | Reproducibility (image digests, apt snapshots, checksums) |
+| Control coverage report | | |
+
+## 6. Decisions challenged by the evidence
+- **"No shared code until repetition appears":** repetition has now appeared. All graders repeat the result writing and the verdict and dependency logic, and two sensor-pod graders repeat the stage runner. Extract **one small helper module, vendored** (copied) into each problem's `tests/` so problem folders stay self-contained for Harbor. Still not a package.
+- **"Originals preserved, corrections separate":** keep. But originals are mainly evidence about the source; corrected versions are what should be used to measure systems. Say so in the README.
+- **"The Harbor format is canonical":** holds. But Harbor's built-in Codex agent needed three workarounds, and its reward and metrics are unused. Harbor is a runner, not a framework we build on.
+- **"Pass/fail per problem":** drop it as a headline. The only honest summaries are per requirement and per kind (gates, reporting, process, objectives).
+
+## 7. Smallest coherent architecture
+
+```
+problems/<name>/                      Harbor task folder (unchanged)
+  instruction.md                      states every machine-read format
+  environment/  solution/  task.toml  [metadata]: provenance, licence, split, parent, changes
+  tests/trusted/                      single source of parameters and inputs for grading
+  tests/grade.py                      problem-specific requirements and instruments
+  tests/verdicts.py                   vendored helper: stages, dependencies, result contract v1
+  controls/<case>/expected.json       one changed fact per case; at least one format-only case
+scripts/run_agent.sh                  standard run: settings, isolation, sanitise, cleanup
+scripts/check_controls.py             grader validation plus per-requirement coverage
+scripts/check_result.py               validates result.json against contract v1
+runs/                                 Harbor job folders (evidence)
+ui/                                   reads contract v1; family adapters only for engineering views
+```
+
+## 8. Next implementation steps (before adding problems)
+1. **Result contract v1 plus validator,** and migrate the 7 graders to it, extracting the vendored `verdicts.py`. *Done when* all controls behave as before and the UI reads every family generically.
+2. **Run script** encoding the settings found by trial and error (allowlist, pinned Codex, Fast mode, apps off, login), plus sanitise and cleanup. *Done when* a repeat run needs no manual steps.
+3. **Control coverage report.** Add the missing failing controls (sensor-pod Blender, beam deliverables).
+4. **Single parameter source for the bridge** (grader and FE read `tests/trusted/`), then **one hand-made variant** end to end, e.g. a different load or span with re-established ground truth and controls. *Done when* the variant needs no grader edits. That's the evidence a variant generator would need.
+5. **Merge the UI branch** once it reads contract v1.
+6. Then grow the problem set, with repeated runs and a second agent or model.
