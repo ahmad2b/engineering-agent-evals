@@ -1,0 +1,10 @@
+ref,kind,footprint,kicad_x_mm,kicad_y_mm,x_mm,y_mm,rotation_deg,hole_diameter_mm,height_mm,keepout_radius_mm
+MH1,mounting_hole,MountingHole:MountingHole_3.2mm,-36.0,-22.0,-36.0,-22.0,0.0,3.2,,
+MH2,mounting_hole,MountingHole:MountingHole_3.2mm,36.0,-22.0,36.0,-22.0,0.0,3.2,,
+MH3,mounting_hole,MountingHole:MountingHole_3.2mm,-36.0,22.0,-36.0,22.0,0.0,3.2,,
+MH4,mounting_hole,MountingHole:MountingHole_3.2mm,36.0,22.0,36.0,22.0,0.0,3.2,,
+U1,component,Engiworld:MCU,-18.0,4.0,-18.0,4.0,0.0,,2.1,7.0
+U2,component,Engiworld:BARO,16.0,8.0,16.0,8.0,0.0,,1.4,6.0
+J1,component,Engiworld:USB_C,-39.0,0.0,-39.0,0.0,0.0,,4.6,10.0
+J2,component,Engiworld:SENSOR_FFC,33.0,-16.0,33.0,-16.0,0.0,,3.0,8.5
+D1,component,Engiworld:STATUS_LED,4.0,22.0,4.0,22.0,0.0,,1.2,4.0
