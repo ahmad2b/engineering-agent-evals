@@ -1,0 +1,73 @@
+{
+  "source": "optimized.scad",
+  "mesh": "optimized.stl",
+  "design": "Longitudinal I-section with two open-sided cable bays, 5 mm full-width flanges, a 1.25 mm centered web, and tapered ends.",
+  "bounds_mm": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      130.0,
+      38.0,
+      45.0
+    ]
+  ],
+  "bbox_mm": [
+    130.0,
+    38.0,
+    45.0
+  ],
+  "volume_mm3": 52280.938823663346,
+  "watertight": true,
+  "winding_consistent": true,
+  "edge_connected_components": 1,
+  "support_contact_areas_mm2": [
+    190.0,
+    190.0000000000009
+  ],
+  "top_bearing_patch_areas_mm2": [
+    24.0,
+    23.999999999999545
+  ],
+  "section_count": 49,
+  "all_sampled_sections_connected": true,
+  "section_stations_mm": {
+    "first": 5.0,
+    "last": 125.0,
+    "step": 2.5
+  },
+  "beam_assumptions": {
+    "youngs_modulus_n_per_mm2": 2000.0,
+    "center_load_n": 100.0,
+    "span_mm": 126.0,
+    "allowable_bending_stress_mpa": 12.0
+  },
+  "raster_proxy": {
+    "method": "Envelope-aligned 1 mm square cell centers, four-neighbor connectivity, and conservative cell-center point moments.",
+    "pitch_mm": 1.0,
+    "minimum_I_y_mm4": 159900.0,
+    "calculated_stiffness_n_per_mm": 7673.757333621279,
+    "predicted_center_deflection_mm": 0.013031425891181989,
+    "maximum_calculated_bending_stress_mpa": 0.4432457786116323,
+    "calculated_stiffness_per_volume": 0.14677925657578267,
+    "minimum_I_y_including_cell_self_inertia_mm4": 159937.5
+  },
+  "exact_stl_sections": {
+    "minimum_I_y_mm4": 157257.81249999977,
+    "calculated_stiffness_n_per_mm": 7546.956172239607,
+    "predicted_center_deflection_mm": 0.013250375080729316,
+    "maximum_calculated_bending_stress_mpa": 0.45069302995677973,
+    "calculated_stiffness_per_volume": 0.14435387623191862
+  },
+  "baseline_reference": {
+    "bbox_mm": [
+      130.0,
+      38.0,
+      21.100000381469727
+    ],
+    "volume_mm3": 83487.19233812048,
+    "supplied_calculated_stiffness_per_volume": 0.0001165
+  }
+}
