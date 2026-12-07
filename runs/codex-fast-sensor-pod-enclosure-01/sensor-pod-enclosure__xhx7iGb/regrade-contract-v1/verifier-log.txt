@@ -1,0 +1,1 @@
+{"problem": "sensor-pod-enclosure-corrected", "summary": {"gate": {"pass": 10, "fail": 1}, "reporting": {"fail": 3}, "process": {"unmeasured": 1}}}
