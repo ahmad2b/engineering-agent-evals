@@ -1,0 +1,1 @@
+{"original_valid": true, "diagnostics": {"reported_tip_vs_deck_rerun_rel": 2.096704190548974e-06}}
