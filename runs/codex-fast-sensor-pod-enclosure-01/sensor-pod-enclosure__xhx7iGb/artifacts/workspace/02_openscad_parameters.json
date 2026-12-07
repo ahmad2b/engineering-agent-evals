@@ -1,0 +1,123 @@
+{
+  "sources": [
+    "01_kicad_export.json",
+    "01_kicad_mechanical_map.csv",
+    "mechanical_requirements.json",
+    "connector_keepouts.csv",
+    "enclosure_seed.scad"
+  ],
+  "pcb_size_mm": [
+    86.0,
+    54.0,
+    1.6
+  ],
+  "pcb_bottom_z_mm": 5.0,
+  "outer_size_mm": [
+    100.0,
+    68.0,
+    18.8
+  ],
+  "wall_mm": 3.0,
+  "base_mm": 3.0,
+  "lid_mm": 3.0,
+  "standoff_height_mm": 2.0,
+  "standoff_outer_diameter_mm": 7.2,
+  "standoff_bore_diameter_mm": 3.4,
+  "aperture_overcut_mm": 0.5,
+  "mounts": [
+    {
+      "ref": "MH1",
+      "center_mm": [
+        -36.0,
+        -22.0
+      ],
+      "hole_diameter_mm": 3.2
+    },
+    {
+      "ref": "MH2",
+      "center_mm": [
+        36.0,
+        -22.0
+      ],
+      "hole_diameter_mm": 3.2
+    },
+    {
+      "ref": "MH3",
+      "center_mm": [
+        -36.0,
+        22.0
+      ],
+      "hole_diameter_mm": 3.2
+    },
+    {
+      "ref": "MH4",
+      "center_mm": [
+        36.0,
+        22.0
+      ],
+      "hole_diameter_mm": 3.2
+    }
+  ],
+  "apertures": [
+    {
+      "ref": "J1",
+      "direction": "X_MINUS",
+      "footprint_xy_mm": [
+        -39.0,
+        0.0
+      ],
+      "window_center_yz_mm": [
+        0.0,
+        8.899999999999999
+      ],
+      "window_size_mm": [
+        13.0,
+        6.0
+      ],
+      "vertical_margin_mm": 0.7,
+      "height_mm": 4.6,
+      "keepout_radius_mm": 10.0,
+      "cutter_origin_mm": [
+        -50.5,
+        -6.5,
+        5.899999999999999
+      ],
+      "cutter_size_mm": [
+        4.0,
+        13.0,
+        6.0
+      ]
+    },
+    {
+      "ref": "J2",
+      "direction": "X_PLUS",
+      "footprint_xy_mm": [
+        33.0,
+        -16.0
+      ],
+      "window_center_yz_mm": [
+        -16.0,
+        8.1
+      ],
+      "window_size_mm": [
+        18.0,
+        4.0
+      ],
+      "vertical_margin_mm": 0.5,
+      "height_mm": 3.0,
+      "keepout_radius_mm": 8.5,
+      "cutter_origin_mm": [
+        46.5,
+        -25.0,
+        6.1
+      ],
+      "cutter_size_mm": [
+        4.0,
+        18.0,
+        4.0
+      ]
+    }
+  ],
+  "material": "PETG-CF",
+  "density_g_cm3": 1.32
+}
