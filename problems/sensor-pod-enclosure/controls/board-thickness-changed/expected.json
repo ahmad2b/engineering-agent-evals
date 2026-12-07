@@ -1,0 +1,8 @@
+{
+  "truth": "submitted board thickness 2.0 mm instead of 1.6 (board not preserved)",
+  "base": "../../solution/reference",
+  "expect": {
+    "board_preserved": "fail"
+  },
+  "others": "any"
+}
