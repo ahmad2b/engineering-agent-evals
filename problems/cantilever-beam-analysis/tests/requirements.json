@@ -1,14 +1,43 @@
 {
   "contract": "engineering-evals/requirements@1",
-  "problem": {"name": "cantilever-beam-analysis", "version": "original"},
+  "problem": {
+    "name": "cantilever-beam-analysis",
+    "version": "original"
+  },
   "requirements": [
-    {"id": "deliverables", "kind": "gate", "origin": "original", "depends_on": [],
-     "statement": "beam.inp and summary.txt exist and are non-empty"},
-    {"id": "deck_modifications", "kind": "gate", "origin": "original", "depends_on": ["deliverables"],
-     "statement": "beam.inp has middle node 3, element 1,3,2, 10x10 section, node 1 fixed, FY=-100 N at node 2"},
-    {"id": "reported_values", "kind": "gate", "origin": "original", "depends_on": ["deliverables"],
-     "statement": "summary.txt is 'tip_uy, max_mises' and matches the source's reference within 1e-4 relative",
-     "limit": {"op": "within", "reference": "source_reference_tip_uy", "tolerance": 0.0001, "tolerance_kind": "relative", "unit": "mm"}}
+    {
+      "id": "deliverables",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [],
+      "statement": "beam.inp and summary.txt exist and are non-empty"
+    },
+    {
+      "id": "deck_modifications",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [
+        "deliverables"
+      ],
+      "statement": "beam.inp has middle node 3, element 1,3,2, 10x10 section, node 1 fixed, FY=-100 N at node 2",
+      "measurable": false
+    },
+    {
+      "id": "reported_values",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [
+        "deliverables"
+      ],
+      "statement": "summary.txt is 'tip_uy, max_mises' and matches the source's reference within 1e-4 relative",
+      "limit": {
+        "op": "within",
+        "reference": "source_reference_tip_uy",
+        "tolerance": 0.0001,
+        "tolerance_kind": "relative",
+        "unit": "mm"
+      }
+    }
   ],
   "not_measured": [
     "whether beam.inp contains the requested modifications (the original checker reads only summary.txt)",
