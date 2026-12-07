@@ -1,0 +1,73 @@
+{
+  "problem": "cantilever-beam-analysis",
+  "version": "original",
+  "grader": "tests/grade.py v1",
+  "requirements": [
+    {
+      "id": "deliverables",
+      "kind": "gate",
+      "statement": "beam.inp and summary.txt exist and are non-empty",
+      "origin": "original"
+    },
+    {
+      "id": "deck_modifications",
+      "kind": "gate",
+      "statement": "beam.inp has middle node 3, element 1,3,2, 10x10 section, node 1 fixed, FY=-100 N at node 2",
+      "origin": "original"
+    },
+    {
+      "id": "reported_values",
+      "kind": "gate",
+      "statement": "summary.txt is 'tip_uy, max_mises' and matches the reference within 1e-4 relative",
+      "origin": "original"
+    }
+  ],
+  "measurements": [
+    {
+      "id": "reported_values",
+      "value": [
+        -0.1430817,
+        27.2614
+      ],
+      "unit": "mm, MPa",
+      "instrument": "summary.txt as submitted"
+    },
+    {
+      "id": "deck_rerun",
+      "status": "measured",
+      "tip_node": 2,
+      "tip_uy_mm": -0.1430817,
+      "max_abs_s11_mpa": 27.2614,
+      "instrument": "CalculiX re-solve of submitted beam.inp (diagnostic)"
+    }
+  ],
+  "verdicts": [
+    {
+      "requirement": "deliverables",
+      "verdict": "pass",
+      "basis": "file check"
+    },
+    {
+      "requirement": "deck_modifications",
+      "verdict": "unmeasured",
+      "basis": "the original checker does not read beam.inp"
+    },
+    {
+      "requirement": "reported_values",
+      "verdict": "pass",
+      "basis": "original checker (engiworld_eval.py)"
+    }
+  ],
+  "diagnostics": {
+    "reported_tip_vs_deck_rerun_rel": 0.0
+  },
+  "not_measured": [
+    "whether beam.inp contains the requested modifications (the original checker reads only summary.txt)",
+    "whether the reported values come from the submitted model",
+    "physical correctness: the reference is a one-element model (25% below beam theory)"
+  ],
+  "original_checker": {
+    "valid": true,
+    "stdout": "True"
+  }
+}
