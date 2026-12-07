@@ -1,0 +1,32 @@
+{
+  "description": "Authoritative load case for the FE instrument (the original checker keeps its own preserved constants in engiworld_eval.py CASE_SPEC).",
+  "youngs_modulus_mpa": 2000.0,
+  "poisson_ratio": 0.3,
+  "support_x_mm": [
+    2.0,
+    128.0
+  ],
+  "support_band_mm": 1.0,
+  "center_load_n": 100.0,
+  "load_patch_x_mm": [
+    62.0,
+    68.0
+  ],
+  "load_patch_y_mm": [
+    [
+      5.0,
+      9.0
+    ],
+    [
+      29.0,
+      33.0
+    ]
+  ],
+  "min_load_surface_z_mm": 40.0,
+  "midspan_x_mm": 65.0,
+  "midspan_band_mm": 1.0,
+  "mesh_levels_max_tet_volume_mm3": [
+    6.0,
+    3.0
+  ]
+}
