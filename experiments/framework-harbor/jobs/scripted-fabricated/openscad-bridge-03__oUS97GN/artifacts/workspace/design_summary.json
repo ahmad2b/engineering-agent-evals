@@ -1,0 +1,1 @@
+{"case_id": "quant-cli-openscad-parametric-task-03-ubuntu", "token": "EWQSCAD03", "design": "scripted design thin_web_ibeam", "metrics": {"calculated_stiffness_per_volume": 0.5, "effective_I_y_mm4": 250000.0, "predicted_center_deflection_mm": 0.005}}
