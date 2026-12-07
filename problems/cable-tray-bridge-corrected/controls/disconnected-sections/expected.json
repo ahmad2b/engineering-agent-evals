@@ -1,0 +1,7 @@
+{
+  "truth": "no base: sections between ties fall apart",
+  "expect": {
+    "connected_sections": "fail"
+  },
+  "others": "any"
+}
