@@ -3,7 +3,7 @@
     "id": "1987b9fb-25af-4cc0-8d27-e197be91f277",
     "task_name": "engineering-evals/cantilever-beam-analysis",
     "trial_name": "cantilever-beam-analysis__uwMmRHn",
-    "trial_uri": "file:///home/ahmad/code/engineering-agent-evals/runs/codex-fast-cantilever-beam-analysis-01/cantilever-beam-analysis__uwMmRHn",
+    "trial_uri": "file://<repo>/runs/codex-fast-cantilever-beam-analysis-01/cantilever-beam-analysis__uwMmRHn",
     "task_id": {
         "path": "problems/cantilever-beam-analysis"
     },
