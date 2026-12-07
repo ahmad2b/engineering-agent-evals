@@ -1,0 +1,7 @@
+{
+  "truth": "top below z=40 at the load patches",
+  "expect": {
+    "load_patches": "fail"
+  },
+  "others": "any"
+}
