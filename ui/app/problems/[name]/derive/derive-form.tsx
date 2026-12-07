@@ -95,17 +95,17 @@ export default function DeriveForm({ parent, parentMeta, parentToml, existing, c
       <section aria-labelledby="h-eng">
         <div className="flex flex-wrap items-baseline gap-x-3 border-b pb-2">
           <h2 id="h-eng" className="text-base font-semibold tracking-tight">1. Plan the Engineering Changes</h2>
-          <span className="text-sm text-muted-foreground">Optional. Enter a new value to see everywhere it has to change.</span>
+          <span className="text-sm text-muted-foreground">Optional. Enter a new value to see where the current value appears. Advisory, not a dependency analysis.</span>
         </div>
         {params.length ? (
           <div className="mt-3 overflow-x-auto rounded-md border">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[720px] text-sm">
               <thead className="text-left text-xs text-muted-foreground">
                 <tr className="border-b">
-                  <th className="px-3 py-2 font-medium">Parameter</th>
-                  <th className="px-3 py-2 text-right font-medium">Current</th>
-                  <th className="w-40 px-3 py-2 font-medium">New value</th>
-                  <th className="px-3 py-2 font-medium">Stated in</th>
+                  <th className="w-56 px-3 py-2 font-medium">Parameter</th>
+                  <th className="w-36 px-3 py-2 text-right font-medium whitespace-nowrap">Current</th>
+                  <th className="w-40 px-3 py-2 font-medium whitespace-nowrap">New value</th>
+                  <th className="px-3 py-2 font-medium">Mentions of the current value</th>
                 </tr>
               </thead>
               <tbody>
@@ -132,9 +132,9 @@ export default function DeriveForm({ parent, parentMeta, parentToml, existing, c
                           <details className="group">
                             <summary className="flex cursor-pointer list-none items-center gap-1 text-xs text-muted-foreground select-none hover:text-foreground">
                               <ChevronRight className="size-3 transition-transform group-open:rotate-90" aria-hidden="true" />
-                              {x.mentions.length} line{x.mentions.length === 1 ? "" : "s"} in {byFile.length} file{byFile.length === 1 ? "" : "s"}: <span className="truncate font-mono">{byFile.join(", ")}</span>
+                              {x.mentions.length} line{x.mentions.length === 1 ? "" : "s"} in {byFile.length} file{byFile.length === 1 ? "" : "s"}
                             </summary>
-                            <ul className="mt-1.5 space-y-0.5 font-mono text-[11.5px]">
+                            <ul className="mt-1.5 max-w-[60ch] space-y-0.5 font-mono text-[11.5px]">
                               {x.mentions.map((m, i) => (
                                 <li key={i} className="flex min-w-0 gap-2">
                                   <span className="shrink-0 text-muted-foreground">{m.file}:{m.line}</span>
@@ -159,11 +159,12 @@ export default function DeriveForm({ parent, parentMeta, parentToml, existing, c
         {changedParams.length ? (
           <div className="mt-3 rounded-md border border-unmeasured/40 bg-unmeasured-bg/50 px-4 py-3 text-sm" aria-live="polite">
             <p className="font-medium">
-              {changedParams.length} value{changedParams.length === 1 ? "" : "s"} to change by hand on {mentions.length} line{mentions.length === 1 ? "" : "s"} in {files.length} file{files.length === 1 ? "" : "s"}.
+              {changedParams.length} value{changedParams.length === 1 ? "" : "s"} planned. The current value{changedParams.length === 1 ? " appears" : "s appear"} on {mentions.length} line{mentions.length === 1 ? "" : "s"} in {files.length} file{files.length === 1 ? "" : "s"}.
             </p>
             <p className="mt-1 text-muted-foreground">
-              Matches are found by value, so check each line: some may be unrelated numbers, and derived quantities (references, scores) won&apos;t match at all.
-              The new version also needs a re-derived reference solution and rebuilt controls before it can be trusted.
+              This is a text search for the number, not a dependency analysis. Some lines will be unrelated, and dependent values (references,
+              baseline metrics, scores, geometry in solution files, expressions such as 48·E·I/L³) will not appear at all. Review the whole problem,
+              re-derive the reference solution and rebuild the controls before trusting the new version.
             </p>
           </div>
         ) : null}
@@ -242,7 +243,7 @@ export default function DeriveForm({ parent, parentMeta, parentToml, existing, c
             <h3 id="h-after" className="mb-2 text-sm font-medium">Then, by hand</h3>
             <ol className="list-decimal space-y-1 pl-5 text-sm">
               {changedParams.length ? (
-                <li>Edit the {mentions.length} listed line{mentions.length === 1 ? "" : "s"} in <span className="font-mono">problems/{newName}</span> ({files.join(", ")}).</li>
+                <li>Change the values in <span className="font-mono">problems/{newName}</span>. Start from the {mentions.length} lines found ({files.join(", ")}), then look for dependent values the search cannot find.</li>
               ) : (
                 <li>Make each listed change in <span className="font-mono">problems/{newName}</span>: instruction, inputs, grader, reference solution.</li>
               )}
