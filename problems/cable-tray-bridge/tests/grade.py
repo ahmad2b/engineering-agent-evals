@@ -1,9 +1,7 @@
-"""Grade cable-tray-bridge (original). Runs the unmodified EngiWorld checker and records its findings as
-separate requirements, measurements and verdicts. Nothing is re-judged: every verdict here is the
-original checker's, split per requirement. Quantities the original never measures are listed as unmeasured.
+"""Grade cable-tray-bridge (original). Runs the unmodified EngiWorld checker and records its findings per requirement
+(tests/requirements.json). Nothing is re-judged: every verdict is the original checker's. Writes result contract v1.
 
 Usage: python3 grade.py <deliverables dir> <output dir>
-Writes result.json (full record) and reward.json (numeric mirror for Harbor only; not for reporting).
 """
 
 import json
@@ -12,30 +10,26 @@ import subprocess
 import sys
 from pathlib import Path
 
-DELIV, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-OUT.mkdir(parents=True, exist_ok=True)
-HERE = Path(__file__).resolve().parent
+from evalkit import Fail, Grader
 
-# Requirements as the instruction states them (original wording condensed; ids are ours).
-REQUIREMENTS = [
-    ("solid", "gate", "One watertight, winding-consistent, edge-connected positive-volume solid", ["solid:"]),
-    ("envelope", "gate", "Inside x=[0,130], y=[0,38], z=[0,45] mm with the underside at z=0", ["bounds_", "support_contact_z"]),
-    ("min_spans", "gate", "Bounding spans at least [124,32,36] mm", ["bbox_axis"]),
-    ("volume_range", "gate", "Volume between 52000 and 98000 mm^3", ["volume:"]),
-    ("support_contact", "gate", "Each support zone x=[0,5] and [125,130] has >= 170 mm^2 of z=0 contact", ["support_"]),
-    ("load_patches", "gate", "Each top load patch has >= 20 mm^2 of bearing area at z>=40", ["load_patch_"]),
-    ("connected_sections", "gate", "Every sampled Y-Z section is one connected load path", ["load_path:"]),
-    ("min_I", "gate", "Minimum sampled I_y >= 75000 mm^4", ["effective_I_y:"]),
-    ("proxy_deflection", "gate", "Euler-Bernoulli centre deflection P*L^3/(48*E*I_min) <= 0.03 mm", ["predicted_deflection:"]),
-    ("proxy_stress", "gate", "Calculated bending stress <= 12 MPa", ["predicted_bending_stress:"]),
-    ("summary_file", "reporting", "Write design_summary.json (schema not stated in the instruction; the checker requires case_id, token, design)", ["design_summary:"]),
-    ("stiffness_per_volume", "objective", "Maximise 48*E*I_min/L^3 divided by volume (proxy)", []),
-]
-NOT_MEASURED = [
-    "physical stiffness or deflection (only the beam-theory proxy is computed)",
-    "geometry outside the sampled sections x<5 and x>125 mm",
-    "accuracy of any metrics the agent reports in design_summary.json",
-]
+DELIV, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+HERE = Path(__file__).resolve().parent
+g = Grader(HERE)
+INSTRUMENT = "engiworld_eval.py (original, 1 mm raster beam proxy)"
+# Error-message prefixes of the original checker, per requirement.
+PREFIXES = {
+    "solid": ["solid:"], "envelope": ["bounds_", "support_contact_z"], "min_spans": ["bbox_axis"], "volume_range": ["volume:"],
+    "support_contact": ["support_"], "load_patches": ["load_patch_"], "connected_sections": ["load_path:"],
+    "min_I": ["effective_I_y:"], "proxy_deflection": ["predicted_deflection:"], "proxy_stress": ["predicted_bending_stress:"],
+    "summary_file": ["design_summary:"],
+}
+MEASURES = {  # requirement -> (metric key, quantity, unit)
+    "volume_range": ("volume_mm3", "volume", "mm^3"), "support_contact": ("support_contact_areas_mm2", "support_contact_area_each", "mm^2"),
+    "load_patches": ("load_patch_areas_mm2", "load_patch_area_each", "mm^2"),
+    "connected_sections": ("maximum_section_component_count", "max_section_components", "count"),
+    "min_I": ("effective_I_y_mm4", "effective_I_y", "mm^4"), "proxy_deflection": ("predicted_center_deflection_mm", "proxy_center_deflection", "mm"),
+    "proxy_stress": ("predicted_max_bending_stress_mpa", "proxy_bending_stress", "MPa"),
+}
 
 
 def run_original_checker():
@@ -45,41 +39,25 @@ def run_original_checker():
     return json.loads(path.read_text()) if path.exists() else {"valid": False, "score": 0.0, "errors": ["checker wrote no score.json"], "metrics": {}}
 
 
-orig = run_original_checker()
-m = orig.get("metrics", {})
-measurements = [
-    {"id": k, "value": m[k], "unit": u, "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)"}
-    for k, u in (("volume_mm3", "mm^3"), ("bbox_mm", "mm"), ("support_contact_areas_mm2", "mm^2"),
-                 ("load_patch_areas_mm2", "mm^2"), ("maximum_section_component_count", "count"),
-                 ("effective_I_y_mm4", "mm^4"), ("predicted_center_deflection_mm", "mm"),
-                 ("predicted_max_bending_stress_mpa", "MPa"), ("calculated_stiffness_per_volume", "N/mm per mm^3"),
-                 ("raw_efficiency_score", "ratio to reference (clamped at 1)"))
-    if k in m
-]
-errors = orig.get("errors", [])
-verdicts = []
-for rid, kind, _, prefixes in REQUIREMENTS:
-    if kind == "objective":
-        verdicts.append({"requirement": rid, "verdict": "measured" if m else "unmeasured",
-                         "value": m.get("calculated_stiffness_per_volume"), "basis": "original checker"})
-        continue
-    if not m and rid != "summary_file":
-        verdicts.append({"requirement": rid, "verdict": "unmeasured", "basis": "original checker produced no metrics"})
-        continue
-    hits = [e for e in errors if any(e.startswith(p) for p in prefixes)]
-    verdicts.append({"requirement": rid, "verdict": "fail" if hits else "pass", "evidence": hits, "basis": "original checker"})
+def grade_original_requirements(g, orig):
+    m, errors = orig.get("metrics", {}), orig.get("errors", [])
+    for rid, (key, quantity, unit) in MEASURES.items():
+        g.measure(f"proxy:{key}", quantity, m.get(key), unit, INSTRUMENT)
+    g.measure("proxy:calculated_stiffness_per_volume", "proxy_stiffness_per_volume", m.get("calculated_stiffness_per_volume"), "N/mm per mm^3", INSTRUMENT)
+    g.measure("proxy:raw_efficiency_score", "proxy_efficiency_vs_reference", m.get("raw_efficiency_score"), "ratio (clamped at 1)", INSTRUMENT)
+    for rid, prefixes in PREFIXES.items():
+        cited = [f"proxy:{MEASURES[rid][0]}"] if rid in MEASURES else []
+        hits = [e for e in errors if any(e.startswith(p) for p in prefixes)]
+        if not m and rid != "summary_file":
+            g.verdict(rid, "unmeasured", "original checker produced no metrics", evidence="; ".join(errors))
+        else:
+            g.verdict(rid, "fail" if hits else "pass", "original checker", evidence="; ".join(hits) or None, measurements=cited)
+    g.diagnostics["original_checker"] = {"valid": orig.get("valid"), "score": orig.get("score"), "errors": errors}
+    return m
 
-result = {
-    "problem": "cable-tray-bridge",
-    "version": "original",
-    "grader": "tests/grade.py v1",
-    "requirements": [{"id": r, "kind": k, "statement": s, "origin": "original"} for r, k, s, _ in REQUIREMENTS],
-    "measurements": measurements,
-    "verdicts": verdicts,
-    "not_measured": NOT_MEASURED,
-    "original_checker": {"valid": orig.get("valid"), "score": orig.get("score"), "errors": errors},
-}
-(OUT / "result.json").write_text(json.dumps(result, indent=2))
-(OUT / "reward.json").write_text(json.dumps({"original_valid": 1.0 if orig.get("valid") else 0.0,
-                                             "original_score": float(orig.get("score") or 0.0)}))
-print(json.dumps({"valid": orig.get("valid"), "score": orig.get("score"), "errors": errors}))
+
+if __name__ == "__main__":
+    metrics = grade_original_requirements(g, run_original_checker())
+    g.verdict("stiffness_per_volume", "measured" if metrics else "unmeasured", "original checker (proxy)",
+              measurements=["proxy:calculated_stiffness_per_volume"])
+    g.write(OUT)
