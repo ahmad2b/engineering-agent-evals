@@ -41,7 +41,7 @@
         "action": "regrade",
         "type": "local",
         "trial_id": "485b9073-807e-4147-bfb0-0738a6d31e87",
-        "path": "/home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/oracle-1/openscad-bridge-03__cboksKo",
+        "path": "<repo>/experiments/framework-harbor/jobs/oracle-1/openscad-bridge-03__cboksKo",
         "task": {
             "name": "openscad-bridge-03",
             "type": "local",
