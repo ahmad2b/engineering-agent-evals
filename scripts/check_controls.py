@@ -1,92 +1,149 @@
-"""Run a problem's controls through its own verifier (same image and test.sh Harbor uses) and compare verdicts.
-
-For each problems/<problem>/controls/<case>/: copy the deliverables (an optional "base" folder named in
-expected.json, minus any "remove" files, overlaid by the case's own files except expected.json) to
-/home/user/Desktop in a fresh verifier container, run /tests/test.sh, read /logs/verifier/result.json and
-check its verdicts against expected.json ({"expect": {req: verdict}, "others": "pass"|"any"}).
-Writes problems/<problem>/controls/results.json. Passing controls is evidence of validity, not proof.
-
-Usage: python3 scripts/check_controls.py problems/<problem> [case ...]
-"""
-
+"""Run a problem's controls in its own verifier and record declared and demonstrated coverage."""
+import argparse
+import hashlib
 import json
 import subprocess
-import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import check_result  # noqa: E402  (contract validation of every control result)
 
-problem = Path(sys.argv[1]).resolve()
-only = set(sys.argv[2:])
-image = f"{problem.name}-verifier:local"
-subprocess.run(["docker", "build", "-q", "-t", image, str(problem / "tests")], check=True, capture_output=True)
-digest = subprocess.run(["docker", "image", "inspect", "-f", "{{.Id}}", image], capture_output=True, text=True).stdout.strip()
+from check_result import check
+from evidence import problem_identity, runtime_fingerprints, tree_sha256
 
-rows, all_ok = [], True
-for case in sorted(p for p in (problem / "controls").iterdir() if (p / "expected.json").exists()):
-    if only and case.name not in only:
-        continue
-    expected = json.loads((case / "expected.json").read_text())
-    name = f"ctl-{problem.name}-{case.name}"[:60]
-    subprocess.run(["docker", "rm", "-f", name], capture_output=True)
-    subprocess.run(["docker", "create", "--name", name, image, "bash", "/tests/test.sh"], check=True, capture_output=True)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("problem", type=Path)
+parser.add_argument("cases", nargs="*")
+parser.add_argument("--output", type=Path, help="defaults to the problem's controls/results.json")
+args = parser.parse_args()
+problem = args.problem.resolve()
+controls = problem / "controls"
+result_path = args.output or controls / "results.json"
+identity = problem_identity(problem)
+fixtures = {p.parent.name: (p, json.loads(p.read_text())) for p in sorted(controls.glob("*/expected.json"))}
+if not fixtures or set(args.cases) - fixtures.keys():
+    parser.error("no controls found or an unknown case was selected")
+
+
+def stage(path, expected, desktop):
+    desktop.mkdir()
+    staged = {}
+    if expected.get("base"):
+        staged.update({f.name: f for f in (path.parent / expected["base"]).resolve().iterdir() if f.is_file()})
+    for name in expected.get("remove", []):
+        staged.pop(name, None)
+    staged.update({f.name: f for f in path.parent.iterdir() if f != path and f.is_file()})
+    for name, file in staged.items():
+        (desktop / name).write_bytes(file.read_bytes())
+    return {"fixture_sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "submission_sha256": tree_sha256(desktop)}
+
+
+def build_verifier():
+    return subprocess.check_output(["docker", "build", "-q", str(problem / "tests")], text=True).strip()
+
+
+def evaluate(image, desktop, result_file):
+    container = subprocess.run(["docker", "create", "--network", "none", image, "bash", "/tests/test.sh"],
+                               check=True, capture_output=True, text=True).stdout.strip()
+    try:
+        subprocess.run(["docker", "cp", f"{desktop}/.", f"{container}:/home/user/Desktop"], check=True, capture_output=True)
+        run = subprocess.run(["docker", "start", "-a", container], capture_output=True, text=True, timeout=1800)
+        if run.returncode:
+            return None, [f"verifier exit {run.returncode}: {run.stderr[-600:]}"]
+        cp = subprocess.run(["docker", "cp", f"{container}:/logs/verifier/result.json", str(result_file)], capture_output=True)
+        if cp.returncode:
+            return None, ["no result.json"]
+        return json.loads(result_file.read_text()), check(result_file)
+    except (subprocess.SubprocessError, ValueError) as exc:
+        return None, [str(exc)]
+    finally:
+        subprocess.run(["docker", "rm", "-f", "-v", container], check=True, capture_output=True)
+
+
+def verify(case, expected, result, mismatches, input_identity, image, runtime):
+    verdicts = {v["requirement"]: v for v in result["verdicts"]} if result else {}
+    got = {req: v["verdict"] for req, v in verdicts.items()}
+
+    def mismatch(req, wanted):
+        detail = verdicts.get(req, {})
+        reason = detail.get("evidence") or detail.get("basis")
+        mismatches.append(f"{req}: expected {wanted}, got {got.get(req)}" + (f" ({reason})" if reason else ""))
+
+    if result:
+        if result.get("grader", {}).get("inputs_sha256") != identity["files"]["tests"]:
+            mismatches.append("verifier input identity differs from task")
+        if result.get("submission_sha256") != input_identity["submission_sha256"]:
+            mismatches.append("verifier submission identity differs from staged files")
+        for req, wanted in expected["expect"].items():
+            if got.get(req) != wanted:
+                mismatch(req, wanted)
+        if expected.get("others") == "pass":
+            for req, verdict in got.items():
+                if req not in expected["expect"] and verdict not in ("pass", "measured"):
+                    mismatch(req, "pass")
+    return {"case": case, "truth": expected["truth"], "ok": not mismatches, "mismatches": mismatches,
+            "verdicts": got, "conflicts": [v["requirement"] for v in (result or {}).get("verdicts", []) if v.get("conflict")],
+            "execution": {**input_identity, "problem": identity, "verifier_image_id": image,
+                          "verifier_runtime_sha256": runtime,
+                          "date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}}
+
+
+image = build_verifier()
+runtime = runtime_fingerprints({"verifier": image})["verifier"]
+rows = {}
+if args.cases and result_path.exists():
+    previous = json.loads(result_path.read_text())
+    runtimes = {image: runtime}
+    for row in previous["cases"]:
+        if row["case"] in fixtures:
+            rows[row["case"]] = row
+            execution = row.get("execution", {})
+            previous_image = execution.get("verifier_image_id")
+            if execution.get("problem") == identity and previous_image and not execution.get("verifier_runtime_sha256"):
+                if previous_image not in runtimes:
+                    try:
+                        runtimes[previous_image] = runtime_fingerprints({"verifier": previous_image})["verifier"]
+                    except subprocess.CalledProcessError:
+                        runtimes[previous_image] = None
+                execution["verifier_runtime_sha256"] = runtimes[previous_image]
+
+current = {}
+for name, (path, expected) in fixtures.items():
     with tempfile.TemporaryDirectory() as tmp:
-        staged = Path(tmp) / "Desktop"
-        staged.mkdir()
-        # Optional base deliverables (e.g. a large reference solution) overlaid by the case's own files;
-        # "remove" deletes named base files. Keeps controls small for many-file assignments.
-        if expected.get("base"):
-            for f in (case / expected["base"]).resolve().iterdir():
-                if f.is_file():
-                    (staged / f.name).write_bytes(f.read_bytes())
-        for removed in expected.get("remove", []):
-            (staged / removed).unlink(missing_ok=True)
-        for f in case.iterdir():
-            if f.name != "expected.json" and f.is_file():
-                (staged / f.name).write_bytes(f.read_bytes())
-        subprocess.run(["docker", "cp", f"{staged}/.", f"{name}:/home/user/Desktop"], check=True, capture_output=True)
-        subprocess.run(["docker", "start", "-a", name], capture_output=True, text=True, timeout=1800)
-        out = Path(tmp) / "result.json"
-        cp = subprocess.run(["docker", "cp", f"{name}:/logs/verifier/result.json", str(out)], capture_output=True)
-        result = json.loads(out.read_text()) if cp.returncode == 0 else None
-        contract_errors = check_result.check(str(out)) if result and result.get("contract") else ["result has no contract"] if result else []
-    subprocess.run(["docker", "rm", "-f", name], capture_output=True)
-    if result is None:
-        rows.append({"case": case.name, "ok": False, "problem": "no result.json"})
-        all_ok = False
-        continue
-    got = {v["requirement"]: v["verdict"] for v in result["verdicts"]}
-    mismatches = []
-    for req, want in expected["expect"].items():
-        if got.get(req) != want:
-            mismatches.append(f"{req}: expected {want}, got {got.get(req)}")
-    if expected.get("others") == "pass":
-        for req, verdict in got.items():
-            if req not in expected["expect"] and verdict not in ("pass", "measured"):
-                mismatches.append(f"{req}: expected pass, got {verdict}")
-    mismatches += [f"contract: {e}" for e in contract_errors]
-    ok = not mismatches
-    all_ok &= ok
-    conflicts = [v["requirement"] for v in result["verdicts"] if v.get("conflict")]
-    rows.append({"case": case.name, "truth": expected["truth"], "ok": ok, "mismatches": mismatches,
-                 "verdicts": got, "conflicts": conflicts})
-    print(f"{'OK  ' if ok else 'MISS'} {case.name:24s} {'; '.join(mismatches) or ''}")
+        desktop = Path(tmp) / "Desktop"
+        inputs = stage(path, expected, desktop)
+        selected = not args.cases or name in args.cases
+        if selected:
+            outcome, errors = evaluate(image, desktop, Path(tmp) / "result.json")
+            rows[name] = verify(name, expected, outcome, errors, inputs, image, runtime)
+            print(f"{'OK' if rows[name]['ok'] else 'MISS'} {name:24s} {'; '.join(rows[name]['mismatches'])}", flush=True)
+        row = rows.get(name, {})
+        execution = row.get("execution", {})
+        if (execution.get("problem") == identity and execution.get("verifier_runtime_sha256") == runtime
+                and all(execution.get(key) == value for key, value in inputs.items())):
+            current[name] = row
 
-# Coverage: every judged non-objective requirement should have at least one control expected to fail it.
-declared = json.loads((problem / "tests" / "requirements.json").read_text())["requirements"]
-failing = {k for c in (problem / "controls").glob("*/expected.json") for k, v in json.loads(c.read_text())["expect"].items() if v == "fail"}
-uncovered = [r["id"] for r in declared if r["kind"] != "objective" and r.get("measurable", True) and r["id"] not in failing]
-print("coverage:", "every judged requirement has a failing control" if not uncovered else f"no failing control for {uncovered}")
-results_path = problem / "controls" / "results.json"
-if only and results_path.exists():  # partial rerun: keep the other cases' latest results
-    previous = {c["case"]: c for c in json.loads(results_path.read_text())["cases"]}
-    previous.update({r["case"]: r for r in rows})
-    rows = [previous[k] for k in sorted(previous)]
-    all_ok = all(r["ok"] for r in rows)
-results_path.write_text(json.dumps({
-    "problem": problem.name, "date_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-    "verifier_image_id": digest, "all_ok": all_ok, "uncovered_requirements": uncovered, "cases": rows}, indent=2))
-print(f"{sum(r['ok'] for r in rows)}/{len(rows)} controls behaved as expected")
-sys.exit(0 if all_ok else 1)
+if problem_identity(problem) != identity:
+    raise SystemExit("problem changed during control execution")
+requirements = json.loads((problem / "tests" / "requirements.json").read_text())["requirements"]
+judged = {r["id"] for r in requirements if r["kind"] != "objective" and r.get("measurable", True)}
+declared = {req for _, expected in fixtures.values() for req, verdict in expected["expect"].items() if verdict == "fail"}
+demonstrated = {req for name, row in current.items() if row["ok"]
+                for req, verdict in fixtures[name][1]["expect"].items()
+                if verdict == "fail" and row["verdicts"].get(req) == "fail"}
+missing = sorted(fixtures.keys() - current.keys())
+all_ok = not missing and all(row["ok"] for row in current.values())
+report = {
+    "problem": problem.name, "date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    "verifier_image_id": image, "verifier_runtime_sha256": runtime, "all_ok": all_ok,
+    "uncovered_requirements": sorted(judged - declared),
+    "unverified_requirements": sorted(judged - demonstrated),
+    "missing_current_cases": missing,
+    "cases": [dict(row, current=name in current) for name, row in sorted(rows.items())],
+}
+temporary = result_path.with_suffix(".tmp")
+temporary.write_text(json.dumps(report, indent=2) + "\n")
+temporary.replace(result_path)
+print(f"{sum(row['ok'] for row in current.values())}/{len(fixtures)} current controls behaved as expected")
+print("No failing fixture declared:", report["uncovered_requirements"])
+print("No successful current failing control:", report["unverified_requirements"])
+raise SystemExit(any(not current[name]["ok"] for name in (args.cases or fixtures)))
