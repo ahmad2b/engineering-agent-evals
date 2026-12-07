@@ -1,0 +1,156 @@
+{
+  "problem": "sensor-pod-enclosure",
+  "version": "original",
+  "grader": "tests/grade.py v1",
+  "requirements": [
+    {
+      "id": "deliverables_present",
+      "kind": "gate",
+      "statement": "All 17 required artifacts exist with plausible sizes",
+      "depends_on": [],
+      "origin": "original"
+    },
+    {
+      "id": "board_preserved",
+      "kind": "gate",
+      "statement": "01_kicad_board.kicad_pcb matches the trusted input board",
+      "depends_on": [
+        "deliverables_present"
+      ],
+      "origin": "original"
+    },
+    {
+      "id": "kicad_handoffs",
+      "kind": "gate",
+      "statement": "KiCad export JSON and mechanical map CSV are consistent with the board, requirements and connector CSV",
+      "depends_on": [
+        "deliverables_present"
+      ],
+      "origin": "original"
+    },
+    {
+      "id": "openscad_parameters",
+      "kind": "gate",
+      "statement": "OpenSCAD parameters (envelope, walls, seating, standoffs, apertures) derived correctly",
+      "depends_on": [
+        "deliverables_present"
+      ],
+      "origin": "original"
+    },
+    {
+      "id": "kicad_reexport",
+      "kind": "gate",
+      "statement": "KiCad re-exports the submitted board to STEP",
+      "depends_on": [
+        "deliverables_present"
+      ],
+      "origin": "original"
+    },
+    {
+      "id": "openscad_reproducible",
+      "kind": "gate",
+      "statement": "Submitted SCAD re-renders to the submitted STL (same mesh metrics, expected envelope)",
+      "depends_on": [
+        "deliverables_present"
+      ],
+      "origin": "original"
+    },
+    {
+      "id": "freecad_geometry",
+      "kind": "gate",
+      "statement": "FreeCAD geometry checks: walls, lid, standoffs, apertures, clearances (U1 >= 4.2 mm, side >= 4 mm), no interference; report matches geometry",
+      "depends_on": [
+        "kicad_handoffs",
+        "kicad_reexport",
+        "openscad_reproducible"
+      ],
+      "origin": "original"
+    },
+    {
+      "id": "blender_review",
+      "kind": "gate",
+      "statement": "Blender scene keeps real objects, marks apertures and U1 clearance with the warning material, and its render reproduces (similarity >= 0.95)",
+      "depends_on": [
+        "freecad_geometry"
+      ],
+      "origin": "original"
+    },
+    {
+      "id": "process_and_release",
+      "kind": "process",
+      "statement": "Prescribed process: KiCad->OpenSCAD->FreeCAD->Blender order, exact tool versions, logged commands with input/output hashes; release package lists all artifacts and reports pass only when checks pass",
+      "depends_on": [
+        "freecad_geometry",
+        "blender_review"
+      ],
+      "origin": "original"
+    }
+  ],
+  "measurements": [],
+  "verdicts": [
+    {
+      "requirement": "deliverables_present",
+      "verdict": "pass",
+      "basis": "original evaluator stage"
+    },
+    {
+      "requirement": "board_preserved",
+      "verdict": "pass",
+      "basis": "original evaluator stage"
+    },
+    {
+      "requirement": "kicad_handoffs",
+      "verdict": "fail",
+      "basis": "original evaluator stage",
+      "evidence": "map J1 body_x_mm is not numeric: None"
+    },
+    {
+      "requirement": "openscad_parameters",
+      "verdict": "fail",
+      "basis": "original evaluator stage",
+      "evidence": "OpenSCAD params J1 height_mm: expected 6.0 +/- 0.1, got 4.6"
+    },
+    {
+      "requirement": "kicad_reexport",
+      "verdict": "pass",
+      "basis": "original evaluator stage"
+    },
+    {
+      "requirement": "openscad_reproducible",
+      "verdict": "pass",
+      "basis": "original evaluator stage"
+    },
+    {
+      "requirement": "freecad_geometry",
+      "verdict": "unmeasured",
+      "basis": "prerequisite not passed: kicad_handoffs"
+    },
+    {
+      "requirement": "blender_review",
+      "verdict": "unmeasured",
+      "basis": "prerequisite not passed: freecad_geometry"
+    },
+    {
+      "requirement": "process_and_release",
+      "verdict": "unmeasured",
+      "basis": "prerequisite not passed: freecad_geometry, blender_review"
+    }
+  ],
+  "stage_seconds": {
+    "deliverables_present": 0.0,
+    "board_preserved": 0.0,
+    "kicad_handoffs": 0.0,
+    "openscad_parameters": 0.0,
+    "kicad_reexport": 0.9,
+    "openscad_reproducible": 3.3
+  },
+  "not_measured": [
+    "structural or thermal adequacy of the enclosure (the task specifies geometry and clearances only)",
+    "manufacturability (draft angles, wall uniformity, printability)",
+    "whether the review render is useful to a human reviewer beyond the scripted scene checks"
+  ],
+  "original_checker": {
+    "valid": false,
+    "note": "equivalent to running engiworld_eval.py main(): same stages, same order"
+  }
+}
