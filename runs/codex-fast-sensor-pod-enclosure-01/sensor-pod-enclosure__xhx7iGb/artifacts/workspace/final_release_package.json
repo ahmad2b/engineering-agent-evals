@@ -1,0 +1,142 @@
+{
+  "title": "Environmental sensor pod board-to-enclosure release",
+  "status": "pass",
+  "checks": {
+    "geometry": true,
+    "blender": true,
+    "all_required_artifacts": true,
+    "verified_toolchain_order": true
+  },
+  "stage_order": [
+    "KiCad",
+    "OpenSCAD",
+    "FreeCAD",
+    "Blender"
+  ],
+  "artifacts": [
+    {
+      "path": "01_kicad_board.kicad_pcb",
+      "role": "KiCad source board",
+      "bytes": 2341,
+      "sha256": "ef30ca31f4cfcef83b48cfcc5cf411de69f93e193ef7456d3a9fafee67831af1"
+    },
+    {
+      "path": "01_kicad_board.step",
+      "role": "KiCad PCB STEP export",
+      "bytes": 14836,
+      "sha256": "71ab7d4da5fe827763ecbbb0d00c01e5d5e9737b031dab7cb36d3b92340ec904"
+    },
+    {
+      "path": "01_kicad_export.json",
+      "role": "KiCad outline and footprint data",
+      "bytes": 3028,
+      "sha256": "ec79b2123644afaffd441d5915eff512a90eefb377a2774f2814a5526d1449d4"
+    },
+    {
+      "path": "01_kicad_mechanical_map.csv",
+      "role": "KiCad mechanical map",
+      "bytes": 763,
+      "sha256": "7da7a2157e14323ade125c5f2b173ecdf411897e51ba42308f40f9d930926b7c"
+    },
+    {
+      "path": "02_openscad_enclosure.scad",
+      "role": "Parametric enclosure source",
+      "bytes": 1459,
+      "sha256": "9e5a9127d0663ae7cd0ca46fe1541bc025c1d215a2116eb80bc486b0868e9d40"
+    },
+    {
+      "path": "02_openscad_enclosure.stl",
+      "role": "Rendered enclosure mesh",
+      "bytes": 500486,
+      "sha256": "9e2c7cfdef933f200668c9a52deb46345547335daf2e9f07b970580908046f6b"
+    },
+    {
+      "path": "02_openscad_parameters.json",
+      "role": "Resolved enclosure parameters",
+      "bytes": 2083,
+      "sha256": "858e46ace6d849a3c3ecde94ce4b393ed5a661ce26c0e18f6508979d30ca1f4a"
+    },
+    {
+      "path": "03_freecad_assembly.step",
+      "role": "FreeCAD installed assembly",
+      "bytes": 1275666,
+      "sha256": "310ef39a224bcc7bbabd8322bc54e6af3d0c1f0c3a044fdb6e4cabf634a0adb7"
+    },
+    {
+      "path": "03_freecad_assembly_for_blender.obj",
+      "role": "FreeCAD assembly tessellation",
+      "bytes": 182152,
+      "sha256": "d5b3054851397eae17c0308f54b6346036e762a9f189590c4b91d9173d4b4330"
+    },
+    {
+      "path": "03_freecad_clearance_report.json",
+      "role": "Geometry and clearance verification",
+      "bytes": 9219,
+      "sha256": "fe9d381a00e7529597d5a5283d8dc01de2c29296c0704072c0d0869fa1c19d8d"
+    },
+    {
+      "path": "04_blender_review.blend",
+      "role": "Native Blender review scene",
+      "bytes": 539523,
+      "sha256": "9443ee34625809bcafc58bce8d19cb143b89124cc576e2819ae1302cdbd05544"
+    },
+    {
+      "path": "04_blender_review.obj",
+      "role": "Blender review geometry with overlays",
+      "bytes": 343129,
+      "sha256": "38cc5616550b28ec40db6aa29627d2c27e157fb27a3087c9dfb2fc9670d89962"
+    },
+    {
+      "path": "04_blender_review.mtl",
+      "role": "Review OBJ material library",
+      "bytes": 1396,
+      "sha256": "5ba65e3bbec222f8fc61a1384f35a6dfb4743da888cd70ef625f91d01b07fc12"
+    },
+    {
+      "path": "04_blender_review.png",
+      "role": "Rendered review image",
+      "bytes": 1773255,
+      "sha256": "9717c1c01c57de789d57f2ca52d6593a5fc3e66ff9cad42a28d2fe5bc7e820ad"
+    },
+    {
+      "path": "04_blender_scene_report.json",
+      "role": "Blender review scene verification",
+      "bytes": 4364,
+      "sha256": "744e2986620bc37047ad2822592d615861f646f70871b58f6bc44616837409df"
+    },
+    {
+      "path": "toolchain_invocation_log.json",
+      "role": "Tool versions and execution record",
+      "bytes": 19276,
+      "sha256": "323db111f58536a5993ff23e1dae04d2dcb75cf37f47d5488f383d84c9e89bf3"
+    },
+    {
+      "path": "final_release_package.json",
+      "role": "Release manifest"
+    }
+  ],
+  "measurement_summary": {
+    "enclosure_bbox_mm": [
+      100.0,
+      68.0,
+      18.799999237060547
+    ],
+    "enclosure_volume_mm3": 53044.4976249925,
+    "enclosure_mass_g": 70.0187368649901,
+    "minimum_pcb_side_clearance_mm": 4.0,
+    "u1_to_lid_clearance_mm": 7.100000190734864,
+    "unintended_interference_mm3": 0.0,
+    "openings_mm": {
+      "J1": [
+        13.0,
+        5.999999523162842
+      ],
+      "J2": [
+        18.0,
+        4.000000476837158
+      ]
+    }
+  },
+  "assembly_note": "Reflect STEP Y to match increasing KiCad board Y, center XY and translate bottom to seating Z. Extend the top face to nominal PCB thickness.",
+  "review_note": "Closed geometry with translucent upper faces for review."
+}
