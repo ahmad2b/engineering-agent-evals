@@ -1,0 +1,7 @@
+{
+  "truth": "meets all original gates; FE mid-span deflection about 0.040 mm > 0.03",
+  "expect": {
+    "physical_deflection": "fail"
+  },
+  "others": "pass"
+}
