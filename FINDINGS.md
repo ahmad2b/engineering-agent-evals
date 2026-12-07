@@ -1,0 +1,193 @@
+# Findings log
+
+Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
+
+## 2026-12-07 — Feasibility pass 2 (open items from pass 1)
+
+### Verifier audit: 20 open-source CLI tasks from main-306
+Sampled with `random.seed(20261207)` from the 84 open-source CLI tasks in main-306. 15 were read in full or near full; 5 were skimmed (marked *skim*).
+
+| Task | What the verifier does | Class |
+| --- | --- | --- |
+| bonsai/08, bonsai/11 | Reopens IFC; exact counts, names, groups, properties; preservation via exact geometry signatures | Structured data, strong |
+| openstudio/05, openstudio/11 | Reopens the model with OpenStudio; property checks, TOL 0.06 *(skim)* | Structured data |
+| design-opt openstudio/03 | Re-runs EnergyPlus itself on the submitted IDF | Independent recompute, strong |
+| design-opt fenics/01 | Own `solve_compliance` on the submitted density grid | Independent recompute, strong |
+| design-opt fenics/04, 05 | Checks or re-runs the submitted solve script *(skim)* | Re-run |
+| design-opt openscad/03 | Euler-Bernoulli stiffness/volume proxy computed from the mesh | Independent recompute (proxy) |
+| openfast/04 | Checks input parameters; parses native `.lin` output and recomputes the modes | Independent recompute |
+| openfast/17 | Parses native `.out`; own rainflow count for damage-equivalent load | Independent recompute |
+| floris/17 | Job-file hashes unchanged; report consistent with the run CSVs; expected values ±1e-4 | Consistency plus expected values |
+| fenics/17 | String match on source (comments included); re-runs the script; numeric window | Re-run, but gameable (tested) |
+| brl-cad/04, brl-cad/14 | Mesh bbox ±1 mm plus 2–3 inside/empty probe points | Sparse probes, weak (tested) |
+| openscad/04 | Mesh topology plus feature detectors (cylinder, slot, ribs, steps) | Feature-level |
+| vision openscad/03 | bbox ±0.25, volume window ±1.4%, solid/empty sample points | Probes plus window |
+| vision blender/02, 05 | Opens `.blend` in Blender; object/volume checks *(skim)* | Native inspection |
+| cross-software …/04 | Runs Blender, FreeCAD and KiCad checkers on each artifact *(skim)* | Multi-tool |
+
+**Pattern:**
+- Verifiers for analysis and simulation tasks often **recompute independently** from native outputs, which is strong.
+- Geometry-modelling verifiers lean on **sparse probe points and loose windows**, which is weak against near-miss errors.
+- So "EngiWorld verifiers are weak" is too broad. The weakness is concentrated in geometry tasks. Geometry is a large share of the benchmark (FreeCAD 105, Blender 100, SolidWorks 80, OpenSCAD 35 tasks), but this sample doesn't support a prevalence figure.
+
+### Deliberate-mistake tests on two more sampled verifiers (observed)
+
+**BRL-CAD task-04** ([script](experiments/01-verifier-controls/brlcad_task04_mutations.py), `raw/brlcad_task04_results.txt`): housing 90×50×30 mm, centred internal pocket 50×25×20 mm, top boss Ø20×8 mm.
+
+| Part | Verifier |
+| --- | --- |
+| Independently built correct part | True |
+| Boss Ø10 / Ø36 / square / 8 mm off-centre / 7 mm tall | **True ×5 (false accepts)** |
+| Pocket 30×15×10 / shifted 10 mm | **True ×2 (false accepts)** |
+| No pocket / no boss | False ×2 |
+
+7 of 9 wrong parts accepted. The boss diameter and shape are never checked; height passes within the ±1 mm bbox tolerance.
+
+**FEniCS task-17** ([script](experiments/01-verifier-controls/fenics_task17_controls.sh), `raw/fenics_task17_results.txt`):
+
+| Submission | Verifier | Truth |
+| --- | --- | --- |
+| 2-line script: required code only in a comment, writes the reference numbers, solves nothing | **True** | false accept |
+| Reference fix with `dot(grad u, grad v)` instead of `inner(...)` (identical for a scalar form) | **False** | false reject |
+| Reference fix with `u_sol` renamed to `uh` | **False** | false reject |
+
+- Both rejections happen at the string-match stage, before execution, so FEniCS wasn't needed.
+- The reference value 0.0737 matches the known maximum of the unit-square Poisson problem with f = 1, so the reference itself is physically right. The checks around it are what fail.
+
+### Do tight tolerances reject valid work? (FreeCAD task-14, observed)
+[Script](experiments/01-verifier-controls/freecad_task14_valid_variants.py), `raw/freecad_task14_valid_variants.txt`. The correct part was built the ways other tools produce it:
+
+| Valid variant | Max per-solid volume error | Original verifier | 0.1% | 0.25% | 0.5% |
+| --- | ---: | --- | --- | --- | --- |
+| Exact B-rep | 0.0000% | True | True | True | True |
+| Hole as 64-gon | 0.0084% | True | True | True | True |
+| Hole as 30-gon | 0.0381% | True | True | True | True |
+| Hole as 18-gon (OpenSCAD default faceting) | 0.1053% | True | **False** | True | True |
+| Triangle-mesh solids (0.01 / 0.1 mm tolerance) | 0.0086% | True | True | True | True |
+
+- A 0.1% tolerance falsely rejects a common faceted export.
+- **0.25% accepts every valid variant tested and still rejects every wrong part that changes volume** (smallest wrong error was 0.83%). It still misses the shifted hole, which changes no volume and needs a feature-level check.
+- Whether an 18-gon hole counts as "Ø12" is itself a requirement decision. Tolerances should come from the requirement, not be one global number.
+
+### MiDShip rule formulas vs ABS text (5 of 23 checked)
+Source: ABS *Rules for Building and Classing Steel Vessels Under 90 Meters*, Part 3, 2017 ([PDF](https://canadabuys.canada.ca/documents/pub/att/2022/10/25/2c3ee0a1d45fd3494a0a835c40b41a32/u90m_part_3_e-jan17.pdf)), section 3-2-4.
+
+| MiDShip check | ABS 2017 text | Result |
+| --- | --- | --- |
+| #0 double-bottom height `32B + 190√T` | 3-2-4/1.3.3 centre-girder depth `hg = 32B + 190√d` mm | Formula matches; cited section differs |
+| #1 floor thickness `0.036L + 4.7 + 1.5` | 1.7 / 1.5: `0.036L + c`, c = 6.2 mm for widely spaced floors with longitudinal framing | Matches (6.2 = 4.7 + 1.5) |
+| #2 max floor spacing 3.66 m | 1.7: 3.66 m | Matches |
+| #4 bottom frame SM `7.8·c·s·d·l²`, c = 1.0 | 1.9: `7.8·c·h·s·l²`; c = 1.0 for longitudinal frames without struts; **h = distance from mid-span to deck at side** | **Uses draft for h.** Not conservative where depth > draft |
+| #5 inner-bottom thickness `1000·s·√h/254 + 1.5` | 1.13: `0.037L + 0.009s + c` | **Different formula** (resembles the bulkhead-plating form) |
+
+- MiDShip doesn't state the rule edition, and its section numbers don't match the 2017 under-90 m edition. It may follow another edition.
+- Treat its checks as **unvalidated** until the edition is confirmed and all 23 are checked.
+
+### Licences beyond the repository level
+- **EngiWorld:** MIT for original code and tasks. The runtime includes Apache-2.0 OSWorld code. Its notices say bundled components keep their own licences.
+- **Where tasks come from:** task `source` fields point to upstream examples, including FreeCAD (LGPL-2.1), CalculiX-Examples (MIT), openFAST r-test (Apache-2.0), FLORIS (BSD-3), OpenSCAD, LibreCAD and OpenFOAM (GPL family), PyMAPDL and NASA abaverify (not checked).
+- So individual input and reference files may carry upstream terms. **Check each asset before redistributing it or using it for training.**
+- **BenchCAD:** data CC BY 4.0 (attribution).
+- **CADGenBench:** data ODC-BY; ground truth private.
+- **MiDShip:** dataset GPL-3.0 (copyleft; its implications for derived datasets and training are unclear).
+- **neuralCAD-Edit:** code MIT-style (© Autodesk); **dataset CC BY-NC 4.0: non-commercial only.**
+- **BlenderWorld:** MIT.
+
+## 2026-12-07 — Feasibility pass 1
+
+### Sources inspected (shallow clones, commit pinned)
+
+| Source | Commit (date) | Licence | What was checked |
+| --- | --- | --- | --- |
+| [EngiWorld](https://github.com/Hongcheng-Gao/EngiWorld) | `e10788b` (2026-11-19) | MIT (code + tasks) | Task tree, splits, verifier survey, 2 tasks in depth |
+| [BenchCAD-main](https://github.com/BenchCAD/BenchCAD-main) | `77fd16a` (2026-09-26) | MIT code; HF data CC BY 4.0 | README, metrics, leaderboard |
+| [cadgenbench](https://github.com/huggingface/cadgenbench) | `33304cf` (2026-07-17) | Apache-2.0 code; HF data ODC-BY | README, data access |
+| [MiDShip_Dataset](https://github.com/noahbagz/MiDShip_Dataset) | `abd536a` (2026-09-02) | GPL-3.0 code; HF data GPL-3.0 | Evaluator code |
+| [neuralCAD-Edit](https://github.com/AutodeskAILab/neuralCAD-Edit) | `68d1acc` (2026-04-22) | Autodesk licence (not reviewed) | README only |
+| [BlenderWorld](https://github.com/QwenLM/BlenderWorld) | `dd4f357` (2026-10-20) | MIT | Listing only |
+
+CADWorld: repository not located. Not inspected.
+
+### Observed
+
+**EngiWorld coverage**
+- 1,301 task directories, each with `eval.py`, matching the README. The main split has 306.
+- 37 software keys. 627 tasks use only open-source tools; 363 of those are CLI. In main-306: 150 open-source, 84 open-source CLI.
+- Verifiers range from 17 to ~3,000 lines (median 262). Some delegate to shared modules (`read_only_eval`).
+
+**EngiWorld CalculiX task-01** ([script](experiments/01-verifier-controls/calculix_task01.sh), CalculiX 2.21, Ubuntu 24.04 package)
+- The reference reproduced exactly: tip UY −0.1430817 mm, element stress 27.2614 MPa.
+- The reference model is one B32 element. Mesh refinement with the same load, material and section:
+
+  | Elements | Tip UY (mm) | max \|σxx\| at integration points (MPa) |
+  | ---: | ---: | ---: |
+  | 1 (reference) | −0.1431 | 27.26 |
+  | 4 | −0.1853 | 44.75 |
+  | 10 | −0.1894 | 46.19 |
+  | 40 | −0.1910 | 46.95 |
+  | Euler-Bernoulli beam theory | −0.1905 | 60.0 at the root surface |
+
+- The reference deflection is 25% below the converged and beam-theory values.
+- Verifier controls (unmodified logic, only the root path redirected):
+
+  | Submission | Verifier | Correct verdict? |
+  | --- | --- | --- |
+  | Reference outputs | True | yes |
+  | Junk `beam.inp` ("x") with the reference numbers | **True** | **no: false accept** |
+  | Converged 40-element numbers | False | arguable (the task prescribes one element) |
+  | Beam-theory numbers | False | arguable |
+  | Wrong sign | False | yes |
+  | Rounded to 4 significant figures | True | yes |
+
+- The verifier checks only the numbers the agent writes in `summary.txt`. It checks that `beam.inp` exists but not its content, and doesn't re-run the solver.
+- The instruction asks for "Mises stress (from S11)". S11 is axial stress, not von Mises, so the requested quantity is mislabelled.
+
+**BenchCAD**
+- Deterministic scoring: 64³ voxel IoU × execution rate. QA uses a symmetric ratio. No LLM judge.
+- The leaderboard lists repeated runs of the same model with gaps similar to the gaps between models. Examples from `LEADERBOARD.md`: one model scored IoU 0.2220 vs 0.1920 across two runs; another scored 0.2890 vs 0.2779.
+
+**CADGenBench**
+- Ground-truth dataset `cadgenbench-data-gt` returns HTTP 401. Scoring happens only on their Space, so it can't be reproduced locally.
+- Metrics: validity gate, shape similarity, interface keep-in/keep-out volumes, and topology (Betti numbers).
+
+**MiDShip**
+- `Parametric_Structure_Eval.py` (pure Python) implements 23 ABS Part 3 Ch. 2 checks, for example double-bottom height `32B + 190√T` mm.
+- It evaluates parameter tables, not CAD geometry or drawings.
+- The checks themselves aren't independently verified against the ABS rule text yet.
+
+**EngiWorld FreeCAD task-14** ([script](experiments/01-verifier-controls/freecad_task14_mutations.py), CadQuery via PyPI, run on 2026-12-07; output in `raw/freecad_task14_results.txt`)
+
+The verifier checks: 3 solids, bounding boxes ±0.15 mm, total volume ±1.25%, per-solid volume ±2%, 4 inside probes and 5 empty probes. I built a correct part independently plus 10 deliberately wrong ones, and ran the task's **unmodified** `eval.py` on each.
+
+| Part | Verifier | Volume IoU vs reference | Max per-solid volume error |
+| --- | --- | ---: | ---: |
+| Reference ground truth | True | 1.0000 | 0.0000% |
+| Independently built correct part | True | 1.0000 | 0.0000% |
+| Hole Ø10 instead of Ø12 | **True (false accept)** | 0.9949 | 1.59% |
+| Hole Ø11 instead of Ø12 | **True (false accept)** | 0.9973 | 0.83% |
+| Hole shifted 3 mm | **True (false accept)** | 0.9895 | 0.00% |
+| Blind hole 15 mm instead of through | **True (false accept)** | 0.9947 | 1.66% |
+| Fillet instead of chamfer | **True (false accept)** | 0.9943 | 1.66% |
+| 3 mm chamfer instead of 4 mm | **True (false accept)** | 0.9957 | 1.27% |
+| 2 of 4 edges chamfered | **True (false accept)** | 0.9942 | 1.71% |
+| Extra Ø6 hole in the right solid | **True (false accept)** | 0.9958 | 1.21% |
+| No chamfer | False | 0.9899 | 2.95% |
+| No hole | False | 0.9836 | 5.22% |
+
+- **8 of 10 wrong parts were accepted.** Both correct parts were accepted, and only the two grossest errors were rejected.
+- The hand predictions made before the run matched for every case.
+- **Whole-part similarity can't separate them either.** Every wrong part scored IoU 0.984–0.997, so a threshold that accepts correct parts but rejects these would need to sit around 0.999. A 64³-voxel IoU like BenchCAD's can't resolve that.
+- **A tighter check separates 9 of 10.** Correct parts show 0.0000% volume error (an exact B-rep kernel), so a 0.1% per-solid tolerance rejects every wrong part except the shifted hole. That one needs a feature-level check (hole axis position and radius).
+- **Open caveat:** the loose tolerance may be deliberate. It could allow for valid solutions from other kernels or GUI tools, or for faceted STEP exports. That isn't tested yet: exporting the correct part through FreeCAD and through a mesh route would show whether tight tolerances reject valid work.
+
+### What this means for our hypotheses
+
+- **"Published verifiers can be trusted as ground truth": challenged.** FreeCAD task-14 accepted 8 of 10 wrong parts. In CalculiX task-01, the verifier accepted an unverified artifact, and its reference is a numerical artifact of a one-element mesh rather than engineering truth.
+- **"Verifier controls are cheap and informative": supported.** About 30 minutes of work and one container found both problems.
+- **"We must build tasks from scratch": likely false.** Hundreds of open-source tasks with verifiers already exist. The gap is how much those verifiers can be trusted.
+- **Caveat:** two tasks tested, both from EngiWorld. That shows the method works, not how weak EngiWorld's verifiers are in general.
+
+### Open items
+Items 1–3 were addressed in pass 2 (above); MiDShip was only partly checked (5 of 23 formulas). CADWorld is still not located.
+
+Raw inputs (generated meshes, copied MIT-licensed `eval.py` files from EngiWorld `e10788b`) are in `experiments/01-verifier-controls/raw/`.
