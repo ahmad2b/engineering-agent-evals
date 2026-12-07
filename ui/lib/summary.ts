@@ -9,12 +9,15 @@ export type Outcome =
   | { kind: "incomplete"; label: string }
   | { kind: "pass"; label: string };
 
+/** Requirements that must hold. Objectives are measured, not passed; anything else a grader declares is required. */
+export const isRequired = (kind?: string) => kind !== "objective";
+
 export function gateCounts(g: GraderRecord) {
   const kinds = new Map(g.requirements.map((r) => [r.id, r.kind]));
   const c = { pass: 0, fail: 0, unmeasured: 0, other: 0, total: 0, conflicts: 0 };
   for (const v of g.verdicts) {
     if (v.conflict) c.conflicts++;
-    if (kinds.get(v.requirement) !== "gate" && kinds.get(v.requirement) !== "reporting") continue;
+    if (!isRequired(kinds.get(v.requirement))) continue;
     c.total++;
     if (v.verdict === "pass") c.pass++;
     else if (v.verdict === "fail") c.fail++;
@@ -23,7 +26,7 @@ export function gateCounts(g: GraderRecord) {
   }
   // A required gate with no verdict at all is unmeasured, not passed.
   for (const r of g.requirements) {
-    if ((r.kind === "gate" || r.kind === "reporting") && !g.verdicts.some((v) => v.requirement === r.id)) {
+    if (isRequired(r.kind) && !g.verdicts.some((v) => v.requirement === r.id)) {
       c.total++;
       c.unmeasured++;
     }
