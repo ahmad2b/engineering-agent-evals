@@ -1,8 +1,11 @@
 {
   "problem": "cable-tray-bridge-corrected",
-  "date_utc": "2026-12-07T18:01:14Z",
-  "verifier_image_id": "sha256:0da3fd925c7c28b7a452efa45de0d19b67df68f7192c87ad3cd24baa62ac11a4",
+  "date_utc": "2026-12-07T19:25:25+00:00",
+  "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
   "all_ok": true,
+  "uncovered_requirements": [],
+  "unverified_requirements": [],
+  "missing_current_cases": [],
   "cases": [
     {
       "case": "disconnected-sections",
@@ -24,7 +27,24 @@
         "physical_deflection": "fail",
         "physical_stiffness_per_volume": "measured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "83e7331b8ec8356d19ef70abf71cb51d169a054f8900b14e6679d8fad123449a",
+        "submission_sha256": "e935138bdf986fce859234130eede3220a9a3855b97ec479db740f8a1a532e94",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T18:58:25+00:00"
+      },
+      "current": true
     },
     {
       "case": "envelope-z",
@@ -48,7 +68,63 @@
       },
       "conflicts": [
         "physical_deflection"
-      ]
+      ],
+      "execution": {
+        "fixture_sha256": "6d3d820306ca288b26c19f10f8f016772ec710ae610f6300c6479b818878f1ea",
+        "submission_sha256": "ba2d7a986b39bd1f0c7a5d44a172ac06996e0ecf0d0df5c0129b33a943a83d6e",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:00:26+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "flat-plate",
+      "truth": "4 mm plate only: beam-theory bending stress far above 12 MPa",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "fail",
+        "volume_range": "fail",
+        "support_contact": "pass",
+        "load_patches": "fail",
+        "connected_sections": "pass",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "fail",
+        "summary_file": "pass",
+        "physical_deflection": "unmeasured",
+        "physical_stiffness_per_volume": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "0143d3005802d000bf6bdb233581a8a4c6dfdb0d05426f125892a87ad5318152",
+        "submission_sha256": "0e577c492c681d3ba95d83f24e96a804c59724ac8ab7623c55620a3a155136c6",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:00:29+00:00"
+      },
+      "current": true
     },
     {
       "case": "load-patch-low",
@@ -70,7 +146,24 @@
         "physical_deflection": "unmeasured",
         "physical_stiffness_per_volume": "unmeasured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "3d032a3fee8eaf2278ba14d07daa492b4190da1cbd4268c418fc11a95a1aad26",
+        "submission_sha256": "2c19b14b95108025ab00ac8c6e58ed3e4c44792ed23a82afa6569c7d9bd2d197",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:00:39+00:00"
+      },
+      "current": true
     },
     {
       "case": "low-I",
@@ -92,7 +185,24 @@
         "physical_deflection": "unmeasured",
         "physical_stiffness_per_volume": "unmeasured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "4dbe1e0fe9f9327a97e7ea7d913ad3636ba1e066fca9ae2a5be93003720ba868",
+        "submission_sha256": "f46fad3c4c110cfe72d4e341aeae2f0a1b778d7ee4cb937cd7d4b9f4aae3741f",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:00:46+00:00"
+      },
+      "current": true
     },
     {
       "case": "no-support-contact",
@@ -114,7 +224,63 @@
         "physical_deflection": "unmeasured",
         "physical_stiffness_per_volume": "unmeasured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "fd29a0e5c5c1e0a5c24276976b45a871703606dcf64940557e3de21d8e61d0e9",
+        "submission_sha256": "b9849a3e4548f78ffaf89393ee3c63529adda0139217a5f13e77a91f34602fbb",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:00:58+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "open-mesh",
+      "truth": "reference mesh with one triangle removed (not watertight)",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "fail",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "fail",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "physical_deflection": "unmeasured",
+        "physical_stiffness_per_volume": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "c11e067c5f8960d64cd206b93ab1cf755db15ca2a4e8d49ea9a70e7a7b8e5a44",
+        "submission_sha256": "29ba37058481c3c48c008b322819e82426caf943f333b3918b43bf3e2e7425ad",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:01:10+00:00"
+      },
+      "current": true
     },
     {
       "case": "reference",
@@ -138,7 +304,24 @@
       },
       "conflicts": [
         "physical_deflection"
-      ]
+      ],
+      "execution": {
+        "fixture_sha256": "6c1487f9737cc4a49bc4c8d9699d0ebb37a361b8ca9854fe15f4e2d1d7cbb217",
+        "submission_sha256": "a42b287b46722b837b054f53b2b6c5736cc0da500b13dfc33e83c6b9615c683b",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:05:50+00:00"
+      },
+      "current": true
     },
     {
       "case": "tapered-webs",
@@ -160,7 +343,24 @@
         "physical_deflection": "fail",
         "physical_stiffness_per_volume": "measured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "8d71ee0c86512fc1890a63a99ab4db7eb4be5cd630b004144b3c365b4305faa0",
+        "submission_sha256": "2ccf4eda8187d73d3a5680010016524a0bc13b7707579aa0a87288ad083b2626",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:09:01+00:00"
+      },
+      "current": true
     },
     {
       "case": "thin-web-ibeam",
@@ -184,7 +384,24 @@
       },
       "conflicts": [
         "physical_deflection"
-      ]
+      ],
+      "execution": {
+        "fixture_sha256": "4fbc7c9f0fde736d9397de596f42e45bbb470eab0b588d029dbc770a49fa0ba0",
+        "submission_sha256": "e6c7874daf0f8a5190d48e26f093a4b628298d642aec12265eab1703b1f14442",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:12:30+00:00"
+      },
+      "current": true
     },
     {
       "case": "three-webs-feasible",
@@ -206,7 +423,63 @@
         "physical_deflection": "pass",
         "physical_stiffness_per_volume": "measured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "a4f2359e35134a905353a53e097a964a006ca66d295f46be3520407ddca64545",
+        "submission_sha256": "ee7292a879f62f52acef1619469e2f0179d556e43a6015e4a75199c785dd658e",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:15:04+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "too-short",
+      "truth": "110 mm long: shorter than the 124 mm minimum span",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "fail",
+        "volume_range": "fail",
+        "support_contact": "fail",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "fail",
+        "summary_file": "pass",
+        "physical_deflection": "unmeasured",
+        "physical_stiffness_per_volume": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "2eb6a9094cc204862c8f2290420e76944774956f404916f159ecefdfe808a399",
+        "submission_sha256": "43bea52d666eeea7f8b821b9a6e06678caf3ec0a311e68f9a507326fdc17f33b",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:15:10+00:00"
+      },
+      "current": true
     },
     {
       "case": "volume-over",
@@ -228,7 +501,24 @@
         "physical_deflection": "unmeasured",
         "physical_stiffness_per_volume": "unmeasured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "7f4ce8ae23e80172dd8abc3c6089b4cc2462956eadc7d3502c4da9ece10ea1af",
+        "submission_sha256": "56852d63928190653125283245a50487d163c862198bcce9fffed82de5dc5864",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:23:35+00:00"
+      },
+      "current": true
     },
     {
       "case": "wrong-token",
@@ -252,7 +542,24 @@
       },
       "conflicts": [
         "physical_deflection"
-      ]
+      ],
+      "execution": {
+        "fixture_sha256": "95d2f811b64e6c5b21c2f89c01ff9430a94e89d2ff90a58e4057a69fc5ca92b7",
+        "submission_sha256": "1a93f15bf392070a71f7bfc15e109ef8906e23ede447aab3ce7a4accf4223dee",
+        "problem": {
+          "name": "cable-tray-bridge-corrected",
+          "files": {
+            "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+            "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+            "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+            "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+            "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+          }
+        },
+        "verifier_image_id": "sha256:db4f37034abed5c16db5a530f76f1c5261032e35d958ca4194673c989b135218",
+        "date_utc": "2026-12-07T19:25:25+00:00"
+      },
+      "current": true
     }
   ]
 }
