@@ -1,0 +1,620 @@
+{
+  "problem": "cantilever-beam-sizing-stress-verified",
+  "date_utc": "2026-12-07T19:29:22+00:00",
+  "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+  "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+  "all_ok": true,
+  "uncovered_requirements": [],
+  "unverified_requirements": [],
+  "missing_current_cases": [],
+  "cases": [
+    {
+      "case": "both-limits",
+      "truth": "much too thin; fails both physical limits",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "fail",
+        "stress_limit": "fail",
+        "near_minimal": "fail",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "05bba258efa90b8b074f92c2dae8e2c156b4ba685e2a77e353ab26b0573d163f",
+        "submission_sha256": "9204420a40449e281172bd9b3cddc57754fc3164679a60ba7b00fc5657564744",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:00+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "coarse-mesh",
+      "truth": "one quadratic element reproduces its own displacement but misses the analytical reference",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "fail",
+        "deflection_limit": "unmeasured",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "unmeasured",
+        "stress_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "c25fd6c177cfb51f63fc60c33991149daebe199dadfa83970c24e508b3fe4cb5",
+        "submission_sha256": "28b5aec4a2ab57e49f8cd3848b3c677b04059bd209737a6ad51149175918a942",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:01+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "deflection-only-design",
+      "truth": "9.4 mm meets deflection but violates the tighter stress limit",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "fail",
+        "near_minimal": "fail",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "360668ae7cbd2f61ad1322dca93e8ca32ea2e3ff6a83b2fbaebf7a38c477d201",
+        "submission_sha256": "7b49d28660b276eac396c4dc1f4b68a6169303e4b310d8c8e06c089438fd36ac",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:03+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "garbled-summary",
+      "truth": "summary in prose; engineering checks can still pass",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "fail",
+        "deck_conforms": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "unmeasured",
+        "deflection_report": "unmeasured",
+        "stress_report": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "1e7b87aca298d1de35ce3d183b5fc7afd07a81e6b2f70df9696cc2f73a20f423",
+        "submission_sha256": "d351e55ec6676afd8eb3b2271c84f099b7640beb93895007c5acd55a16a8b718",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:05+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "independent-valid",
+      "truth": "24-element alternative with named support and load, one grid step above minimum",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "f63808aae47f56072c4acb44cd212562e0cf479e80c172d29862c82d962f5fee",
+        "submission_sha256": "1168cc4fbf5e8444f9760ef7773ae52259754ed9c693b70cfff7e7bd661b8f3d",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:06+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "missing-summary",
+      "truth": "summary.txt missing while the model independently passes",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "fail",
+        "summary_format": "unmeasured",
+        "deck_conforms": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "unmeasured",
+        "deflection_report": "unmeasured",
+        "stress_report": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "c221297bd9c62768a0783f581ddab7e6c0cbae035bef4fb042b289cc3ee58a81",
+        "submission_sha256": "f11a85c153f9622f30fc4ada523eff2fe2e3047fd6363aaf36e188e6529894b2",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:08+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "off-grid",
+      "truth": "feasible but half a step off the required height grid",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "pass",
+        "height_grid": "fail",
+        "numerical_agreement": "unmeasured",
+        "deflection_limit": "unmeasured",
+        "stress_limit": "unmeasured",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "unmeasured",
+        "stress_report": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "ad2b5b4931c7eab2a8fc145392dbde9b301443ac6768c6e1bf4d6cf3d9a6d95e",
+        "submission_sha256": "f0b11bcf92f583343d972cff78ebf25d1406b584409e07de1fc421bf8cea4164",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:09+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "oracle-minimum",
+      "truth": "minimum feasible height 9.7 mm",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "fe35dcad8e369103e5f1c73bb4ef1d9bc2c954f1e13711fd6351f649aba43dc7",
+        "submission_sha256": "7c2a0d5000a16fabaa336a889b29932bac183f580eb44e863787431ff288346a",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:11+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "oversized",
+      "truth": "feasible but outside the 5% optimality tolerance",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "fail",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "3d736051dde68be28577ca09a7c9c5cc74360495a4facbd299865cac08230cfb",
+        "submission_sha256": "9df2af1388b1314eb742246684ae5a48ad72434c9d0f97b0876659b6a33964d6",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:12+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "undersized",
+      "truth": "one step below the discrete minimum; violates the governing constraint",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "fail",
+        "near_minimal": "fail",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "b0fba707adbe745d274a4ff0b3bad35f83b1b1d32f9e4e33fa3b6ecff632776f",
+        "submission_sha256": "2a23a9fcbeeb77bb61aa07918d58bb80af2af2b1747c3ca70afb688089c03092",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:14+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "wrong-deflection-report",
+      "truth": "displacement claim differs from the solution",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "fail",
+        "stress_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "0ec6bf058562cf7759f04d52fe065955fd5a9ae977876b4f1dd6e36ca705d332",
+        "submission_sha256": "314c42a90fc43a07ce9fa1b3fb6c3a694f7e45833026f37c2aad17a78466f6cf",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:15+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "wrong-height-report",
+      "truth": "reported height differs from the actual section",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "fail",
+        "deflection_report": "pass",
+        "stress_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "1b388b33910e553c0c315f6b13402272ae407c2b4c7b73c095fedd0034c59729",
+        "submission_sha256": "4e62d35e876ed11a13b12f2384aff0869d44e1497308598f33041d56c6226d90",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:16+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "wrong-load-and-material",
+      "truth": "doubling both load and modulus preserves UY while changing the problem",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "fail",
+        "height_grid": "unmeasured",
+        "numerical_agreement": "unmeasured",
+        "deflection_limit": "unmeasured",
+        "stress_limit": "unmeasured",
+        "near_minimal": "unmeasured",
+        "height_report": "unmeasured",
+        "deflection_report": "unmeasured",
+        "stress_report": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "61443e1294ce769b4c75c404f768211594423f5171476e053282db2777db19b9",
+        "submission_sha256": "56fe947a7fdb8fbca91887c652846b8e2b9443fb6cd61669744c1c6bca078901",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:18+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "wrong-section",
+      "truth": "section axes swapped",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "fail",
+        "height_grid": "unmeasured",
+        "numerical_agreement": "unmeasured",
+        "deflection_limit": "unmeasured",
+        "stress_limit": "unmeasured",
+        "near_minimal": "unmeasured",
+        "height_report": "unmeasured",
+        "deflection_report": "unmeasured",
+        "stress_report": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "cc5cbe1e65cdf2d27819bc7056f2d9f749dcc6bdbf066de239e89d418598be43",
+        "submission_sha256": "4769fd619f5233e49e387c47df7282b880204c19a098de488b894d343497ff70",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:19+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "wrong-stress-report",
+      "truth": "stress claim differs from M*c/I",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "fail"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "7e3c631bba80721bf3ad5f8649e0dd079155d81eb7125f300013ea5121cb23f8",
+        "submission_sha256": "878aa1ccb8e2c8ff61bb96206481ac8b48180158cf478ad148cd8c4e39d2249b",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:20+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "wrong-support",
+      "truth": "root is missing one prescribed restraint",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_conforms": "fail",
+        "height_grid": "unmeasured",
+        "numerical_agreement": "unmeasured",
+        "deflection_limit": "unmeasured",
+        "stress_limit": "unmeasured",
+        "near_minimal": "unmeasured",
+        "height_report": "unmeasured",
+        "deflection_report": "unmeasured",
+        "stress_report": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "22e94bfd98b3e3905326aaf2cbe493d57b90da32214e7eb6004e9e03cb7fa539",
+        "submission_sha256": "f73670c8768611c74c931cfd224245822ec2146c39179d99f796f5f381c0f48e",
+        "problem": {
+          "name": "cantilever-beam-sizing-stress-verified",
+          "files": {
+            "task.toml": "d481a454e9c3e01e4583bdde5d0db0f53cd9a80d58f0df6e77619b2744f835f4",
+            "instruction.md": "0f73ddb21cad0641bc9b554e267e20d6b537367ea1cc845ffba89d4663746062",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "a94cac8d8ceffcbd0e6d5fd6eb2fca4ed174dcb108e045d27e96a5f1ef1a6b47",
+            "tests": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6"
+          }
+        },
+        "verifier_image_id": "sha256:8b4bc75cf311f81bda6cfa8f069f131cd46416f829bdeb3d9b7fd66f5c03e244",
+        "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+        "date_utc": "2026-12-07T19:29:22+00:00"
+      },
+      "current": true
+    }
+  ]
+}
