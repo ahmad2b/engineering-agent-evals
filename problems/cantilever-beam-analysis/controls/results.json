@@ -1,8 +1,9 @@
 {
   "problem": "cantilever-beam-analysis",
-  "date_utc": "2026-12-07T17:44:41Z",
-  "verifier_image_id": "sha256:5be3fe366c6c6357607ef12228ea24a4a8f61ec1d8171e0c43d75981dcac5304",
+  "date_utc": "2026-12-07T18:28:24Z",
+  "verifier_image_id": "sha256:38b8961511f413ae381534b1a6cd3342d58a641e55e8724d64705ba153627d96",
   "all_ok": true,
+  "uncovered_requirements": [],
   "cases": [
     {
       "case": "converged-answer",
@@ -25,6 +26,18 @@
         "deliverables": "pass",
         "deck_modifications": "unmeasured",
         "reported_values": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "missing-summary",
+      "truth": "summary.txt not delivered",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "fail",
+        "deck_modifications": "unmeasured",
+        "reported_values": "unmeasured"
       },
       "conflicts": []
     },
