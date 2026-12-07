@@ -1,0 +1,7 @@
+{
+  "truth": "1 mm below the minimum: violates the governing constraint",
+  "expect": {
+    "deflection_limit": "fail"
+  },
+  "others": "any"
+}
