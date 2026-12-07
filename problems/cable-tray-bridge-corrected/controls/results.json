@@ -1,7 +1,7 @@
 {
   "problem": "cable-tray-bridge-corrected",
-  "date_utc": "2026-12-07T13:40:55Z",
-  "verifier_image_id": "sha256:f46781f92e8f28881b7de621a396031ac9e13e65d0cc4173fea89acef9a828c8",
+  "date_utc": "2026-12-07T14:44:56Z",
+  "verifier_image_id": "sha256:d0e22d4d9c01d899cab47a0428cd0b53e5fb30b618ed2b48c5056ea6305a473e",
   "all_ok": true,
   "cases": [
     {
@@ -225,8 +225,8 @@
         "proxy_deflection": "pass",
         "proxy_stress": "pass",
         "summary_file": "pass",
-        "physical_deflection": "pass",
-        "physical_stiffness_per_volume": "measured"
+        "physical_deflection": "unmeasured",
+        "physical_stiffness_per_volume": "unmeasured"
       },
       "conflicts": []
     },
