@@ -2,6 +2,10 @@
 
 Each folder is a Harbor job: `result.json` (timing, tokens, exceptions), `agent/` (trajectory and Codex session log), `artifacts/` (deliverables), `verifier/result.json` (requirements, measurements, verdicts). Records contain absolute local paths; strip them before publishing. FE solver scratch files are not kept: re-grade to regenerate them.
 
+The six completed Standard-mode trials under `pilot-model-*` are summarised in [GENERATION.md](../GENERATION.md#pilot-result-2026-12-08). Their execution records bind the task and submitted artifacts to the actual images. Pilot launch failures and the provenance-only oracle smoke test are retained as harness evidence.
+
+The pilot's shareable session logs omit opaque encrypted reasoning payloads. The retained deliverables match the submission hashes recorded by the verifiers.
+
 ## Agent runs that reached the task
 | Job | Problem | Agent / model | Outcome |
 | --- | --- | --- | --- |
