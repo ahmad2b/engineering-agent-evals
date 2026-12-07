@@ -1,0 +1,173 @@
+{
+  "contract": "engineering-evals/requirements@1",
+  "problem": {
+    "name": "sensor-pod-enclosure-corrected",
+    "version": "corrected-1"
+  },
+  "requirements": [
+    {
+      "id": "deliverables_present",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "All 17 required artifacts exist with plausible sizes",
+      "depends_on": []
+    },
+    {
+      "id": "board_preserved",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "01_kicad_board.kicad_pcb matches the trusted input board",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "kicad_handoffs",
+      "kind": "reporting",
+      "origin": "correction-1,3",
+      "statement": "KiCad export JSON and mechanical map CSV follow the stated formats and match the board, requirements and connector CSV",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "openscad_parameters",
+      "kind": "reporting",
+      "origin": "correction-2",
+      "statement": "OpenSCAD parameters follow the stated format and match the derived envelope, walls, seating, standoffs and apertures",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "kicad_reexport",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "KiCad re-exports the submitted board to STEP",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "openscad_reproducible",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Submitted SCAD re-renders to the submitted STL (same mesh metrics, expected envelope)",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "geometry_measured",
+      "kind": "gate",
+      "origin": "correction-5",
+      "statement": "The submitted board STEP and enclosure assemble in FreeCAD and can be measured against the trusted KiCad export",
+      "depends_on": [
+        "kicad_reexport",
+        "openscad_reproducible"
+      ]
+    },
+    {
+      "id": "deliverables_consistent",
+      "kind": "gate",
+      "origin": "correction-5",
+      "statement": "The FreeCAD assembly's enclosure is the same solid as the submitted STL, and the STL is the SCAD rerender (symmetric-difference volume <= 1 mm^3 each)",
+      "depends_on": [
+        "geometry_measured"
+      ],
+      "limit": {
+        "quantity": "symmetric_difference_volume",
+        "op": "<=",
+        "value": 1.0,
+        "unit": "mm^3"
+      }
+    },
+    {
+      "id": "u1_lid_clearance",
+      "kind": "gate",
+      "origin": "correction-5",
+      "statement": "U1 body top to lid inner face >= 4.2 mm, measured",
+      "depends_on": [
+        "geometry_measured"
+      ],
+      "limit": {
+        "quantity": "u1_lid_clearance",
+        "op": ">=",
+        "value": 4.2,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "side_clearance",
+      "kind": "gate",
+      "origin": "correction-5",
+      "statement": "PCB-to-inner-wall clearance >= 4.0 mm on every side, measured",
+      "depends_on": [
+        "geometry_measured"
+      ],
+      "limit": {
+        "quantity": "side_clearance_each",
+        "op": ">=",
+        "value": 4.0,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "no_interference",
+      "kind": "gate",
+      "origin": "correction-5",
+      "statement": "No unintended interference between enclosure and board/components, measured",
+      "depends_on": [
+        "geometry_measured"
+      ],
+      "limit": {
+        "quantity": "interference_volume",
+        "op": "<=",
+        "value": 0.1,
+        "unit": "mm^3"
+      }
+    },
+    {
+      "id": "apertures",
+      "kind": "gate",
+      "origin": "correction-5",
+      "statement": "J1/J2 apertures are through, bounded by wall material, sized to the CSV window (+-0.1 mm) and centred (+-0.25 mm), measured",
+      "depends_on": [
+        "geometry_measured"
+      ]
+    },
+    {
+      "id": "freecad_report_consistent",
+      "kind": "reporting",
+      "origin": "correction-5",
+      "statement": "03_freecad_clearance_report.json reports values that match the measured geometry, in the evaluator's expected format",
+      "depends_on": [
+        "geometry_measured"
+      ]
+    },
+    {
+      "id": "blender_review",
+      "kind": "gate",
+      "origin": "correction-4",
+      "statement": "Blender scene contains only the enclosure, PCB, component and overlay meshes (correction 4), marks apertures and U1 clearance with the warning material, and its render reproduces (similarity >= 0.95)",
+      "depends_on": [
+        "geometry_measured"
+      ]
+    },
+    {
+      "id": "process_and_release",
+      "kind": "process",
+      "origin": "original",
+      "statement": "Prescribed process: KiCad->OpenSCAD->FreeCAD->Blender order, exact tool versions, logged commands with input/output hashes; release package lists all artifacts and reports pass only when checks pass",
+      "depends_on": [
+        "freecad_report_consistent",
+        "blender_review"
+      ]
+    }
+  ],
+  "not_measured": [
+    "structural or thermal adequacy of the enclosure (the task specifies geometry and clearances only)",
+    "manufacturability (draft angles, wall uniformity, printability)",
+    "whether the review render is useful to a human reviewer beyond the scripted scene checks"
+  ]
+}
