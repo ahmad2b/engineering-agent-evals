@@ -1,0 +1,9 @@
+{
+  "truth": "mechanical map missing body_x_mm/body_y_mm columns",
+  "base": "../../solution/reference",
+  "expect": {
+    "kicad_handoffs": "fail",
+    "freecad_geometry": "unmeasured"
+  },
+  "others": "any"
+}
