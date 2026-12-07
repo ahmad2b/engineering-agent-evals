@@ -1,0 +1,37 @@
+schema_version = "1.4"
+
+# Agent outputs copied into the separate verifier sandbox and kept under <trial>/artifacts/.
+artifacts = [
+  "/home/user/Desktop/optimized.stl",
+  "/home/user/Desktop/design_summary.json",
+  { source = "/home/user/Desktop", destination = "workspace", exclude = ["*.stl.tmp"] },
+]
+
+[task]
+name = "engineering-evals/openscad-bridge-03"
+description = "Port of EngiWorld design-optimization/cli/openscad/task-03 (commit e10788b, MIT) for a Harbor compatibility test."
+keywords = ["engineering", "openscad", "structural", "design-optimization"]
+
+[metadata]
+source = "https://github.com/Hongcheng-Gao/EngiWorld/tree/e10788b/task/design-optimization/cli/openscad/task-03"
+upstream_id = "design-optimization--cli--openscad--task-03--ubuntu"
+known_limits = "Beam-theory proxy overstates stiffness ~1.9x vs 3D FE and can reverse design rankings (FINDINGS.md pass 3)."
+
+[agent]
+timeout_sec = 2700.0
+user = "user"
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 2
+memory_mb = 4096
+
+[environment]
+network_mode = "no-network"
+cpus = 2
+memory_mb = 4096
+workdir = "/home/user/Desktop"
