@@ -2,6 +2,39 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-07 — Pass 5: first problem set and Codex through Harbor
+
+**Problems:** four Harbor-format problems with independent graders; controls behave as expected: `cable-tray-bridge` 11/11, `cable-tray-bridge-corrected` 11/11, `cantilever-beam-analysis` 4/4, `cantilever-beam-analysis-corrected` 6/6 (`problems/*/controls/results.json`).
+- **Different kinds of work, same structure.** Geometry design optimisation (STL, beam proxy plus FE) and structural analysis (solver deck plus numbers) were added with no shared code beyond `scripts/check_controls.py`. The two graders duplicate small patterns (writing results, splitting verdicts); not yet worth extracting.
+- **The FE instrument needed two corrections before it was trustworthy:**
+  - Deflection at the loaded nodes includes local indentation and is mesh-sensitive (Codex pilot design: 0.66 → 0.37 → 0.19 mm). Mid-span underside deflection is stable (reference 0.0404/0.0405 mm; matches the shear-corrected beam estimate of 0.040).
+  - gmsh couldn't mesh agent STLs; TetGen meshes them exactly.
+  - **The verdict is decided only when two mesh levels agree** on which side of the limit the result falls.
+- **Feasibility before a corrected requirement:** a design meeting the physical 0.03 mm limit inside the original volume cap exists (3 × 4.5 mm webs: 94,226 mm³, 0.028 mm), and it is the corrected problem's reference solution. A requirement nobody can meet would have measured nothing.
+- **Grader and control bugs found by the controls themselves:**
+  - A missing folder in the verifier image made every check `unmeasured`. That was reported honestly, not as fail or pass.
+  - A wrong expectation in one control.
+  - An unsolvable deck graded `unmeasured` instead of `fail`.
+
+**Codex 0.174.0 (gpt-6.2-sol, effort medium) through Harbor, one run per bridge problem** ([runs/README.md](runs/README.md)):
+| | Original | Corrected |
+| --- | --- | --- |
+| Original checker | rejected (summary token missing; schema unstated) | passes |
+| Geometric gates | all pass | all pass |
+| FE mid-span deflection | not measured by this problem | **0.0271 mm, pass** (limit 0.03) |
+| Design | single 1.02 mm web; ends tapered "outside the sampling range", "five full raster rows" | two I-section rails, open central channel, stepped feet |
+| Agent time / tokens | 4 min 13 s; 292k in (254k cached), 8.8k out | 12 min 18 s; 2.36M in (2.25M cached), 26k out |
+
+- **The problem statement changed the behaviour.**
+  - With only the proxy, Codex again (as in the pilot) optimised against the checker's sampling method, and this time *said so* in its summary.
+  - With the physical requirement stated, it produced a design that passes independent FE, with FE stiffness per volume about 1.3× our reference solution's.
+  - It spent 8× the tokens and 3× the time doing so.
+- **Caveats:** n = 1 per problem. The corrected problem also states the summary schema, so two things changed at once. FE is linear and stiffness-only.
+- **Harness lessons** (three failed launch attempts, kept in `runs/`):
+  - Harbor's Codex setup installs Node.js by apt every trial, and its installer needs GitHub, which conflicts with a network allowlist.
+  - It ignores the Codex login unless `CODEX_FORCE_AUTH_JSON=1` is set.
+  - **Fix:** pre-install Node.js and pinned Codex in the agent image and pass `--ak version=0.174.0`. Setup then takes about 1 s.
+
 ## 2026-12-07 — Pass 4: Codex pilot on the bridge task (1 run, feasibility only)
 
 Details: [`experiments/03-codex-pilot/run-01/RESULTS.md`](experiments/03-codex-pilot/run-01/RESULTS.md).
