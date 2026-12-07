@@ -1,0 +1,1 @@
+tip deflection about 0.19 mm, stress about 60 MPa
