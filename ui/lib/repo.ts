@@ -237,7 +237,12 @@ export function getProblem(name: string): Problem | null {
       ? { date_utc: results.date_utc, verifier_image_id: results.verifier_image_id, all_ok: results.all_ok }
       : null,
     controls,
-    deliverables: artifacts.filter((a) => typeof a === "string").map((a: string) => path.basename(a)),
+    // Named files, or "<folder>/" when the task collects a whole folder.
+    deliverables: artifacts.length
+      ? artifacts.filter((a) => typeof a === "string").map((a: string) => path.basename(a)).concat(
+          artifacts.every((a) => typeof a !== "string") ? artifacts.map((a: { source?: string }) => `everything in ${a.source ?? "?"}/`) : [],
+        )
+      : [],
     files: {
       environment: listFiles(path.join(dir, "environment")),
       solution: listFiles(path.join(dir, "solution")),
