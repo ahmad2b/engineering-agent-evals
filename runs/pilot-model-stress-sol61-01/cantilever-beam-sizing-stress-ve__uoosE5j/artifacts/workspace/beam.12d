@@ -1,0 +1,369 @@
+ ELEMENT            1 with label "B32    R" and with nodes:
+          1          2          3
+  is expanded into a "C3D20 BR" element with topology:
+        122        138        139        123        125        141        140        124        130        142
+        131        126        133        144        132        128        129        145        143        127
+
+ ELEMENT            2 with label "B32    R" and with nodes:
+          3          4          5
+  is expanded into a "C3D20 BR" element with topology:
+        138        154        155        139        141        157        156        140        146        158
+        147        142        149        160        148        144        145        161        159        143
+
+ ELEMENT            3 with label "B32    R" and with nodes:
+          5          6          7
+  is expanded into a "C3D20 BR" element with topology:
+        154        170        171        155        157        173        172        156        162        174
+        163        158        165        176        164        160        161        177        175        159
+
+ ELEMENT            4 with label "B32    R" and with nodes:
+          7          8          9
+  is expanded into a "C3D20 BR" element with topology:
+        170        186        187        171        173        189        188        172        178        190
+        179        174        181        192        180        176        177        193        191        175
+
+ ELEMENT            5 with label "B32    R" and with nodes:
+          9         10         11
+  is expanded into a "C3D20 BR" element with topology:
+        186        202        203        187        189        205        204        188        194        206
+        195        190        197        208        196        192        193        209        207        191
+
+ ELEMENT            6 with label "B32    R" and with nodes:
+         11         12         13
+  is expanded into a "C3D20 BR" element with topology:
+        202        218        219        203        205        221        220        204        210        222
+        211        206        213        224        212        208        209        225        223        207
+
+ ELEMENT            7 with label "B32    R" and with nodes:
+         13         14         15
+  is expanded into a "C3D20 BR" element with topology:
+        218        234        235        219        221        237        236        220        226        238
+        227        222        229        240        228        224        225        241        239        223
+
+ ELEMENT            8 with label "B32    R" and with nodes:
+         15         16         17
+  is expanded into a "C3D20 BR" element with topology:
+        234        250        251        235        237        253        252        236        242        254
+        243        238        245        256        244        240        241        257        255        239
+
+ ELEMENT            9 with label "B32    R" and with nodes:
+         17         18         19
+  is expanded into a "C3D20 BR" element with topology:
+        250        266        267        251        253        269        268        252        258        270
+        259        254        261        272        260        256        257        273        271        255
+
+ ELEMENT           10 with label "B32    R" and with nodes:
+         19         20         21
+  is expanded into a "C3D20 BR" element with topology:
+        266        282        283        267        269        285        284        268        274        286
+        275        270        277        288        276        272        273        289        287        271
+
+ ELEMENT           11 with label "B32    R" and with nodes:
+         21         22         23
+  is expanded into a "C3D20 BR" element with topology:
+        282        298        299        283        285        301        300        284        290        302
+        291        286        293        304        292        288        289        305        303        287
+
+ ELEMENT           12 with label "B32    R" and with nodes:
+         23         24         25
+  is expanded into a "C3D20 BR" element with topology:
+        298        314        315        299        301        317        316        300        306        318
+        307        302        309        320        308        304        305        321        319        303
+
+ ELEMENT           13 with label "B32    R" and with nodes:
+         25         26         27
+  is expanded into a "C3D20 BR" element with topology:
+        314        330        331        315        317        333        332        316        322        334
+        323        318        325        336        324        320        321        337        335        319
+
+ ELEMENT           14 with label "B32    R" and with nodes:
+         27         28         29
+  is expanded into a "C3D20 BR" element with topology:
+        330        346        347        331        333        349        348        332        338        350
+        339        334        341        352        340        336        337        353        351        335
+
+ ELEMENT           15 with label "B32    R" and with nodes:
+         29         30         31
+  is expanded into a "C3D20 BR" element with topology:
+        346        362        363        347        349        365        364        348        354        366
+        355        350        357        368        356        352        353        369        367        351
+
+ ELEMENT           16 with label "B32    R" and with nodes:
+         31         32         33
+  is expanded into a "C3D20 BR" element with topology:
+        362        378        379        363        365        381        380        364        370        382
+        371        366        373        384        372        368        369        385        383        367
+
+ ELEMENT           17 with label "B32    R" and with nodes:
+         33         34         35
+  is expanded into a "C3D20 BR" element with topology:
+        378        394        395        379        381        397        396        380        386        398
+        387        382        389        400        388        384        385        401        399        383
+
+ ELEMENT           18 with label "B32    R" and with nodes:
+         35         36         37
+  is expanded into a "C3D20 BR" element with topology:
+        394        410        411        395        397        413        412        396        402        414
+        403        398        405        416        404        400        401        417        415        399
+
+ ELEMENT           19 with label "B32    R" and with nodes:
+         37         38         39
+  is expanded into a "C3D20 BR" element with topology:
+        410        426        427        411        413        429        428        412        418        430
+        419        414        421        432        420        416        417        433        431        415
+
+ ELEMENT           20 with label "B32    R" and with nodes:
+         39         40         41
+  is expanded into a "C3D20 BR" element with topology:
+        426        442        443        427        429        445        444        428        434        446
+        435        430        437        448        436        432        433        449        447        431
+
+ ELEMENT           21 with label "B32    R" and with nodes:
+         41         42         43
+  is expanded into a "C3D20 BR" element with topology:
+        442        458        459        443        445        461        460        444        450        462
+        451        446        453        464        452        448        449        465        463        447
+
+ ELEMENT           22 with label "B32    R" and with nodes:
+         43         44         45
+  is expanded into a "C3D20 BR" element with topology:
+        458        474        475        459        461        477        476        460        466        478
+        467        462        469        480        468        464        465        481        479        463
+
+ ELEMENT           23 with label "B32    R" and with nodes:
+         45         46         47
+  is expanded into a "C3D20 BR" element with topology:
+        474        490        491        475        477        493        492        476        482        494
+        483        478        485        496        484        480        481        497        495        479
+
+ ELEMENT           24 with label "B32    R" and with nodes:
+         47         48         49
+  is expanded into a "C3D20 BR" element with topology:
+        490        506        507        491        493        509        508        492        498        510
+        499        494        501        512        500        496        497        513        511        495
+
+ ELEMENT           25 with label "B32    R" and with nodes:
+         49         50         51
+  is expanded into a "C3D20 BR" element with topology:
+        506        522        523        507        509        525        524        508        514        526
+        515        510        517        528        516        512        513        529        527        511
+
+ ELEMENT           26 with label "B32    R" and with nodes:
+         51         52         53
+  is expanded into a "C3D20 BR" element with topology:
+        522        538        539        523        525        541        540        524        530        542
+        531        526        533        544        532        528        529        545        543        527
+
+ ELEMENT           27 with label "B32    R" and with nodes:
+         53         54         55
+  is expanded into a "C3D20 BR" element with topology:
+        538        554        555        539        541        557        556        540        546        558
+        547        542        549        560        548        544        545        561        559        543
+
+ ELEMENT           28 with label "B32    R" and with nodes:
+         55         56         57
+  is expanded into a "C3D20 BR" element with topology:
+        554        570        571        555        557        573        572        556        562        574
+        563        558        565        576        564        560        561        577        575        559
+
+ ELEMENT           29 with label "B32    R" and with nodes:
+         57         58         59
+  is expanded into a "C3D20 BR" element with topology:
+        570        586        587        571        573        589        588        572        578        590
+        579        574        581        592        580        576        577        593        591        575
+
+ ELEMENT           30 with label "B32    R" and with nodes:
+         59         60         61
+  is expanded into a "C3D20 BR" element with topology:
+        586        602        603        587        589        605        604        588        594        606
+        595        590        597        608        596        592        593        609        607        591
+
+ ELEMENT           31 with label "B32    R" and with nodes:
+         61         62         63
+  is expanded into a "C3D20 BR" element with topology:
+        602        618        619        603        605        621        620        604        610        622
+        611        606        613        624        612        608        609        625        623        607
+
+ ELEMENT           32 with label "B32    R" and with nodes:
+         63         64         65
+  is expanded into a "C3D20 BR" element with topology:
+        618        634        635        619        621        637        636        620        626        638
+        627        622        629        640        628        624        625        641        639        623
+
+ ELEMENT           33 with label "B32    R" and with nodes:
+         65         66         67
+  is expanded into a "C3D20 BR" element with topology:
+        634        650        651        635        637        653        652        636        642        654
+        643        638        645        656        644        640        641        657        655        639
+
+ ELEMENT           34 with label "B32    R" and with nodes:
+         67         68         69
+  is expanded into a "C3D20 BR" element with topology:
+        650        666        667        651        653        669        668        652        658        670
+        659        654        661        672        660        656        657        673        671        655
+
+ ELEMENT           35 with label "B32    R" and with nodes:
+         69         70         71
+  is expanded into a "C3D20 BR" element with topology:
+        666        682        683        667        669        685        684        668        674        686
+        675        670        677        688        676        672        673        689        687        671
+
+ ELEMENT           36 with label "B32    R" and with nodes:
+         71         72         73
+  is expanded into a "C3D20 BR" element with topology:
+        682        698        699        683        685        701        700        684        690        702
+        691        686        693        704        692        688        689        705        703        687
+
+ ELEMENT           37 with label "B32    R" and with nodes:
+         73         74         75
+  is expanded into a "C3D20 BR" element with topology:
+        698        714        715        699        701        717        716        700        706        718
+        707        702        709        720        708        704        705        721        719        703
+
+ ELEMENT           38 with label "B32    R" and with nodes:
+         75         76         77
+  is expanded into a "C3D20 BR" element with topology:
+        714        730        731        715        717        733        732        716        722        734
+        723        718        725        736        724        720        721        737        735        719
+
+ ELEMENT           39 with label "B32    R" and with nodes:
+         77         78         79
+  is expanded into a "C3D20 BR" element with topology:
+        730        746        747        731        733        749        748        732        738        750
+        739        734        741        752        740        736        737        753        751        735
+
+ ELEMENT           40 with label "B32    R" and with nodes:
+         79         80         81
+  is expanded into a "C3D20 BR" element with topology:
+        746        762        763        747        749        765        764        748        754        766
+        755        750        757        768        756        752        753        769        767        751
+
+ ELEMENT           41 with label "B32    R" and with nodes:
+         81         82         83
+  is expanded into a "C3D20 BR" element with topology:
+        762        778        779        763        765        781        780        764        770        782
+        771        766        773        784        772        768        769        785        783        767
+
+ ELEMENT           42 with label "B32    R" and with nodes:
+         83         84         85
+  is expanded into a "C3D20 BR" element with topology:
+        778        794        795        779        781        797        796        780        786        798
+        787        782        789        800        788        784        785        801        799        783
+
+ ELEMENT           43 with label "B32    R" and with nodes:
+         85         86         87
+  is expanded into a "C3D20 BR" element with topology:
+        794        810        811        795        797        813        812        796        802        814
+        803        798        805        816        804        800        801        817        815        799
+
+ ELEMENT           44 with label "B32    R" and with nodes:
+         87         88         89
+  is expanded into a "C3D20 BR" element with topology:
+        810        826        827        811        813        829        828        812        818        830
+        819        814        821        832        820        816        817        833        831        815
+
+ ELEMENT           45 with label "B32    R" and with nodes:
+         89         90         91
+  is expanded into a "C3D20 BR" element with topology:
+        826        842        843        827        829        845        844        828        834        846
+        835        830        837        848        836        832        833        849        847        831
+
+ ELEMENT           46 with label "B32    R" and with nodes:
+         91         92         93
+  is expanded into a "C3D20 BR" element with topology:
+        842        858        859        843        845        861        860        844        850        862
+        851        846        853        864        852        848        849        865        863        847
+
+ ELEMENT           47 with label "B32    R" and with nodes:
+         93         94         95
+  is expanded into a "C3D20 BR" element with topology:
+        858        874        875        859        861        877        876        860        866        878
+        867        862        869        880        868        864        865        881        879        863
+
+ ELEMENT           48 with label "B32    R" and with nodes:
+         95         96         97
+  is expanded into a "C3D20 BR" element with topology:
+        874        890        891        875        877        893        892        876        882        894
+        883        878        885        896        884        880        881        897        895        879
+
+ ELEMENT           49 with label "B32    R" and with nodes:
+         97         98         99
+  is expanded into a "C3D20 BR" element with topology:
+        890        906        907        891        893        909        908        892        898        910
+        899        894        901        912        900        896        897        913        911        895
+
+ ELEMENT           50 with label "B32    R" and with nodes:
+         99        100        101
+  is expanded into a "C3D20 BR" element with topology:
+        906        922        923        907        909        925        924        908        914        926
+        915        910        917        928        916        912        913        929        927        911
+
+ ELEMENT           51 with label "B32    R" and with nodes:
+        101        102        103
+  is expanded into a "C3D20 BR" element with topology:
+        922        938        939        923        925        941        940        924        930        942
+        931        926        933        944        932        928        929        945        943        927
+
+ ELEMENT           52 with label "B32    R" and with nodes:
+        103        104        105
+  is expanded into a "C3D20 BR" element with topology:
+        938        954        955        939        941        957        956        940        946        958
+        947        942        949        960        948        944        945        961        959        943
+
+ ELEMENT           53 with label "B32    R" and with nodes:
+        105        106        107
+  is expanded into a "C3D20 BR" element with topology:
+        954        970        971        955        957        973        972        956        962        974
+        963        958        965        976        964        960        961        977        975        959
+
+ ELEMENT           54 with label "B32    R" and with nodes:
+        107        108        109
+  is expanded into a "C3D20 BR" element with topology:
+        970        986        987        971        973        989        988        972        978        990
+        979        974        981        992        980        976        977        993        991        975
+
+ ELEMENT           55 with label "B32    R" and with nodes:
+        109        110        111
+  is expanded into a "C3D20 BR" element with topology:
+        986       1002       1003        987        989       1005       1004        988        994       1006
+        995        990        997       1008        996        992        993       1009       1007        991
+
+ ELEMENT           56 with label "B32    R" and with nodes:
+        111        112        113
+  is expanded into a "C3D20 BR" element with topology:
+       1002       1018       1019       1003       1005       1021       1020       1004       1010       1022
+       1011       1006       1013       1024       1012       1008       1009       1025       1023       1007
+
+ ELEMENT           57 with label "B32    R" and with nodes:
+        113        114        115
+  is expanded into a "C3D20 BR" element with topology:
+       1018       1034       1035       1019       1021       1037       1036       1020       1026       1038
+       1027       1022       1029       1040       1028       1024       1025       1041       1039       1023
+
+ ELEMENT           58 with label "B32    R" and with nodes:
+        115        116        117
+  is expanded into a "C3D20 BR" element with topology:
+       1034       1050       1051       1035       1037       1053       1052       1036       1042       1054
+       1043       1038       1045       1056       1044       1040       1041       1057       1055       1039
+
+ ELEMENT           59 with label "B32    R" and with nodes:
+        117        118        119
+  is expanded into a "C3D20 BR" element with topology:
+       1050       1066       1067       1051       1053       1069       1068       1052       1058       1070
+       1059       1054       1061       1072       1060       1056       1057       1073       1071       1055
+
+ ELEMENT           60 with label "B32    R" and with nodes:
+        119        120        121
+  is expanded into a "C3D20 BR" element with topology:
+       1066       1082       1083       1067       1069       1085       1084       1068       1074       1086
+       1075       1070       1077       1088       1076       1072       1073       1089       1087       1071
+
+ a MEAN ROTATION MPC was generated in node            1
+                 about the axis (   1.0000000000000000      ,   0.0000000000000000      ,   0.0000000000000000      )
+
+ a MEAN ROTATION MPC was generated in node            1
+                 about the axis (   0.0000000000000000      ,   1.0000000000000000      ,   0.0000000000000000      )
+
+ a MEAN ROTATION MPC was generated in node            1
+                 about the axis (   0.0000000000000000      ,   0.0000000000000000      ,   1.0000000000000000      )
+
