@@ -1,0 +1,11 @@
+case                         truly correct  verifier  outcome
+independent_correct          True           True      ok
+boss_d10_not_20              False          True      FALSE ACCEPT
+boss_d36_not_20              False          True      FALSE ACCEPT
+boss_square_not_cylinder     False          True      FALSE ACCEPT
+boss_off_centre_8mm          False          True      FALSE ACCEPT
+boss_h7_not_8                False          True      FALSE ACCEPT
+pocket_30x15x10              False          True      FALSE ACCEPT
+pocket_shifted_10mm          False          True      FALSE ACCEPT
+no_pocket                    False          False     ok
+no_boss                      False          False     ok
