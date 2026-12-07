@@ -1,0 +1,8 @@
+{
+  "truth": "FreeCAD report claims U1 clearance 3 mm larger than the geometry gives",
+  "base": "../../solution/reference",
+  "expect": {
+    "freecad_geometry": "fail"
+  },
+  "others": "any"
+}
