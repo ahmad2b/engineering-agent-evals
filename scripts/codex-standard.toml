@@ -1,0 +1,8 @@
+service_tier = "default"
+
+[features]
+apps = false
+remote_plugin = false
+
+[agents]
+enabled = false
