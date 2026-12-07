@@ -5,6 +5,10 @@ import { getProblem, getTrial, type Measurement, type VerdictRecord } from "@/li
 import { duration, fmt, fmtDate, outcome, rawHref, requirementIndex, tokens } from "@/lib/summary";
 import { Callout, Code, Conflict, FileList, Kind, Origin, OutcomeLabel, SectionTitle, Verdict } from "@/components/evidence";
 import StlViewer from "@/components/stl-viewer";
+import { humanTitle, problemView } from "@/lib/engineering";
+import { Schematic } from "@/components/schematic";
+import { QuantityGauge } from "@/components/quantity";
+import { RequirementStrip } from "@/components/requirement-strip";
 
 type Props = { params: Promise<{ job: string; trial: string }> };
 
@@ -28,6 +32,9 @@ export default async function TrialPage({ params }: Props) {
   const reqs = requirementIndex(g?.requirements);
   const stls = t.deliverables.filter((f) => f.origin !== "input-unchanged" && f.name.toLowerCase().endsWith(".stl"));
   const kw = Object.entries(t.agentKwargs).filter(([k]) => k !== "version");
+  const view = problem ? problemView(problem) : null;
+  const quantities = g && view ? view.quantities(g) : [];
+  const submitted = view?.runSchematic?.(t);
 
   // Has the grader's declared requirement set moved on since this run was graded?
   const drift =
@@ -51,7 +58,10 @@ export default async function TrialPage({ params }: Props) {
         <span className="font-mono">{t.trial}</span>
       </div>
       <h1 className="mt-1 font-mono text-xl font-semibold tracking-tight break-words">{t.job}</h1>
-      <div className="mt-2"><OutcomeLabel o={o} className="text-base" /></div>
+      <div className="mt-1 text-sm text-muted-foreground">
+        {problem ? humanTitle(problem, view) : t.problem} · {t.agent} {t.model?.split("/").pop()}
+      </div>
+      <div className="mt-2"><OutcomeLabel o={o} className="text-base font-medium" /></div>
 
       <dl className="mt-4 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
         <Meta k="Problem">
@@ -76,6 +86,26 @@ export default async function TrialPage({ params }: Props) {
         </Meta>
       </dl>
 
+      {g && (stls.length || submitted || quantities.length) ? (
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <section aria-label="What the system produced" className="min-w-0">
+            {stls.length ? (
+              <StlViewer url={rawHref(stls[0].rel)} label={`${stls[0].name} · submitted geometry`} height={400} />
+            ) : submitted ? (
+              <div className="rounded-md border p-4">
+                <Schematic s={submitted} caption="Submitted model: nodes read from the delivered beam.inp" />
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No geometry to preview in this run&apos;s deliverables.</p>
+            )}
+          </section>
+          <section aria-label="How it performed" className="min-w-0 space-y-5">
+            <RequirementStrip g={g} href={(id) => `#v-${id}`} />
+            {quantities.map((q) => <QuantityGauge key={q.id} q={q} />)}
+          </section>
+        </div>
+      ) : null}
+
       {t.note ? (
         <blockquote className="mt-5 max-w-[100ch] border-l-2 pl-3 text-sm text-muted-foreground">
           <span className="text-foreground">Curator note.</span> {t.note.replace(/\*\*/g, "")}
@@ -98,7 +128,7 @@ export default async function TrialPage({ params }: Props) {
       {g ? (
         <>
           <SectionTitle id="verdicts" count={g.verdicts.length} aside={g.grader ? <span className="font-mono text-xs">{g.grader}</span> : undefined}>
-            Verdicts
+            All Verdicts
           </SectionTitle>
           {drift ? (
             <div className="mb-3">
@@ -118,7 +148,7 @@ export default async function TrialPage({ params }: Props) {
                 {orderVerdicts(g.verdicts, g.requirements.map((r) => r.id)).map((v) => {
                   const r = reqs.get(v.requirement);
                   return (
-                    <tr key={v.requirement} className="border-t align-top">
+                    <tr key={v.requirement} id={`v-${v.requirement}`} className="border-t align-top target:bg-muted/60">
                       <td className="px-3 py-2">
                         <div className="flex flex-wrap items-baseline gap-x-2 font-mono text-xs text-muted-foreground">
                           {v.requirement} {r ? <Kind k={r.kind} /> : null} {r?.origin ? <Origin o={r.origin} /> : null}
@@ -204,7 +234,7 @@ export default async function TrialPage({ params }: Props) {
         <div className="grid gap-6 lg:grid-cols-2">
           <FileList files={t.deliverables} tag={(f) => ORIGIN_TAG[(f as (typeof t.deliverables)[number]).origin]} />
           <div className="space-y-4">
-            {stls.map((f) => <StlViewer key={f.rel} url={rawHref(f.rel)} label={f.name} />)}
+            {stls.slice(g ? 1 : 0).map((f) => <StlViewer key={f.rel} url={rawHref(f.rel)} label={f.name} />)}
           </div>
         </div>
       ) : (
