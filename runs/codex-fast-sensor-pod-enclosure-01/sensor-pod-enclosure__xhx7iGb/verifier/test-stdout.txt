@@ -1,0 +1,1 @@
+{"original_valid": false, "verdicts": {"deliverables_present": "pass", "board_preserved": "pass", "kicad_handoffs": "fail", "openscad_parameters": "fail", "kicad_reexport": "pass", "openscad_reproducible": "pass", "freecad_geometry": "unmeasured", "blender_review": "unmeasured", "process_and_release": "unmeasured"}}
