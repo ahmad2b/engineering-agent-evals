@@ -1,0 +1,7 @@
+{
+  "truth": "one quadratic element reproduces its own displacement but misses the analytical reference",
+  "expect": {
+    "numerical_agreement": "fail"
+  },
+  "others": "any"
+}
