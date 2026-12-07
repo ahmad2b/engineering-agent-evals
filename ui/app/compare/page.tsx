@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { allProblems, allTrials, families, getProblem, type Requirement, type Trial } from "@/lib/repo";
-import { problemView, type Quantity } from "@/lib/engineering";
+import { allGradings, allProblems, families, getProblem, type Requirement, type Trial } from "@/lib/repo";
+import { problemView, quantitiesFor, type Quantity } from "@/lib/engineering";
 import { LimitLabel, QuantityGauge, domainOf } from "@/components/quantity";
 import { duration, fmt, outcome, tokens, trialHref } from "@/lib/summary";
 import { Conflict, Kind, Origin, OutcomeLabel, Verdict } from "@/components/evidence";
@@ -14,7 +14,9 @@ type SP = Promise<{ run?: string | string[]; family?: string; all?: string }>;
 export default async function ComparePage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const problems = allProblems();
-  const trials = allTrials().filter((t) => t.grader);
+  // One column per grading: a re-grade is compared under the problem version it was graded against.
+  const trials = allGradings();
+  const keyOf = (t: Trial) => `${t.job}/${t.trial}` + (t.grading !== "verifier" ? `@${t.grading}` : "");
   const famOf = new Map(problems.map((p) => [p.name, p.family]));
   const fams = families(problems).map((f) => f.family).filter((f) => trials.some((t) => famOf.get(t.problem) === f));
 
@@ -22,7 +24,7 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
   const family = picked.length ? undefined : sp.family ?? fams[0];
   const versionRank = new Map(problems.map((p) => [p.name, p.parent ? 1 : 0]));
   const cols: Trial[] = (picked.length
-    ? trials.filter((t) => picked.includes(`${t.job}/${t.trial}`))
+    ? trials.filter((t) => picked.includes(keyOf(t)))
     : trials.filter((t) => famOf.get(t.problem) === family)
   ).sort((a, b) => (versionRank.get(a.problem) ?? 0) - (versionRank.get(b.problem) ?? 0) || a.problem.localeCompare(b.problem) || (a.startedAt ?? "").localeCompare(b.startedAt ?? ""));
 
@@ -52,7 +54,7 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
   const perRun = cols.map((t) => {
     const p = getProblem(t.problem);
     const v = p ? problemView(p) : null;
-    return { t, qs: v ? v.quantities(t.grader!) : [] };
+    return { t, qs: quantitiesFor(v, t.grader) };
   });
   // Quantities are grouped by definition (id and label). A version that defines the quantity differently
   // (e.g. "Mises from S11" vs root bending stress) gets its own block instead of sharing a scale.
@@ -110,10 +112,12 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
                       </div>
                       <div className="space-y-3">
                         {rows.map(({ t, q }, i) => (
-                          <div key={t.dir}>
+                          <div key={keyOf(t)}>
                             <div className="mb-1 flex flex-wrap items-baseline gap-x-2 text-xs">
                               <Link href={trialHref(t)} className="font-mono hover:underline">{t.job}</Link>
+                              {t.grading !== "verifier" ? <span className="text-muted-foreground">re-graded</span> : null}
                               {!uniformDef && q.limit ? <LimitLabel l={q.limit} unit={q.unit} /> : null}
+                              {q.note ? <span className="text-unmeasured">{q.note}</span> : null}
                             </div>
                             <QuantityGauge q={q} domain={domain} showHeader={false} axis={!uniformDef || i === rows.length - 1} />
                           </div>
@@ -133,9 +137,10 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
                 <tr className="border-b align-bottom">
                   <th scope="col" className="sticky left-0 z-10 min-w-[320px] bg-background px-3 py-2 text-left text-xs font-medium text-muted-foreground">Requirement</th>
                   {cols.map((t) => (
-                    <th key={t.dir} scope="col" className="min-w-[190px] border-l px-3 py-2 text-left font-normal">
+                    <th key={keyOf(t)} scope="col" className="min-w-[190px] border-l px-3 py-2 text-left font-normal">
                       <Link href={trialHref(t)} className="font-mono text-[13px] font-medium break-all hover:underline">{t.job}</Link>
                       <div className="font-mono text-xs text-muted-foreground">{t.problem}</div>
+                      {t.grading !== "verifier" ? <div className="text-xs text-muted-foreground">re-graded · <span className="font-mono">{t.grading}</span></div> : null}
                       <div className="text-xs text-muted-foreground">{t.agent} {t.model?.split("/").pop()}</div>
                       <div className="mt-1"><OutcomeLabel o={outcome(t)} className="text-xs" /></div>
                     </th>
@@ -165,7 +170,7 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
                       const declared = !!own;
                       const v = t.grader!.verdicts.find((x) => x.requirement === r.id);
                       return (
-                        <td key={t.dir} className="border-l px-3 py-2">
+                        <td key={keyOf(t)} className="border-l px-3 py-2">
                           {!declared ? (
                             <span className="text-xs text-muted-foreground">Not required</span>
                           ) : (
@@ -197,7 +202,7 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
                   <tr key={label as string} className="border-t">
                     <th scope="row" className="sticky left-0 bg-background px-3 py-1.5 text-left font-normal text-muted-foreground">{label as string}</th>
                     {cols.map((t) => (
-                      <td key={t.dir} className="border-l px-3 py-1.5 font-mono text-xs tabular-nums break-all">{(f as (t: Trial) => string)(t)}</td>
+                      <td key={keyOf(t)} className="border-l px-3 py-1.5 font-mono text-xs tabular-nums break-all">{(f as (t: Trial) => string)(t)}</td>
                     ))}
                   </tr>
                 ))}
