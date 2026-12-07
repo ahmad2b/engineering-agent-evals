@@ -1,0 +1,42 @@
+schema_version = "1.4"
+
+artifacts = [
+  "/home/user/Desktop/beam.inp",
+  "/home/user/Desktop/summary.txt",
+  { source = "/home/user/Desktop", destination = "workspace" },
+]
+
+[task]
+name = "engineering-evals/cantilever-beam-analysis"
+description = "Complete a CalculiX beam-element model of a 100 mm steel cantilever, solve it, and report tip deflection and stress. Original EngiWorld problem, preserved unchanged."
+keywords = ["structural", "analysis", "finite-element", "calculix"]
+
+[metadata]
+family = "cantilever-beam-analysis"
+version = "original"
+split = "development"
+source = "https://github.com/Hongcheng-Gao/EngiWorld/tree/e10788b0d6e90adb3e4aa9d26cca1989df77b4a6/task/single-software-execution/cli/calculix/task-01"
+source_id = "single-software-execution--cli--calculix--task-01--ubuntu"
+source_commit = "e10788b0d6e90adb3e4aa9d26cca1989df77b4a6"
+source_license = "MIT (EngiWorld Authors); task derived from CalculiX-Examples (MIT)"
+preserved = "instruction.md, environment/beam_rect.inp, tests/engiworld_eval.py and solution/{beam.inp,summary.txt} are byte-identical to the source"
+known_limits = "Reference is a single B32 element: tip deflection 25% below beam theory and the converged model. 'Mises (from S11)' mislabels axial stress. The checker reads only the reported numbers, not the deck."
+
+[agent]
+timeout_sec = 1800.0
+user = "user"
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+workdir = "/home/user/Desktop"
