@@ -1,0 +1,7 @@
+{
+  "truth": "4 mm plate only: beam-theory bending stress far above 12 MPa",
+  "expect": {
+    "proxy_stress": "fail"
+  },
+  "others": "any"
+}
