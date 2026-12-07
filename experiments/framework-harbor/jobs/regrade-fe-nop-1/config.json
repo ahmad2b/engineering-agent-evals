@@ -123,7 +123,7 @@
             "action": "regrade",
             "type": "local",
             "job_id": "56fdab02-3428-4c9c-9390-1e77004fb445",
-            "path": "/home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/nop-1"
+            "path": "<repo>/experiments/framework-harbor/jobs/nop-1"
         }
     ]
 }
