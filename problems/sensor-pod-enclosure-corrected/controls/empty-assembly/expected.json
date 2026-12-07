@@ -1,0 +1,12 @@
+{
+  "truth": "The assembly STEP contains no solids; the valid board and enclosure still re-export",
+  "base": "../../solution/reference",
+  "expect": {
+    "deliverables_present": "pass",
+    "kicad_reexport": "pass",
+    "openscad_reproducible": "pass",
+    "geometry_measured": "fail",
+    "u1_lid_clearance": "unmeasured"
+  },
+  "others": "any"
+}
