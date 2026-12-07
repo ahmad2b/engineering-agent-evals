@@ -22,6 +22,17 @@ export function limitText(l: Limit | undefined, unit: string) {
   return `${nf(l.target, unit)} ± ${nf(l.tolerance * 100)}%`;
 }
 
+/** Limits recorded with a run are shown plainly; limits read from the problem's current files say so. */
+export function LimitLabel({ l, unit }: { l: Limit; unit: string }) {
+  const recorded = l.source === "recorded with the run";
+  return (
+    <span className="font-mono text-xs text-muted-foreground" title={recorded ? "Limit as recorded with the run" : `Limit read from the current ${l.source}; not recorded with the run`}>
+      {limitText(l, unit)}
+      {recorded ? null : <span className="font-sans"> · from current files</span>}
+    </span>
+  );
+}
+
 export type Domain = [number, number];
 
 /** The scale a quantity is drawn on. Pass the same domain to several gauges to align them. */
@@ -49,24 +60,24 @@ export function QuantityGauge({ q, domain, showHeader = true, axis = true, rowLa
       {showHeader ? (
         <div className="mb-1.5 flex flex-wrap items-baseline gap-x-3">
           <span className="text-sm font-medium">{q.label}</span>
-          {l ? <span className="font-mono text-xs text-muted-foreground">{limitText(l, q.unit)}</span> : null}
+          {l ? <LimitLabel l={l} unit={q.unit} /> : null}
           {q.role === "objective" ? <span className="text-xs text-muted-foreground">objective · higher is better</span> : null}
           {q.reference ? <span className="text-xs text-muted-foreground">· {q.reference.label} {nf(q.reference.value)} ({q.reference.instrument.toLowerCase()} only)</span> : null}
         </div>
       ) : null}
       <div className="space-y-1">
         {q.readings.map((r, i) => (
-          <div key={i} className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_auto] items-center gap-x-3">
+          <div key={i} className="grid grid-cols-[minmax(0,5rem)_minmax(0,1fr)_9.5rem] sm:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_13rem] items-center gap-x-3">
             <span className="truncate text-xs text-muted-foreground" title={r.instrument}>
               {rowLabel ? rowLabel(r) : r.instrument}
             </span>
             <Track q={q} r={r} pct={pct} />
-            <span className="flex min-w-[8.5rem] items-center justify-end gap-2">
+            <span className="flex min-w-0 items-center justify-end gap-2">
               {r.value !== undefined ? (
                 <span className={cn("font-mono text-xs whitespace-nowrap tabular-nums", r.requirement ? "text-foreground" : "text-muted-foreground")}>
                   {nf(r.value)}
-                  {l?.kind === "target" ? <span className="text-muted-foreground"> ({signedPct(r.value / l.target - 1)})</span> : null}
-                  {q.role === "objective" && q.reference?.instrument === r.instrument ? <span className="text-muted-foreground"> ({nf(r.value / q.reference.value)}×)</span> : null}
+                  {l?.kind === "target" ? <span className="hidden text-muted-foreground sm:inline"> ({signedPct(r.value / l.target - 1)})</span> : null}
+                  {q.role === "objective" && q.reference?.instrument === r.instrument ? <span className="hidden text-muted-foreground sm:inline"> ({nf(r.value / q.reference.value)}×)</span> : null}
                 </span>
               ) : null}
               {r.requirement ? <Verdict v={r.verdict} compact /> : <span className="text-[11px] text-muted-foreground">{r.value === undefined ? "" : "diagnostic"}</span>}
@@ -139,7 +150,7 @@ function Axis({ q, lo, hi, pct }: { q: Quantity; lo: number; hi: number; pct: (v
   if (l?.kind === "target") marks.push({ v: l.target, label: `ref ${nf(l.target)}`, strong: true });
   if (q.reference) marks.push({ v: q.reference.value, label: `ref ${nf(q.reference.value)}` });
   return (
-    <div className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_auto] gap-x-3" aria-hidden="true">
+    <div className="grid grid-cols-[minmax(0,5rem)_minmax(0,1fr)_9.5rem] sm:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_13rem] gap-x-3" aria-hidden="true">
       <span />
       <div className="relative h-4 font-mono text-[10.5px] text-muted-foreground">
         {l?.kind === "target" ? null : <span className="absolute left-0">0</span>}
@@ -149,7 +160,7 @@ function Axis({ q, lo, hi, pct }: { q: Quantity; lo: number; hi: number; pct: (v
           </span>
         ))}
       </div>
-      <span className="min-w-[8.5rem]" />
+      <span />
     </div>
   );
 }
