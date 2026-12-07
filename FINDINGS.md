@@ -2,6 +2,31 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-07 — Pass 9: consolidated foundation
+
+**Built:**
+- result contract v1 ([docs/result-contract.md](docs/result-contract.md)), with declared `requirements.json` and structured limits;
+- the `shared/evalkit.py` helper, vendored into every problem;
+- `check_result.py`, `sync_shared.py`, `grade.py` (Harbor-free grading), `run_agent.sh` and `sanitize_run.py`.
+
+All 7 graders were migrated, and every control behaves as expected and validates: 11, 11, 4, 6, 4, 6, 9. Acceptance criteria and status are in [ARCHITECTURE.md](ARCHITECTURE.md) §9.
+
+**Observed while consolidating:**
+- **Cross-deliverable consistency was being measured, but hidden.** The FreeCAD checker computes symmetric-difference volumes between the assembly enclosure, the submitted STL and the SCAD re-render, but they were only checked inside the report-format stage. My earlier "known gap" was another bundling problem. `deliverables_consistent` now judges them, and `low-u1-clearance` fails it.
+- **The Blender mismatch in Codex's run was presentation meshes:** a 1 m ground plane and two annotation panels. The checker counts every unassigned mesh as enclosure. Codex's enclosure bounds were exact. It's an unstated scene rule, now stated (correction 4) with control `extra-scene-mesh`.
+- **Codex's sensor-pod deliverables under the final grader:**
+  - all engineering gates pass: consistency, U1 clearance 7.1 mm, side clearances 4.0 mm, no interference, apertures;
+  - failures are the 3 unstated formats and the unstated scene rule;
+  - process is unmeasured.
+- **Variation `cantilever-beam-aluminium-long`** (aluminium, 150 mm, 12 × 8 mm, 50 N):
+  - made by `make_variant.py`, changing only `parameters.json`;
+  - the grader is byte-identical to the parent's;
+  - the analytical reference (Timoshenko 1.5958 mm) agrees with converged CalculiX (1.5857 mm) within 0.6%;
+  - the section orientation is verified (swapped axes would give 0.708 mm);
+  - 4/4 controls, including swapped section axes and the parent's answer.
+- **External submission:** a hand-built 30-element model with its own node numbering, solved with CalculiX, graded by `scripts/grade.py` with no Harbor: 5/5 pass, contract ok.
+- **`run_agent.sh` with the oracle on the variant:** 45 s end to end; result valid, sanitised, images removed.
+
 ## 2026-12-07 — Pass 8: corrected assignment and system review
 
 **`sensor-pod-enclosure-corrected`** (parent `sensor-pod-enclosure`):
