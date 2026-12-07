@@ -1,0 +1,64 @@
+{
+  "problem": "cantilever-beam-aluminium-long",
+  "date_utc": "2026-12-07T17:56:47Z",
+  "verifier_image_id": "sha256:c74b13b4afe8af906d231fe8b3db758c425f7e9b8b976ba25d951746223e19d9",
+  "all_ok": true,
+  "cases": [
+    {
+      "case": "integration-point-stress",
+      "truth": "right deflection; stress read at integration points, not the root surface",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "tip_deflection": "pass",
+        "root_stress": "fail",
+        "deck_reproduces": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "oracle-converged",
+      "truth": "converged 40-element model of the variant; stress M*c/I",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "tip_deflection": "pass",
+        "root_stress": "pass",
+        "deck_reproduces": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "parent-answer",
+      "truth": "the parent problem answer (steel 100 mm 10x10, 100 N): wrong beam",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "tip_deflection": "fail",
+        "root_stress": "pass",
+        "deck_reproduces": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "section-axes-swapped",
+      "truth": "section entered as 8x12 instead of 12x8 (bending about the wrong axis); deck consistent with its own wrong answer",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "tip_deflection": "fail",
+        "root_stress": "pass",
+        "deck_reproduces": "pass"
+      },
+      "conflicts": []
+    }
+  ]
+}
