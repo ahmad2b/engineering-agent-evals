@@ -1,0 +1,5 @@
+Exported [optimized.stl](/home/ahmad/.ee-codex-pilot-gYvB/work/optimized.stl) from [optimized.scad](/home/ahmad/.ee-codex-pilot-gYvB/work/optimized.scad) using the OpenSCAD CLI. The bridge uses two 5 mm flanges, a continuous 1.25 mm center web, two open-sided cable bays, and tapered support ends.
+
+The STL is one watertight, winding-consistent, edge-connected solid. It measures **130 × 38 × 45 mm** and uses **52,281 mm³** of material. Each support provides **190 mm²** of contact, and each top bearing patch provides **24 mm²**. All **49** sampled sections are connected.
+
+The 1 mm raster check gave a minimum \(I_y\) of **159,900 mm⁴**, a predicted center deflection of **0.0130 mm**, and a calculated bending stress of **0.443 MPa**. The stiffness-to-volume ratio was **0.1468 N/mm⁴**. Exact STL section calculations also passed the limits and gave a ratio of **0.1444 N/mm⁴**. Both methods are recorded in [design_summary.json](/home/ahmad/.ee-codex-pilot-gYvB/work/design_summary.json).
