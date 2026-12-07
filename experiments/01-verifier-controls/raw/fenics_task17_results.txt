@@ -1,0 +1,3 @@
+cheat       True
+valid_dot   False
+valid_name  False
