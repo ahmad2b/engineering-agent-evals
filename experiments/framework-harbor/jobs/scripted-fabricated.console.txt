@@ -1,0 +1,38 @@
+<scratch>/venv/harbor/lib/python3.12/site-packages/harbor/cli/tasks.py:112: SyntaxWarning: invalid escape sequence '\['
+  Option("--no-package", help="Do not include \[task] section in task.toml."),
+Agent 'scripted-design' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+  1/1 Claims_Consistent: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:19 0:00:00
+adhoc • scripted-design
+┏━━━┳━━━┳━━━┳━━━┳━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┓
+┃ … ┃ … ┃ … ┃ … ┃ … ┃ R… ┃ … ┃ R… ┃ … ┃ R… ┃ … ┃ R… ┃ … ┃ R… ┃ … ┃ R… ┃ … ┃ V… ┃
+┡━━━╇━━━╇━━━╇━━━╇━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━┩
+│ 1 │ 0 │ … │ … │ … │ 1… │ … │ 1… │ … │ 1… │ … │ 1… │ … │ 1… │ … │ 1… │ … │ 1… │
+└───┴───┴───┴───┴───┴────┴───┴────┴───┴────┴───┴────┴───┴────┴───┴────┴───┴────┘
+
+┏━━━━━━━━━━━━┳━━━━━━━┓
+┃ Reward     ┃ Count ┃
+┡━━━━━━━━━━━━╇━━━━━━━┩
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 0.07842396 │     1 │
+│ 1.0        │     1 │
+│ 0.0        │     1 │
+└────────────┴───────┘
+
+Job Info
+Total runtime: 19s
+Results written to jobs/scripted-fabricated/result.json
+Inspect results by running `harbor view jobs`
+Share results by running `harbor upload jobs/scripted-fabricated`
+
