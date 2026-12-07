@@ -4,6 +4,8 @@
 
 **Labels:** **observed** = I ran it or read the source. **docs** = stated in official documentation, not tested here. **judgement** = my assessment.
 
+The experiment below is historical. Current grading uses contract v1 and the problem-local scripts, with the vendored helper and Harbor run folders. See [ARCHITECTURE.md](ARCHITECTURE.md) for the adopted boundary.
+
 ## 1. Short answer
 
 **Recommendation (judgement): adopt Harbor's task *format* and use its runner for agent experiments, but keep everything that defines "good engineering work" in our own small, framework-independent grading layer.** Don't build our own runner or agent integrations. Don't adopt Harbor's scoring semantics, RewardKit, Hub or hosted services.
