@@ -70,11 +70,20 @@ fs.cpSync(from, to, {
 });
 fs.writeFileSync(path.join(to, "task.toml"), newToml);
 
-console.log(`Created problems/${name} from problems/${parent} (unchanged).
+// The requirements contract names its problem; the copy must name itself. Everything else stays the parent's.
+const reqFile = path.join(to, "tests", "requirements.json");
+if (fs.existsSync(reqFile)) {
+  const req = JSON.parse(fs.readFileSync(reqFile, "utf8"));
+  req.problem = { ...req.problem, name, version };
+  fs.writeFileSync(reqFile, JSON.stringify(req, null, 2) + "\n");
+}
+
+console.log(`Created problems/${name} from problems/${parent}: a copy with new task.toml metadata and its own name in tests/requirements.json.
 
 Next:
-  1. Make each listed change in problems/${name}: instruction.md, environment/, tests/grade.py, solution/.
-     In tests/grade.py, give new or changed requirements an origin naming the change (e.g. "correction-1").
+  1. Make each listed change in problems/${name}: instruction.md, environment/, tests/, solution/.
+     In tests/requirements.json, give new or changed requirements an origin naming the change (e.g. "variation-1"),
+     then check it:  python3 scripts/check_result.py problems/${name}/tests/requirements.json
   2. Add or update controls/<case>/expected.json so every changed requirement has a control that should fail it.
   3. Validate the grader:  python3 scripts/check_controls.py problems/${name}
   4. Review the full difference:  git diff --no-index problems/${parent} problems/${name}`);
