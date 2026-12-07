@@ -1,0 +1,393 @@
+{
+  "invocations": [
+    {
+      "stage": "KiCad",
+      "version": "10.0.4",
+      "command": [
+        "/usr/bin/kicad-cli",
+        "version"
+      ],
+      "environment": {},
+      "cwd": "/home/user/Desktop",
+      "inputs": [],
+      "outputs": [],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:30:07.829505+00:00",
+      "finished_utc": "2026-12-07T16:30:08.008007+00:00",
+      "output_tail": "10.0.4\n",
+      "full_console_log": "/tmp/sensor-pod-release/run-01.log"
+    },
+    {
+      "stage": "KiCad",
+      "version": "cp (GNU coreutils) 9.7",
+      "command": [
+        "/usr/bin/cp",
+        "board_input.kicad_pcb",
+        "01_kicad_board.kicad_pcb"
+      ],
+      "environment": {},
+      "cwd": "/home/user/Desktop",
+      "inputs": [
+        "board_input.kicad_pcb"
+      ],
+      "outputs": [
+        "01_kicad_board.kicad_pcb"
+      ],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:30:08.009975+00:00",
+      "finished_utc": "2026-12-07T16:30:08.016212+00:00",
+      "output_tail": "",
+      "full_console_log": "/tmp/sensor-pod-release/run-02.log"
+    },
+    {
+      "stage": "KiCad",
+      "version": "10.0.4",
+      "command": [
+        "/usr/bin/kicad-cli",
+        "pcb",
+        "export",
+        "step",
+        "--board-only",
+        "--force",
+        "--output",
+        "01_kicad_board.step",
+        "01_kicad_board.kicad_pcb"
+      ],
+      "environment": {},
+      "cwd": "/home/user/Desktop",
+      "inputs": [
+        "01_kicad_board.kicad_pcb"
+      ],
+      "outputs": [
+        "01_kicad_board.step"
+      ],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:30:08.016479+00:00",
+      "finished_utc": "2026-12-07T16:30:08.734578+00:00",
+      "output_tail": "STEP file '01_kicad_board.step' created.\n\nExport time 0.022 s\n",
+      "full_console_log": "/tmp/sensor-pod-release/run-03.log"
+    },
+    {
+      "stage": "KiCad",
+      "version": "Python 3.13.5",
+      "command": [
+        "/usr/bin/python3",
+        "/tmp/sensor-pod-release/board_map.py"
+      ],
+      "environment": {},
+      "cwd": "/home/user/Desktop",
+      "inputs": [
+        "01_kicad_board.kicad_pcb"
+      ],
+      "outputs": [
+        "01_kicad_export.json",
+        "01_kicad_mechanical_map.csv"
+      ],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:30:08.734837+00:00",
+      "finished_utc": "2026-12-07T16:30:08.768475+00:00",
+      "output_tail": "",
+      "executed_helpers": [
+        {
+          "path": "/tmp/sensor-pod-release/board_map.py",
+          "sha256": "e027b459c5225d48f5d12950756429ae3ad08a7fcd9cdbbb94c2c7dd159c8af9"
+        }
+      ],
+      "full_console_log": "/tmp/sensor-pod-release/run-04.log"
+    },
+    {
+      "stage": "OpenSCAD",
+      "version": "OpenSCAD version 2021.01",
+      "command": [
+        "/usr/bin/openscad",
+        "--version"
+      ],
+      "environment": {},
+      "cwd": "/home/user/Desktop",
+      "inputs": [],
+      "outputs": [],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:30:31.174780+00:00",
+      "finished_utc": "2026-12-07T16:30:31.228542+00:00",
+      "output_tail": "OpenSCAD version 2021.01\n",
+      "full_console_log": "/tmp/sensor-pod-release/run-05.log"
+    },
+    {
+      "stage": "OpenSCAD",
+      "version": "Python 3.13.5",
+      "command": [
+        "/usr/bin/python3",
+        "/tmp/sensor-pod-release/enclosure.py"
+      ],
+      "environment": {},
+      "cwd": "/home/user/Desktop",
+      "inputs": [
+        "01_kicad_export.json",
+        "01_kicad_mechanical_map.csv",
+        "mechanical_requirements.json",
+        "connector_keepouts.csv",
+        "enclosure_seed.scad"
+      ],
+      "outputs": [
+        "02_openscad_enclosure.scad",
+        "02_openscad_parameters.json"
+      ],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:30:31.228917+00:00",
+      "finished_utc": "2026-12-07T16:30:31.262340+00:00",
+      "output_tail": "",
+      "executed_helpers": [
+        {
+          "path": "/tmp/sensor-pod-release/enclosure.py",
+          "sha256": "082ada6a8e94fb0dd10ad6f2704ba94938e6972e5b961e4035afef58ebf47db2"
+        }
+      ],
+      "full_console_log": "/tmp/sensor-pod-release/run-06.log"
+    },
+    {
+      "stage": "OpenSCAD",
+      "version": "OpenSCAD version 2021.01",
+      "command": [
+        "/usr/bin/openscad",
+        "-o",
+        "02_openscad_enclosure.stl",
+        "02_openscad_enclosure.scad"
+      ],
+      "environment": {
+        "QT_QPA_PLATFORM": "offscreen"
+      },
+      "cwd": "/home/user/Desktop",
+      "inputs": [
+        "02_openscad_enclosure.scad"
+      ],
+      "outputs": [
+        "02_openscad_enclosure.stl"
+      ],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:30:31.262604+00:00",
+      "finished_utc": "2026-12-07T16:30:33.855780+00:00",
+      "output_tail": "Geometries in cache: 18\nGeometry cache size in bytes: 145584\nCGAL Polyhedrons in cache: 6\nCGAL cache size in bytes: 5656528\nTotal rendering time: 0:00:02.508\n   Top level object is a 3D object:\n   Simple:        yes\n   Vertices:     1568\n   Halfedges:    4704\n   Edges:        2352\n   Halffacets:   1592\n   Facets:        796\n   Volumes:         2\n",
+      "full_console_log": "/tmp/sensor-pod-release/run-07.log"
+    },
+    {
+      "stage": "FreeCAD",
+      "version": "FreeCAD 1.1.0 Revision: 20260325 (Git shallow)",
+      "command": [
+        "/home/user/.local/bin/freecadcmd",
+        "--version"
+      ],
+      "environment": {
+        "QT_QPA_PLATFORM": "offscreen"
+      },
+      "cwd": "/home/user/Desktop",
+      "inputs": [],
+      "outputs": [],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:30:44.431319+00:00",
+      "finished_utc": "2026-12-07T16:30:44.465244+00:00",
+      "output_tail": "FreeCAD 1.1.0 Revision: 20260325 (Git shallow)\n",
+      "full_console_log": "/tmp/sensor-pod-release/run-08.log"
+    },
+    {
+      "stage": "FreeCAD",
+      "version": "FreeCAD 1.1.0 Revision: 20260325 (Git shallow)",
+      "command": [
+        "/home/user/.local/bin/freecadcmd",
+        "/tmp/sensor-pod-release/assemble.FCMacro"
+      ],
+      "environment": {
+        "QT_QPA_PLATFORM": "offscreen",
+        "SENSOR_POD_ASSEMBLY": "/tmp/sensor-pod-release/probe.py"
+      },
+      "cwd": "/home/user/Desktop",
+      "inputs": [
+        "01_kicad_board.step",
+        "02_openscad_enclosure.stl"
+      ],
+      "outputs": [],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:30:44.465490+00:00",
+      "finished_utc": "2026-12-07T16:30:46.258302+00:00",
+      "output_tail": "board BoundBox (-43, -27, 0, 43, 27, 1.51) 6963.863437753134 1 True\ncylinder Vector (-36.0, -22.0, -0.046) 1.6 Vector (-0.0, -0.0, -1.0)\ncylinder Vector (36.0, -22.0, -0.046) 1.6 Vector (-0.0, -0.0, -1.0)\ncylinder Vector (-36.0, 22.0, -0.046) 1.6 Vector (-0.0, -0.0, -1.0)\ncylinder Vector (36.0, 22.0, -0.046) 1.6 Vector (-0.0, -0.0, -1.0)\nmirrored <Compound object at 0x561989b43510> BoundBox (-43, -27, 0, 43, 27, 1.51) 6963.863437753134 True\nmesh 3136 True 53045.734375\nraw Shell 1 3136 True\nsolid Solid True 53044.4976249925 BoundBox (-50, -34, 0, 50, 34, 18.8) 796\nline [(BoundBox (-50, 20, 10, -47, 20, 10), 3.0), (BoundBox (47, 20, 10, 50, 20, 10), 3.0)]\nFreeCAD 1.1.0, Libs: 1.1.0R20260325 (Git shallow)\n(C) 2001-2026 FreeCAD contributors\nFreeCAD is free and open-source software licensed under the terms of LGPL2+ license.\n\n",
+      "executed_helpers": [
+        {
+          "path": "/tmp/sensor-pod-release/assemble.FCMacro",
+          "sha256": "9edba7557a12f55aeb3ae705b0b1f29fe6a5a698b58db15267a818c2cf4158f4"
+        },
+        {
+          "path": "/tmp/sensor-pod-release/probe.py",
+          "sha256": "9b7cff1f23aaa723e2a25e26eadcb9c912938261020e837087a418d2aa047cc4"
+        }
+      ],
+      "full_console_log": "/tmp/sensor-pod-release/run-09.log"
+    },
+    {
+      "stage": "FreeCAD",
+      "version": "FreeCAD 1.1.0 Revision: 20260325 (Git shallow)",
+      "command": [
+        "/home/user/.local/bin/freecadcmd",
+        "--version"
+      ],
+      "environment": {
+        "QT_QPA_PLATFORM": "offscreen",
+        "SENSOR_POD_ASSEMBLY": "/tmp/sensor-pod-release/assembly.py"
+      },
+      "cwd": "/home/user/Desktop",
+      "inputs": [],
+      "outputs": [],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:32:00.419246+00:00",
+      "finished_utc": "2026-12-07T16:32:00.440891+00:00",
+      "output_tail": "FreeCAD 1.1.0 Revision: 20260325 (Git shallow)\n",
+      "executed_helpers": [
+        {
+          "path": "/tmp/sensor-pod-release/assembly.py",
+          "sha256": "a30a39e6f8c3916a698c613d5e4762aa863a4183c023e21dd667d379017b638c"
+        }
+      ],
+      "full_console_log": "/tmp/sensor-pod-release/run-10.log"
+    },
+    {
+      "stage": "FreeCAD",
+      "version": "FreeCAD 1.1.0 Revision: 20260325 (Git shallow)",
+      "command": [
+        "/home/user/.local/bin/freecadcmd",
+        "/tmp/sensor-pod-release/assemble.FCMacro"
+      ],
+      "environment": {
+        "QT_QPA_PLATFORM": "offscreen",
+        "SENSOR_POD_ASSEMBLY": "/tmp/sensor-pod-release/assembly.py"
+      },
+      "cwd": "/home/user/Desktop",
+      "inputs": [
+        "01_kicad_board.step",
+        "02_openscad_enclosure.stl",
+        "02_openscad_parameters.json",
+        "01_kicad_export.json",
+        "01_kicad_mechanical_map.csv",
+        "mechanical_requirements.json",
+        "connector_keepouts.csv"
+      ],
+      "outputs": [
+        "03_freecad_assembly.step",
+        "03_freecad_assembly_for_blender.obj",
+        "03_freecad_clearance_report.json"
+      ],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:32:00.441433+00:00",
+      "finished_utc": "2026-12-07T16:32:10.587030+00:00",
+      "output_tail": "FreeCAD 1.1.0, Libs: 1.1.0R20260325 (Git shallow)\n(C) 2001-2026 FreeCAD contributors\nFreeCAD is free and open-source software licensed under the terms of LGPL2+ license.\n\nRecompute......\n\t\t\t\t\t\t(14 %)\t\n\t\t\t\t\t\t(28 %)\t\n\t\t\t\t\t\t(42 %)\t\n\t\t\t\t\t\t(57 %)\t\n\t\t\t\t\t\t(71 %)\t\n\t\t\t\t\t\t(85 %)\t\n\t\t\t\t\t\t(100 %)\t\n\t\t\t\t\t\t\t\t\n\u001b[32;1m\n*******************************************************************\n******        Statistics on Transfer (Write)                 ******\u001b[0m\n\u001b[32;1m\n*******************************************************************\n******        Transfer Mode = 0  I.E.  As Is       ******\u001b[0m\n\u001b[32;1m******        Transferring Shape, ShapeType = 0                      ******\u001b[0m\n\u001b[32;1m** WorkSession : Sending all data\u001b[0m\n\u001b[32;1m Step File Name : 03_freecad_assembly.step(27227 ents)  Write  Done\u001b[0m\n{\"status\": \"pass\", \"checks\": {\"enclosure_is_single_valid_watertight_solid\": true, \"kicad_step_is_valid_solid\": true, \"pcb_matches_outline_thickness_and_seating\": true, \"enclosure_envelope_and_origin\": true, \"base_lid_and_side_wall_thickness\": true, \"pcb_to_inner_side_walls\": true, \"four_aligned_bored_standoffs\": true, \"j1_and_j2_through_windows_with_continuous_frames\": true, \"u1_clearance_to_solid_cover\": true, \"cover_and_base_span_entire_envelope\": true, \"unintended_interference\": true, \"mesh_and_solid_mass_agree\": true, \"step_round_trip_preserves_assembly_solids\": true}, \"mass_g\": 70.0187368649901, \"clearance_mm\": 7.100000190734864}\n",
+      "executed_helpers": [
+        {
+          "path": "/tmp/sensor-pod-release/assemble.FCMacro",
+          "sha256": "9edba7557a12f55aeb3ae705b0b1f29fe6a5a698b58db15267a818c2cf4158f4"
+        },
+        {
+          "path": "/tmp/sensor-pod-release/assembly.py",
+          "sha256": "a30a39e6f8c3916a698c613d5e4762aa863a4183c023e21dd667d379017b638c"
+        }
+      ],
+      "full_console_log": "/tmp/sensor-pod-release/run-11.log"
+    },
+    {
+      "stage": "Blender",
+      "version": "Blender 5.2.0 LTS\n\tbuild date: 2026-07-14\n\tbuild time: 01:32:04\n\tbuild commit date: 2026-07-13\n\tbuild commit time: 15:20\n\tbuild hash: fbe6228777e7\n\tbuild branch: blender-v5.2-release\n\tbuild platform: Linux\n\tbuild type: Release\n\tbuild c flags:  -Wall -Werror=implicit-function-declaration -Wstrict-prototypes -Werror=return-type -Werror=vla -Wmissing-prototypes -Wno-char-subscripts -Wno-unknown-pragmas -Wpointer-arith -Wunused-parameter -Wwrite-strings -Wlogical-op -Wundef -Winit-self -Wmissing-include-dirs -Wno-div-by-zero -Wtype-limits -Wformat-signedness -Wrestrict -Wno-stringop-overread -Wno-stringop-overflow -Wnonnull -Wabsolute-value -Wuninitialized -Wredundant-decls -Wshadow -Wimplicit-fallthrough=5 -Wno-error=unused-but-set-variable  -march=x86-64-v2 -std=gnu11 -pipe -fPIC -funsigned-char -fno-strict-aliasing -ffp-contract=off  \n\tbuild c++ flags:  -Wuninitialized -Wredundant-decls -Wall -Wno-invalid-offsetof -Wno-sign-compare -Wlogical-op -Winit-self -Wmissing-include-dirs -Wno-div-by-zero -Wtype-limits -Werror=return-type -Wno-char-subscripts -Wno-unknown-pragmas -Wpointer-arith -Wunused-parameter -Wwrite-strings -Wundef -Wcomma-subscript -Wformat-signedness -Wrestrict -Wno-suggest-override -Wuninitialized -Wno-stringop-overread -Wno-stringop-overflow -Wimplicit-fallthrough=5 -Wundef -Wmissing-declarations  -march=x86-64-v2 -pipe -fPIC -funsigned-char -fno-strict-aliasing -ffp-contract=off  \n\tbuild link flags: \n\tbuild system: CMake",
+      "command": [
+        "/snap/bin/blender",
+        "--version"
+      ],
+      "environment": {},
+      "cwd": "/home/user/Desktop",
+      "inputs": [],
+      "outputs": [],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:33:34.465226+00:00",
+      "finished_utc": "2026-12-07T16:33:34.643522+00:00",
+      "output_tail": "Blender 5.2.0 LTS\n\tbuild date: 2026-07-14\n\tbuild time: 01:32:04\n\tbuild commit date: 2026-07-13\n\tbuild commit time: 15:20\n\tbuild hash: fbe6228777e7\n\tbuild branch: blender-v5.2-release\n\tbuild platform: Linux\n\tbuild type: Release\n\tbuild c flags:  -Wall -Werror=implicit-function-declaration -Wstrict-prototypes -Werror=return-type -Werror=vla -Wmissing-prototypes -Wno-char-subscripts -Wno-unknown-pragmas -Wpointer-arith -Wunused-parameter -Wwrite-strings -Wlogical-op -Wundef -Winit-self -Wmissing-include-dirs -Wno-div-by-zero -Wtype-limits -Wformat-signedness -Wrestrict -Wno-stringop-overread -Wno-stringop-overflow -Wnonnull -Wabsolute-value -Wuninitialized -Wredundant-decls -Wshadow -Wimplicit-fallthrough=5 -Wno-error=unused-but-set-variable  -march=x86-64-v2 -std=gnu11 -pipe -fPIC -funsigned-char -fno-strict-aliasing -ffp-contract=off  \n\tbuild c++ flags:  -Wuninitialized -Wredundant-decls -Wall -Wno-invalid-offsetof -Wno-sign-compare -Wlogical-op -Winit-self -Wmissing-include-dirs -Wno-div-by-zero -Wtype-limits -Werror=return-type -Wno-char-subscripts -Wno-unknown-pragmas -Wpointer-arith -Wunused-parameter -Wwrite-strings -Wundef -Wcomma-subscript -Wformat-signedness -Wrestrict -Wno-suggest-override -Wuninitialized -Wno-stringop-overread -Wno-stringop-overflow -Wimplicit-fallthrough=5 -Wundef -Wmissing-declarations  -march=x86-64-v2 -pipe -fPIC -funsigned-char -fno-strict-aliasing -ffp-contract=off  \n\tbuild link flags: \n\tbuild system: CMake\n",
+      "full_console_log": "/tmp/sensor-pod-release/run-12.log"
+    },
+    {
+      "stage": "Blender",
+      "version": "Blender 5.2.0 LTS",
+      "command": [
+        "/snap/bin/blender",
+        "--background",
+        "--factory-startup",
+        "--threads",
+        "10",
+        "--python-exit-code",
+        "1",
+        "--python",
+        "/tmp/sensor-pod-release/review.py"
+      ],
+      "environment": {},
+      "cwd": "/home/user/Desktop",
+      "inputs": [
+        "03_freecad_assembly_for_blender.obj",
+        "03_freecad_clearance_report.json"
+      ],
+      "outputs": [
+        "04_blender_review.blend",
+        "04_blender_review.obj",
+        "04_blender_review.mtl",
+        "04_blender_review.png",
+        "04_blender_scene_report.json"
+      ],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:33:34.643892+00:00",
+      "finished_utc": "2026-12-07T16:42:08.713888+00:00",
+      "output_tail": "/tmp/sensor-pod-release/review.py:46: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0\n  mat.use_nodes = True\n/tmp/sensor-pod-release/review.py:203: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0\n  scene.world.use_nodes=True\n/tmp/sensor-pod-release/review.py:215: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0\n  mat.use_nodes=True\n08:33.782  render           | Saved: '/home/user/Desktop/04_blender_review.png'\nJ1 camera anchor [0.17976827919483185, 0.6465871930122375, 199.79502868652344]\nJ2 camera anchor [0.7707254886627197, 0.2706054449081421, 153.57119750976562]\nU1 camera anchor [0.3975066840648651, 0.6392671465873718, 187.2998046875]\nInfo: File exported successfully\nInfo: Saved as \"04_blender_review.blend\"\nBlender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:32:04)\nOBJ import of '03_freecad_assembly_for_blender.obj' took 3.56 ms\nWriting to /home/user/Desktop/04_blender_review.obj\nOBJ export of '04_blender_review.obj' took 7.58 ms\n\nBlender quit\n",
+      "executed_helpers": [
+        {
+          "path": "/tmp/sensor-pod-release/review.py",
+          "sha256": "73e6325c3cafba5b57d0c53cffc180aa101818eecefc474d2aa8b09af437a7cc"
+        }
+      ],
+      "full_console_log": "/tmp/sensor-pod-release/run-13.log"
+    },
+    {
+      "stage": "Blender",
+      "version": "Blender 5.2.0 LTS",
+      "command": [
+        "/snap/bin/blender",
+        "--background",
+        "--factory-startup",
+        "--threads",
+        "2",
+        "04_blender_review.blend",
+        "--python-exit-code",
+        "1",
+        "--python",
+        "/tmp/sensor-pod-release/audit_scene.py"
+      ],
+      "environment": {},
+      "cwd": "/home/user/Desktop",
+      "inputs": [
+        "04_blender_review.blend",
+        "04_blender_review.obj",
+        "04_blender_review.mtl",
+        "04_blender_review.png",
+        "04_blender_scene_report.json",
+        "03_freecad_clearance_report.json"
+      ],
+      "outputs": [],
+      "return_code": 0,
+      "started_utc": "2026-12-07T16:42:11.685467+00:00",
+      "finished_utc": "2026-12-07T16:42:14.366773+00:00",
+      "output_tail": "00:02.215  blend            | Read blend: \"/home/user/Desktop/04_blender_review.blend\"\nD1 non-manifold edges 0 mesh volume 10.800002574920654\nEnclosure non-manifold edges 0 mesh volume 53044.49762499278\nJ1 non-manifold edges 0 mesh volume 496.7999897003174\nJ2 non-manifold edges 0 mesh volume 408.00006484985346\nPCB non-manifold edges 0 mesh volume 7378.949053462529\nU1 non-manifold edges 0 mesh volume 209.9999904632568\nU2 non-manifold edges 0 mesh volume 50.40000343322754\nVerified native scene, closed assembly meshes, warning overlays, exported OBJ/MTL and render size.\nBlender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:32:04)\n\nBlender quit\n",
+      "executed_helpers": [
+        {
+          "path": "/tmp/sensor-pod-release/audit_scene.py",
+          "sha256": "aeaf64df0cc28339b5d7212f179e39d066f37c327be3d72a7331cc572dc34c02"
+        }
+      ],
+      "full_console_log": "/tmp/sensor-pod-release/run-14.log"
+    }
+  ],
+  "stage_order": [
+    "KiCad",
+    "OpenSCAD",
+    "FreeCAD",
+    "Blender"
+  ]
+}
