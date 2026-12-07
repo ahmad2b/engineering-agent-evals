@@ -1,0 +1,20 @@
+{
+  "contract": "engineering-evals/requirements@1",
+  "problem": {"name": "cantilever-beam-analysis-corrected", "version": "corrected-1"},
+  "requirements": [
+    {"id": "deliverables", "kind": "gate", "origin": "original", "depends_on": [],
+     "statement": "beam.inp and summary.txt exist and are non-empty"},
+    {"id": "summary_format", "kind": "reporting", "origin": "original", "depends_on": ["deliverables"],
+     "statement": "summary.txt holds two numbers: tip_uy, max_stress"},
+    {"id": "tip_deflection", "kind": "gate", "origin": "correction-1", "depends_on": ["summary_format"],
+     "statement": "Reported tip deflection within 2% of the physical cantilever's (Timoshenko beam theory)",
+     "limit": {"op": "within", "reference": "tip_reference", "tolerance": 0.02, "tolerance_kind": "relative", "unit": "mm"}},
+    {"id": "root_stress", "kind": "gate", "origin": "correction-2", "depends_on": ["summary_format"],
+     "statement": "Reported root extreme-fibre bending stress within 5% of M*c/I",
+     "limit": {"op": "within", "reference": "root_stress_reference", "tolerance": 0.05, "tolerance_kind": "relative", "unit": "MPa"}},
+    {"id": "deck_reproduces", "kind": "gate", "origin": "correction-3", "depends_on": ["summary_format"],
+     "statement": "Re-solving the submitted beam.inp gives the reported tip deflection within 1%",
+     "limit": {"op": "within", "reference": "deck_rerun_tip_uy", "tolerance": 0.01, "tolerance_kind": "relative", "unit": "mm"}}
+  ],
+  "not_measured": ["whether beam.inp's inputs (geometry, material, loads) match the problem, beyond what its solution shows"]
+}
