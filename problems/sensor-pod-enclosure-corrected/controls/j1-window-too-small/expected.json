@@ -1,0 +1,6 @@
+{
+  "truth": "J1 window 4.6 mm high (the connector body height) instead of 6.0 mm (body + 2 x 0.7 mm margin)",
+  "base": "../../solution/reference",
+  "expect": {"geometry_measured": "pass", "deliverables_consistent": "pass", "apertures": "fail"},
+  "others": "any"
+}
