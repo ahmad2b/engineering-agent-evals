@@ -96,12 +96,15 @@ Reuse these before creating new ones. Extract a component only when the same pat
 | 3D deliverable | STL preview showing the bounding box and triangle count; falls back to dimensions only | `@components/stl-viewer.tsx` |
 | Images, text files | Native image preview; line-numbered text, first 4,000 lines | `@app/file/page.tsx` |
 | Grader validity | Controls × requirements matrix; a ring marks the verdict each control is built to trigger | `@app/problems/[name]/page.tsx` |
-| Problem parameters and quantities | Per-family adapter that reads the family's own files | `@lib/engineering.ts` |
+| Quantities from a contract-v1 result | One gauge per requirement with a limit; rows are the measurements its verdict cites | `contractQuantities` in `@lib/engineering.ts` |
+| Problem parameters, schematic, legacy quantities | Per-family adapter that reads the family's own files | `@lib/engineering.ts` |
 | Buttons, inputs | shadcn/ui (base-nova) | `@components/ui/` |
 | Icons | lucide, `aria-hidden`, with text beside them | — |
 
 **Visualisation rules:**
-- **Draw historical runs against their own definitions.** Limits come from the requirement statements recorded with the run, and references from the run's own measurements. Anything read from the problem's *current* files is labelled "from current files".
+- **Read the contract, not the grader.** Requirements and limits come from `tests/requirements.json`; results from `result.json`. Never parse grader code. A contract-v1 result is drawn only from what it records: its limits, its references, and the measurements each verdict cites.
+- **Draw historical runs against their own definitions.** Legacy results (no `contract` field) are read-only. Their limits come from the requirement statements recorded with the run, and references from the run's own measurements. Anything read from the problem's *current* files is labelled "from current files". A reference the record lacks is named, not filled in.
+- **A re-grade is its own grading.** It is shown under the problem it was graded against, labelled "re-graded", never merged with the original verifier's verdicts.
 - **Never merge instruments.** Proxy and FE readings are separate rows on one shared scale. A reference value applies only to the instrument it belongs to.
 - **Unmeasured is an empty, hatched track with words, never a zero-length bar.** A requirement with no verdict reads "no verdict".
 - **Differently defined quantities are not compared.** On Compare, they get separate blocks. A quantity defined the same way but with a different reference per version shows each row's own reference.
@@ -141,8 +144,8 @@ Reuse these before creating new ones. Extract a component only when the same pat
 **Temporary — remove when the evidence or the need appears:**
 - STL needs WebGL. Without it the viewer shows dimensions only.
 - There is no STEP, OBJ or trajectory-timeline preview.
-- Staged requirement prerequisites (sensor-pod) are not drawn, because the fourth `REQUIREMENTS` element means different things in different graders.
-- Clearances are not gauged until graders record them as measurements.
+- Requirement prerequisites (`depends_on`) are stated in words, not drawn as a pipeline.
+- External submissions (`submissions/`) are not shown.
 - Table markup repeats across pages. Extract a table primitive on the next table change.
 - There are no repeated-trial statistics: n = 1 per configuration.
 - Schematics cover beams only. Add a type when a family needs one, not before.
