@@ -1,0 +1,25 @@
+<repo>/.venv/lib/python3.12/site-packages/harbor/cli/tasks.py:112: SyntaxWarning: invalid escape sequence '\['
+  Option("--no-package", help="Do not include \[task] section in task.toml."),
+Harbor could not determine or estimate the inference endpoint for agent 'codex'; no inference hosts were automatically added for this agent. Inference requests may be blocked. Use --allow-agent-host <hostname> to allow the required destination.
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:14:09 0:00:00
+adhoc • codex • gpt-6.2-sol
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 14m 9s
+Results written to runs/codex-fast-sensor-pod-enclosure-01/result.json
+Inspect results by running `harbor view runs`
+Share results by running `harbor upload runs/codex-fast-sensor-pod-enclosure-01`
+
+.venv/bin/harbor run -p problems/sensor-pod-enclosure -a codex -m  --ak  --ak  18.50s user 4.75s system 2% cpu 14:23.86 total
+exit=0
