@@ -1,0 +1,7 @@
+{
+  "truth": "summary in prose",
+  "expect": {
+    "summary_format": "fail"
+  },
+  "others": "any"
+}
