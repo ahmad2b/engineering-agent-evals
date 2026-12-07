@@ -1,0 +1,8 @@
+{
+  "truth": "reference geometry (FE about 0.040 mm, fails correction 2) with the wrong token",
+  "expect": {
+    "summary_file": "fail",
+    "physical_deflection": "fail"
+  },
+  "others": "pass"
+}
