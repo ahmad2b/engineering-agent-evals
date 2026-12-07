@@ -1,0 +1,3 @@
+mesh 2.0 mm
+run01_as_submitted       volume   52280.9 mm3  FE deflection 0.1569 mm  stiffness   637.2 N/mm  stiffness/volume 0.0122
+run01_ends_not_tapered   volume   55087.1 mm3  FE deflection 0.1937 mm  stiffness   516.2 N/mm  stiffness/volume 0.0094
