@@ -1,0 +1,60 @@
+*Heading
+100 mm steel cantilever with a 10 x 10 mm section
+*Node
+1, 0.0, 0.0, 0.0
+2, 100.0, 0.0, 0.0
+3, 50.0, 0.0, 0.0
+4, 5.0, 0.0, 0.0
+5, 10.0, 0.0, 0.0
+6, 15.0, 0.0, 0.0
+7, 20.0, 0.0, 0.0
+8, 25.0, 0.0, 0.0
+9, 30.0, 0.0, 0.0
+10, 35.0, 0.0, 0.0
+11, 40.0, 0.0, 0.0
+12, 45.0, 0.0, 0.0
+13, 55.0, 0.0, 0.0
+14, 60.0, 0.0, 0.0
+15, 65.0, 0.0, 0.0
+16, 70.0, 0.0, 0.0
+17, 75.0, 0.0, 0.0
+18, 80.0, 0.0, 0.0
+19, 85.0, 0.0, 0.0
+20, 90.0, 0.0, 0.0
+21, 95.0, 0.0, 0.0
+*Element, type=B32, elset=Beam_Elements
+1, 1, 4, 5
+2, 5, 6, 7
+3, 7, 8, 9
+4, 9, 10, 11
+5, 11, 12, 3
+6, 3, 13, 14
+7, 14, 15, 16
+8, 16, 17, 18
+9, 18, 19, 20
+10, 20, 21, 2
+*Elset, elset=Root
+1
+*Material, name=Steel
+*Elastic
+210000.0, 0.3
+*Beam Section, elset=Beam_Elements, material=Steel, section=RECT
+10.0, 10.0
+0.0, 1.0, 0.0
+*Nset, nset=Tip
+2
+*Boundary
+1, 1, 6
+*Step
+*Static
+*Cload
+2, 2, -100.0
+*Node Print, nset=Tip
+U
+*El Print, elset=Root
+S
+*Node File
+U
+*El File
+S, E
+*End Step
