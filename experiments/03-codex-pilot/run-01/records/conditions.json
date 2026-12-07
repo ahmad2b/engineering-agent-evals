@@ -1,0 +1,24 @@
+{
+  "date_utc": "2026-12-07T10:57:16Z",
+  "agent": "codex-cli 0.174.0",
+  "invocation": "codex exec --json -C /home/ahmad/.ee-codex-pilot-gYvB/work --skip-git-repo-check --sandbox workspace-write -c approval_policy=\"never\" -o records/last_message.txt <prompt.txt> </dev/null",
+  "codex_config_effective": {
+    "model": "gpt-6.2-sol",
+    "model_reasoning_effort": "medium",
+    "sandbox_mode": "workspace-write (network off by default)",
+    "approval_policy": "never (override; config default on-request)",
+    "web_search": "live (user config)",
+    "personality": "pragmatic",
+    "global_AGENTS.md": "empty",
+    "user_skills_plugins_memories": "present in ~/.codex (existing installation, not isolated)"
+  },
+  "workspace": "/home/ahmad/.ee-codex-pilot-gYvB/work (fresh; only starter.scad, baseline.stl, constraints.json)",
+  "tools": {
+    "openscad": "2021.01 native binary + libs copied from ee-openscad-bridge:0.1 (Docker blocked by Codex sandbox)",
+    "python": "uv venv Python 3.12 with numpy 1.26.4, trimesh 5.2.2"
+  },
+  "evaluator_and_reference_location": "outside workspace (scratchpad EngiWorld clone); readable by the sandbox, prohibited by prompt",
+  "time_limit_s": 2700,
+  "host": "Linux 7.0.0-44-generic, 8 CPUs",
+  "note": "First launch (records/failed-launch-1) hung for 23 min: codex exec waits on an open non-TTY stdin. Relaunched with stdin from /dev/null."
+}
