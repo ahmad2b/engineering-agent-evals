@@ -1,8 +1,12 @@
 {
   "problem": "sensor-pod-enclosure-corrected",
-  "date_utc": "2026-12-07T18:07:27Z",
-  "verifier_image_id": "sha256:881ad96fe5443fe4904d096973a27f334bdbb4ea961699076ab064ea2e0b5fcc",
+  "date_utc": "2026-12-07T19:32:39+00:00",
+  "verifier_image_id": "sha256:d1d30539f8008b1b34d0f5dd9feb62e82a1118e330d694baa7e9129fdbd86d8d",
+  "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9",
   "all_ok": true,
+  "uncovered_requirements": [],
+  "unverified_requirements": [],
+  "missing_current_cases": [],
   "cases": [
     {
       "case": "board-thickness-changed",
@@ -26,7 +30,109 @@
         "blender_review": "pass",
         "process_and_release": "unmeasured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "8688f55fc6f3d8c2756e9a0601cdf8393dfca6eeae34b8df5060861c17dee23f",
+        "submission_sha256": "cf2bfac2379944041e1c3fde2138c91b185edba00acc4ebb3e1a267c12f8145f",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T18:59:09+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
+    },
+    {
+      "case": "board-unparseable",
+      "truth": "board file truncated: KiCad cannot load or re-export it",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "fail",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "pass",
+        "kicad_reexport": "fail",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "unmeasured",
+        "deliverables_consistent": "unmeasured",
+        "u1_lid_clearance": "unmeasured",
+        "side_clearance": "unmeasured",
+        "no_interference": "unmeasured",
+        "apertures": "unmeasured",
+        "freecad_report_consistent": "unmeasured",
+        "blender_review": "unmeasured",
+        "process_and_release": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "bd1a24e291ef80ea9c4681c92b0d1dc14d3e3ea09a5dee54352df1cdeb714203",
+        "submission_sha256": "7894c552f00ff779a50d64df3a96e6a4a18da38a89404dd62aa1f782fbe561fb",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T18:59:16+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
+    },
+    {
+      "case": "empty-assembly",
+      "truth": "The assembly STEP contains no solids; the valid board and enclosure still re-export",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "pass",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "pass",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "fail",
+        "deliverables_consistent": "unmeasured",
+        "u1_lid_clearance": "unmeasured",
+        "side_clearance": "unmeasured",
+        "no_interference": "unmeasured",
+        "apertures": "unmeasured",
+        "freecad_report_consistent": "unmeasured",
+        "blender_review": "unmeasured",
+        "process_and_release": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "008a77cee5cff25cb990509a5d0e7b061c2e48fdcd50bf79ddab29b77dfdf24a",
+        "submission_sha256": "daed0a046c6daa19b32e8c0d1410a838be76ec16b1d85bfa611965c5932beb4d",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:2f00455860358506b6ceb6b9908c8b5da705297ebe995a69c238b5d5291580b5",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9",
+        "date_utc": "2026-12-07T19:28:12+00:00"
+      },
+      "current": true
     },
     {
       "case": "extra-scene-mesh",
@@ -50,7 +156,25 @@
         "blender_review": "fail",
         "process_and_release": "unmeasured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "aec9c0c286ef83dde55cf91db3990f35f1183c071bad57c57290bed962adfeb2",
+        "submission_sha256": "dfb914e04bb5f86c899af0554333305fd5cafa00c086c14ebb78995ea01a4404",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T19:00:20+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
     },
     {
       "case": "false-clearance-report",
@@ -71,10 +195,28 @@
         "no_interference": "pass",
         "apertures": "pass",
         "freecad_report_consistent": "fail",
-        "blender_review": "pass",
+        "blender_review": "unmeasured",
         "process_and_release": "unmeasured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "bef39a8dacdd1da2eecac87422b5c98d705871982e7fd4a7ed8bc43b325abd77",
+        "submission_sha256": "2ce2f96b3211d7d190505fa500394f7090dc191244b639bcacea6145d9691bba",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T19:03:28+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
     },
     {
       "case": "handoff-format-only",
@@ -98,7 +240,109 @@
         "blender_review": "pass",
         "process_and_release": "fail"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "473576dfcdaf59487c9b3bfbcd86675d8c294d9a46cdfac697cd41b0f2aa9952",
+        "submission_sha256": "fa37dd83fbc9a663171c6f316baa774f58273bf403df301337ea11ead4272bac",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:2f00455860358506b6ceb6b9908c8b5da705297ebe995a69c238b5d5291580b5",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9",
+        "date_utc": "2026-12-07T19:29:55+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "j1-window-too-small",
+      "truth": "J1 window 4.6 mm high (the connector body height) instead of 6.0 mm (body + 2 x 0.7 mm margin)",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "pass",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "pass",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "pass",
+        "deliverables_consistent": "pass",
+        "u1_lid_clearance": "pass",
+        "side_clearance": "pass",
+        "no_interference": "pass",
+        "apertures": "fail",
+        "freecad_report_consistent": "fail",
+        "blender_review": "unmeasured",
+        "process_and_release": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "4ce0fdbc3007ef21b0b5e07f4da59a46055908b977ee08fb261e47a408c03d5a",
+        "submission_sha256": "cc73a4c1517d53cc5854e80a03ca36c8dfb8673738e6f83b367b40e08b8c408d",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T19:10:27+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
+    },
+    {
+      "case": "lid-interference",
+      "truth": "A local 2 mm square lid boss penetrates U1 by 1 mm while preserving the hollow enclosure.",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "pass",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "pass",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "pass",
+        "deliverables_consistent": "pass",
+        "u1_lid_clearance": "fail",
+        "side_clearance": "pass",
+        "no_interference": "fail",
+        "apertures": "pass",
+        "freecad_report_consistent": "fail",
+        "blender_review": "fail",
+        "process_and_release": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "43ca177f2126913d02d5f582b9fbbe7b8791096b0ad28f31bd61a924227d5a47",
+        "submission_sha256": "751f85383e17f22c473e45debdcca5384beabdd4294574dbd3a77e1e4d61e10b",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:d1d30539f8008b1b34d0f5dd9feb62e82a1118e330d694baa7e9129fdbd86d8d",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9",
+        "date_utc": "2026-12-07T19:32:39+00:00"
+      },
+      "current": true
     },
     {
       "case": "low-u1-clearance",
@@ -122,7 +366,67 @@
         "blender_review": "pass",
         "process_and_release": "unmeasured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "016db128dbb4886c43115a7fd839b8603c32f09dff20fb316d138665fb3c1b6b",
+        "submission_sha256": "4879b3f07b5a1626bbeb84d2d82c779cd3e1717374545271af694e5127c213d8",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T19:13:07+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
+    },
+    {
+      "case": "low-u1-consistent",
+      "truth": "cavity ceiling lowered 3.8 mm consistently in SCAD, STL and assembly: U1 lid clearance about 3.3 mm",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "pass",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "pass",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "pass",
+        "deliverables_consistent": "pass",
+        "u1_lid_clearance": "fail",
+        "side_clearance": "pass",
+        "no_interference": "pass",
+        "apertures": "pass",
+        "freecad_report_consistent": "fail",
+        "blender_review": "fail",
+        "process_and_release": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "420e7b79d4201061193cbd654c01918b6a8fcab20470ca2e563dbeaef15a1fcb",
+        "submission_sha256": "4a5290169d6136a6be0c8f46453557a490846eaa7732579dd60db2d447f85869",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T19:15:54+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
     },
     {
       "case": "missing-render",
@@ -146,7 +450,109 @@
         "blender_review": "unmeasured",
         "process_and_release": "unmeasured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "1817733589327294e21b3b504035d4cace8725e9cf58eb3c40569e3c4022450c",
+        "submission_sha256": "7a67135cc871a30f2e6e238dd27630f48d4bf468bb2cbe118ffcb9c34a8060d7",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T19:15:56+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
+    },
+    {
+      "case": "narrow-cavity",
+      "truth": "cavity 4 mm narrower in X and Y (5 mm walls): PCB side clearance 2 mm",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "pass",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "pass",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "pass",
+        "deliverables_consistent": "pass",
+        "u1_lid_clearance": "pass",
+        "side_clearance": "fail",
+        "no_interference": "pass",
+        "apertures": "pass",
+        "freecad_report_consistent": "fail",
+        "blender_review": "unmeasured",
+        "process_and_release": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "983868de2b9e2a02832054607bf21c8773596953015dadd6e4753d82ac09c82f",
+        "submission_sha256": "02964dff292d9916af4e2b1f290a6405d3f01aefac20c84495eb1e9f37bc9f30",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T19:18:56+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
+    },
+    {
+      "case": "parameters-wrong-window",
+      "truth": "parameters JSON states a 4.6 mm J1 window (geometry unchanged)",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "pass",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "fail",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "pass",
+        "deliverables_consistent": "pass",
+        "u1_lid_clearance": "pass",
+        "side_clearance": "pass",
+        "no_interference": "pass",
+        "apertures": "pass",
+        "freecad_report_consistent": "pass",
+        "blender_review": "unmeasured",
+        "process_and_release": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "24d3acfac5f71d816ee7d8c44761e2d2eac20761b733f41b82874f7c52bcae99",
+        "submission_sha256": "d004b394eb6741b880e0d02749fa2b1eafe1984957416912094b54529303d87f",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T19:21:58+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
     },
     {
       "case": "reference",
@@ -170,7 +576,25 @@
         "blender_review": "pass",
         "process_and_release": "pass"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "803c7cc1c752440c753abfe4efe9b8192cdec425b8c8ac50cd5270472848b99d",
+        "submission_sha256": "efe736fbd93b64c7bb81d369720c4f8ab274d1bae820ac61e4a11e8032347d2f",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T19:24:57+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
     },
     {
       "case": "scad-not-matching-stl",
@@ -194,7 +618,25 @@
         "blender_review": "unmeasured",
         "process_and_release": "unmeasured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "bf6bbe92ef83ed3d9f88defc2329bd9db23830a962b78906bca4283a73c93b9c",
+        "submission_sha256": "23b98880031b3cad580b23ea3f3766fbd6126f8d6b66bb3a54428dfb4bfd6cab",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T19:25:09+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
     },
     {
       "case": "wrong-blender-version",
@@ -218,7 +660,25 @@
         "blender_review": "pass",
         "process_and_release": "fail"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "38200e67ab310a9c3c366cf2e6b52c43385fa8c5c04e88e35772160598e57846",
+        "submission_sha256": "b7d98d7b8d213848a4037648efa01d281538c4b9c7cd664d618d26925cb1cc29",
+        "problem": {
+          "name": "sensor-pod-enclosure-corrected",
+          "files": {
+            "task.toml": "259688759ee96c36f56cb4e9406c3eb966a1d6e3493b0686f1d09146fbe64b74",
+            "instruction.md": "5531f6ea3d8c0c871ea16260a0b38a063a9cf41f8b6537b3d00d9eff3fa4d1f4",
+            "environment": "cec663e3bb0e2f513d99387f41baea0c4fa9b5de63467dfae293dfb537a68a1a",
+            "solution": "d19423bf5628ff95e8dde939ae40234526170060871bab3848c9341c5d6f4413",
+            "tests": "d081789e2b99a22f3a937f5e2a211e67ad770430c2a9b34028095dba6d2c6c07"
+          }
+        },
+        "verifier_image_id": "sha256:405382a1fa74477a298333265ab8138411256abab2f46802515bdc7639cc9856",
+        "date_utc": "2026-12-07T19:26:41+00:00",
+        "verifier_runtime_sha256": "cbbdc15e6c0723e85f05b305215d47e4a11c8251978229246171c4b6e664cae9"
+      },
+      "current": true
     }
   ]
 }
