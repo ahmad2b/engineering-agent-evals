@@ -1,0 +1,5 @@
+Agent 'scripted-design' does not declare an options_model; leftover kwargs are ignored
+Skipping image OS validation for hb__8ee182fb3a18201f690a9d5a1c5be445: docker inspect returned 1
+Agent 'scripted-design' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Collecting main service artifacts
+Skipping image OS validation for hb__08f4651e3e9b0a0fb08043d2afc17c6e: docker inspect returned 1
