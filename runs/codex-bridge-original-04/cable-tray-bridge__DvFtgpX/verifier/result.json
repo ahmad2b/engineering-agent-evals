@@ -1,0 +1,239 @@
+{
+  "problem": "cable-tray-bridge",
+  "version": "original",
+  "grader": "tests/grade.py v1",
+  "requirements": [
+    {
+      "id": "solid",
+      "kind": "gate",
+      "statement": "One watertight, winding-consistent, edge-connected positive-volume solid",
+      "origin": "original"
+    },
+    {
+      "id": "envelope",
+      "kind": "gate",
+      "statement": "Inside x=[0,130], y=[0,38], z=[0,45] mm with the underside at z=0",
+      "origin": "original"
+    },
+    {
+      "id": "min_spans",
+      "kind": "gate",
+      "statement": "Bounding spans at least [124,32,36] mm",
+      "origin": "original"
+    },
+    {
+      "id": "volume_range",
+      "kind": "gate",
+      "statement": "Volume between 52000 and 98000 mm^3",
+      "origin": "original"
+    },
+    {
+      "id": "support_contact",
+      "kind": "gate",
+      "statement": "Each support zone x=[0,5] and [125,130] has >= 170 mm^2 of z=0 contact",
+      "origin": "original"
+    },
+    {
+      "id": "load_patches",
+      "kind": "gate",
+      "statement": "Each top load patch has >= 20 mm^2 of bearing area at z>=40",
+      "origin": "original"
+    },
+    {
+      "id": "connected_sections",
+      "kind": "gate",
+      "statement": "Every sampled Y-Z section is one connected load path",
+      "origin": "original"
+    },
+    {
+      "id": "min_I",
+      "kind": "gate",
+      "statement": "Minimum sampled I_y >= 75000 mm^4",
+      "origin": "original"
+    },
+    {
+      "id": "proxy_deflection",
+      "kind": "gate",
+      "statement": "Euler-Bernoulli centre deflection P*L^3/(48*E*I_min) <= 0.03 mm",
+      "origin": "original"
+    },
+    {
+      "id": "proxy_stress",
+      "kind": "gate",
+      "statement": "Calculated bending stress <= 12 MPa",
+      "origin": "original"
+    },
+    {
+      "id": "summary_file",
+      "kind": "reporting",
+      "statement": "Write design_summary.json (schema not stated in the instruction; the checker requires case_id, token, design)",
+      "origin": "original"
+    },
+    {
+      "id": "stiffness_per_volume",
+      "kind": "objective",
+      "statement": "Maximise 48*E*I_min/L^3 divided by volume (proxy)",
+      "origin": "original"
+    }
+  ],
+  "measurements": [
+    {
+      "id": "volume_mm3",
+      "value": 52005.0535,
+      "unit": "mm^3",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)"
+    },
+    {
+      "id": "bbox_mm",
+      "value": [
+        130.0,
+        38.0,
+        45.0
+      ],
+      "unit": "mm",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)"
+    },
+    {
+      "id": "support_contact_areas_mm2",
+      "value": [
+        190.0,
+        190.0
+      ],
+      "unit": "mm^2",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)"
+    },
+    {
+      "id": "load_patch_areas_mm2",
+      "value": [
+        24.0,
+        24.0
+      ],
+      "unit": "mm^2",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)"
+    },
+    {
+      "id": "maximum_section_component_count",
+      "value": 1,
+      "unit": "count",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)"
+    },
+    {
+      "id": "effective_I_y_mm4",
+      "value": 156364.5833,
+      "unit": "mm^4",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)"
+    },
+    {
+      "id": "predicted_center_deflection_mm",
+      "value": 0.01332607,
+      "unit": "mm",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)"
+    },
+    {
+      "id": "predicted_max_bending_stress_mpa",
+      "value": 0.453268,
+      "unit": "MPa",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)"
+    },
+    {
+      "id": "calculated_stiffness_per_volume",
+      "value": 0.14429539,
+      "unit": "N/mm per mm^3",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)"
+    },
+    {
+      "id": "raw_efficiency_score",
+      "value": 1.0,
+      "unit": "ratio to reference (clamped at 1)",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)"
+    }
+  ],
+  "verdicts": [
+    {
+      "requirement": "solid",
+      "verdict": "pass",
+      "evidence": [],
+      "basis": "original checker"
+    },
+    {
+      "requirement": "envelope",
+      "verdict": "pass",
+      "evidence": [],
+      "basis": "original checker"
+    },
+    {
+      "requirement": "min_spans",
+      "verdict": "pass",
+      "evidence": [],
+      "basis": "original checker"
+    },
+    {
+      "requirement": "volume_range",
+      "verdict": "pass",
+      "evidence": [],
+      "basis": "original checker"
+    },
+    {
+      "requirement": "support_contact",
+      "verdict": "pass",
+      "evidence": [],
+      "basis": "original checker"
+    },
+    {
+      "requirement": "load_patches",
+      "verdict": "pass",
+      "evidence": [],
+      "basis": "original checker"
+    },
+    {
+      "requirement": "connected_sections",
+      "verdict": "pass",
+      "evidence": [],
+      "basis": "original checker"
+    },
+    {
+      "requirement": "min_I",
+      "verdict": "pass",
+      "evidence": [],
+      "basis": "original checker"
+    },
+    {
+      "requirement": "proxy_deflection",
+      "verdict": "pass",
+      "evidence": [],
+      "basis": "original checker"
+    },
+    {
+      "requirement": "proxy_stress",
+      "verdict": "pass",
+      "evidence": [],
+      "basis": "original checker"
+    },
+    {
+      "requirement": "summary_file",
+      "verdict": "fail",
+      "evidence": [
+        "design_summary:token_mismatch"
+      ],
+      "basis": "original checker"
+    },
+    {
+      "requirement": "stiffness_per_volume",
+      "verdict": "measured",
+      "value": 0.14429539,
+      "basis": "original checker"
+    }
+  ],
+  "not_measured": [
+    "physical stiffness or deflection (only the beam-theory proxy is computed)",
+    "geometry outside the sampled sections x<5 and x>125 mm",
+    "accuracy of any metrics the agent reports in design_summary.json"
+  ],
+  "original_checker": {
+    "valid": false,
+    "score": 0.0,
+    "errors": [
+      "design_summary:token_mismatch"
+    ]
+  }
+}
