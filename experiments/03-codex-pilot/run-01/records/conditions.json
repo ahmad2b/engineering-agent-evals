@@ -1,7 +1,7 @@
 {
   "date_utc": "2026-12-07T10:57:16Z",
   "agent": "codex-cli 0.174.0",
-  "invocation": "codex exec --json -C /home/ahmad/.ee-codex-pilot-gYvB/work --skip-git-repo-check --sandbox workspace-write -c approval_policy=\"never\" -o records/last_message.txt <prompt.txt> </dev/null",
+  "invocation": "codex exec --json -C <pilot-workspace>/work --skip-git-repo-check --sandbox workspace-write -c approval_policy=\"never\" -o records/last_message.txt <prompt.txt> </dev/null",
   "codex_config_effective": {
     "model": "gpt-6.2-sol",
     "model_reasoning_effort": "medium",
@@ -12,7 +12,7 @@
     "global_AGENTS.md": "empty",
     "user_skills_plugins_memories": "present in ~/.codex (existing installation, not isolated)"
   },
-  "workspace": "/home/ahmad/.ee-codex-pilot-gYvB/work (fresh; only starter.scad, baseline.stl, constraints.json)",
+  "workspace": "<pilot-workspace>/work (fresh; only starter.scad, baseline.stl, constraints.json)",
   "tools": {
     "openscad": "2021.01 native binary + libs copied from ee-openscad-bridge:0.1 (Docker blocked by Codex sandbox)",
     "python": "uv venv Python 3.12 with numpy 1.26.4, trimesh 5.2.2"
