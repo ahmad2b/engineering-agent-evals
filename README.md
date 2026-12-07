@@ -111,3 +111,31 @@ The experiment should be useful on its own and provide evidence about whether an
 ## Working approach
 
 Think from first principles. Challenge assumptions, investigate existing solutions, prefer primary sources and test material decisions through experiments. Let the evidence determine the next step.
+
+## Technical decisions (December 2026)
+
+- **Problem format:** each problem is a [Harbor](https://github.com/harbor-framework/harbor) task folder under `problems/` (`task.toml`, `instruction.md`, `environment/`, `solution/`, `tests/`). Harbor runs agents, collects artifacts and keeps job records; `harbor job regrade` re-grades stored runs.
+- **Independent evaluation:** each problem's `tests/grade.py` is a plain script that also runs without Harbor. It writes `result.json` with **requirements, measurements and verdicts kept separate**: conflicting instruments are both kept, and anything not measured is reported as `unmeasured`, never 0. Harbor's `reward.json` is only a numeric mirror and isn't used for reporting.
+- **Originals preserved:** source instructions, inputs and checkers are kept byte-for-byte. Corrections become separate problems (`<name>-corrected`) that name their parent and list their changes in `task.toml`.
+- **Controls:** known-valid and known-invalid deliverables under `problems/<name>/controls/` test each grader (`scripts/check_controls.py`). Passing controls is evidence of a grader's validity, not proof of its correctness.
+- **Provenance and splits:** recorded in each `task.toml` `[metadata]`. A family (an original plus its versions) is the split boundary. All current problems come from public sources and are `development` data.
+- **Minimal infrastructure:** plain files and scripts; abstractions are extracted only when repetition demands it.
+
+## Problems
+
+| Problem | Kind | Parent | Controls |
+| --- | --- | --- | --- |
+| `cable-tray-bridge` | Design optimisation (OpenSCAD geometry, beam-theory proxy) | — (EngiWorld, MIT) | 11 |
+| `cable-tray-bridge-corrected` | Adds a 3D FE deflection requirement and a physical objective | `cable-tray-bridge` | 11 |
+| `cantilever-beam-analysis` | Structural analysis (CalculiX input deck and results) | — (EngiWorld, MIT) | 4 |
+| `cantilever-beam-analysis-corrected` | Physical accuracy, a defined stress quantity, deck must reproduce results | `cantilever-beam-analysis` | 6 |
+
+## Running
+
+Requires Docker and Python 3.12. For agent runs, Harbor 0.28.0 (`uv pip install harbor==0.28.0`, with `HARBOR_TELEMETRY=0`).
+
+```bash
+python3 scripts/check_controls.py problems/cable-tray-bridge-corrected      # validate a grader
+harbor run -p problems/cable-tray-bridge-corrected -a oracle -o runs -y     # reference solution
+harbor run -p problems/cable-tray-bridge-corrected -a codex -m openai/gpt-6.2-sol -o runs -y
+```
