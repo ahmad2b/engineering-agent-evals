@@ -1,9 +1,24 @@
 {
   "problem": "cantilever-beam-aluminium-long",
-  "date_utc": "2026-12-07T17:56:47Z",
-  "verifier_image_id": "sha256:c74b13b4afe8af906d231fe8b3db758c425f7e9b8b976ba25d951746223e19d9",
+  "date_utc": "2026-12-07T18:28:40Z",
+  "verifier_image_id": "sha256:8894d343d8f2516052ad41073943dcba571f8dfd4189334dc135e1f9d5c86b4a",
   "all_ok": true,
+  "uncovered_requirements": [],
   "cases": [
+    {
+      "case": "garbled-summary",
+      "truth": "summary in prose instead of two numbers",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "fail",
+        "tip_deflection": "unmeasured",
+        "root_stress": "unmeasured",
+        "deck_reproduces": "unmeasured"
+      },
+      "conflicts": []
+    },
     {
       "case": "integration-point-stress",
       "truth": "right deflection; stress read at integration points, not the root surface",
@@ -15,6 +30,34 @@
         "tip_deflection": "pass",
         "root_stress": "fail",
         "deck_reproduces": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "missing-summary",
+      "truth": "summary.txt not delivered",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "fail",
+        "summary_format": "unmeasured",
+        "tip_deflection": "unmeasured",
+        "root_stress": "unmeasured",
+        "deck_reproduces": "unmeasured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "numbers-without-model",
+      "truth": "correct numbers for the variant, but the deck is the parent steel beam",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "tip_deflection": "pass",
+        "root_stress": "pass",
+        "deck_reproduces": "fail"
       },
       "conflicts": []
     },
