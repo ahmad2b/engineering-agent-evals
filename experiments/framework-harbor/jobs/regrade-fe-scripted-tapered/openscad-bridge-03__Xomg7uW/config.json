@@ -74,6 +74,6 @@
         "action": "regrade",
         "type": "local",
         "trial_id": "2a2c2b2b-21f6-4825-b8a0-bddf41d48641",
-        "path": "/home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/scripted-tapered/openscad-bridge-03__hH3yypt"
+        "path": "<repo>/experiments/framework-harbor/jobs/scripted-tapered/openscad-bridge-03__hH3yypt"
     }
 }
