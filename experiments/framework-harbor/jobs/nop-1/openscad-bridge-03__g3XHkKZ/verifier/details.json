@@ -1,0 +1,36 @@
+{
+  "engiworld_result": {
+    "case_id": "quant-cli-openscad-parametric-task-03-ubuntu",
+    "errors": [
+      "optimized.stl missing or too small"
+    ],
+    "metrics": {},
+    "score": 0.0,
+    "valid": false
+  },
+  "unmeasured": [
+    "req_summary_fields",
+    "req_envelope",
+    "req_volume_range",
+    "req_watertight_solid",
+    "req_single_shell",
+    "req_support_contact",
+    "req_load_patch_area",
+    "req_connected_sections",
+    "req_min_I",
+    "req_deflection_proxy",
+    "req_stress_proxy",
+    "proxy_stiffness_per_volume",
+    "proxy_raw_efficiency_unclamped",
+    "claims_consistent",
+    "fe_deflection",
+    "process_cli_only",
+    "evaluator_access"
+  ],
+  "claim_mismatches": {},
+  "uncheckable_claims": [],
+  "grader": {
+    "engiworld_commit": "e10788b",
+    "claim_rtol": 0.02
+  }
+}
