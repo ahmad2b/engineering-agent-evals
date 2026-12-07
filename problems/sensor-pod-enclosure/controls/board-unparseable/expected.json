@@ -1,0 +1,8 @@
+{
+  "truth": "board file truncated: KiCad cannot load or re-export it",
+  "base": "../../solution/reference",
+  "expect": {
+    "kicad_reexport": "fail"
+  },
+  "others": "any"
+}
