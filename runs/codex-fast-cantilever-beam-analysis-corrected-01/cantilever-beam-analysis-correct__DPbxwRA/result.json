@@ -3,7 +3,7 @@
     "id": "a7df8422-d3d8-4612-a90b-73e4eabd1194",
     "task_name": "engineering-evals/cantilever-beam-analysis-corrected",
     "trial_name": "cantilever-beam-analysis-correct__DPbxwRA",
-    "trial_uri": "file:///home/ahmad/code/engineering-agent-evals/runs/codex-fast-cantilever-beam-analysis-corrected-01/cantilever-beam-analysis-correct__DPbxwRA",
+    "trial_uri": "file://<repo>/runs/codex-fast-cantilever-beam-analysis-corrected-01/cantilever-beam-analysis-correct__DPbxwRA",
     "task_id": {
         "path": "problems/cantilever-beam-analysis-corrected"
     },
