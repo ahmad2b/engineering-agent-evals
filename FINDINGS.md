@@ -2,6 +2,20 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-07 — Pass 6: Codex (Fast mode) on the beam-analysis problems
+
+Details: [runs/README.md](runs/README.md). Codex 0.174.0, gpt-6.2-sol, effort medium, **Fast mode = `service_tier = "priority"`**: Codex's model catalog lists it as "2x speed, increased usage". It was passed via `--ak config=scripts/codex-fast.toml` and confirmed inside both containers.
+- **cantilever-beam-analysis (original):** passes the original checker in 51 s with the prescribed one-element answer. The re-solved deck reproduces its numbers exactly, so this time the junk-deck loophole wasn't used.
+- **cantilever-beam-analysis-corrected:** **all 5 gates pass** in 1 min 17 s.
+  - Tip deflection is within 0.26% of the reference.
+  - Root stress is 60.10 MPa. It extrapolated from the integration-point stress (46.57 MPa) rather than reporting it, which our "integration-point stress" control was designed to catch.
+  - The deck reproduces its result exactly.
+- **What this says about the problems:** both beam problems look **too easy to tell strong systems apart** (solved first time, in about 1 minute). Their value is as positive evidence that the design handles analysis work. As discriminating problems they're weak.
+  - The corrected bridge (12 min, 2.4M tokens, a non-trivial design) is the harder test.
+  - A difficulty range is now visible, and it's worth recording per problem.
+- **Fast mode isn't evaluated:** there is no non-fast run of the beam problems to compare with, so its effect on time and on outcome is unmeasured. Fast mode changes the inference tier, so conditions differ from the bridge runs.
+- **Same design, a different kind of problem:** the beam problems needed no changes to the harness, grading approach or run commands beyond the agent image fix already used for the bridge.
+
 ## 2026-12-07 — Pass 5: first problem set and Codex through Harbor
 
 **Problems:** four Harbor-format problems with independent graders; controls behave as expected: `cable-tray-bridge` 11/11, `cable-tray-bridge-corrected` 11/11, `cantilever-beam-analysis` 4/4, `cantilever-beam-analysis-corrected` 6/6 (`problems/*/controls/results.json`).
