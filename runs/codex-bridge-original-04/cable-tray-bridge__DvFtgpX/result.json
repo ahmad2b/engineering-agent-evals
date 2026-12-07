@@ -3,7 +3,7 @@
     "id": "721f42ec-afc0-4799-bea6-1dd293559a05",
     "task_name": "engineering-evals/cable-tray-bridge",
     "trial_name": "cable-tray-bridge__DvFtgpX",
-    "trial_uri": "file:///home/ahmad/code/engineering-agent-evals/runs/codex-bridge-original-04/cable-tray-bridge__DvFtgpX",
+    "trial_uri": "file://<repo>/runs/codex-bridge-original-04/cable-tray-bridge__DvFtgpX",
     "task_id": {
         "path": "problems/cable-tray-bridge"
     },
