@@ -36,7 +36,10 @@ cpus = 1
 memory_mb = 2048
 
 [environment]
-network_mode = "no-network"
+# Agents need their model API (and package registries to install their CLI); nothing else, so the
+# public source task and its checker can't be fetched during a run.
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com", "*.openai.com", "chatgpt.com", "*.chatgpt.com", "registry.npmjs.org", "*.npmjs.org", "deb.nodesource.com", "nodejs.org", "archive.ubuntu.com", "security.ubuntu.com"]
 cpus = 1
 memory_mb = 2048
 workdir = "/home/user/Desktop"
