@@ -1,0 +1,7 @@
+{
+  "truth": "summary.txt not delivered",
+  "expect": {
+    "deliverables": "fail"
+  },
+  "others": "any"
+}
