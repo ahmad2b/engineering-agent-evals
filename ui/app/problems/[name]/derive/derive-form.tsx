@@ -248,7 +248,7 @@ export default function DeriveForm({ parent, parentMeta, parentToml, existing, c
                 <li>Make each listed change in <span className="font-mono">problems/{newName}</span>: instruction, inputs, grader, reference solution.</li>
               )}
               <li>Re-derive the reference solution in <span className="font-mono">solution/</span> and any reference values the grader holds.</li>
-              <li>Give new or changed requirements in <span className="font-mono">tests/grade.py</span> an origin naming the change.</li>
+              <li>Give new or changed requirements in <span className="font-mono">tests/requirements.json</span> an origin naming the change, then check it with <code className="font-mono text-xs">python3 scripts/check_result.py problems/{newName}/tests/requirements.json</code>.</li>
               <li>Rebuild the {controls} control deliverables where they depend on changed values, then run <code className="font-mono text-xs">python3 scripts/check_controls.py problems/{newName}</code>.</li>
             </ol>
           </section>
