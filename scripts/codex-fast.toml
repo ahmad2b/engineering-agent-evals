@@ -1,0 +1,3 @@
+# Codex Fast mode for gpt-6.2-sol: the "priority" service tier (Codex model catalog: "2x speed, increased usage").
+# Pass to Harbor with: --ak config=scripts/codex-fast.toml
+service_tier = "priority"
