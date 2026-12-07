@@ -1,0 +1,7 @@
+{
+  "truth": "summary has the wrong token",
+  "expect": {
+    "summary_file": "fail"
+  },
+  "others": "pass"
+}
