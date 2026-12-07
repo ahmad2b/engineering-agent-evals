@@ -1,0 +1,69 @@
+# Result contract v1
+
+Two JSON files connect a problem, its grader and every consumer (reports, the UI, future learning data). Consumers never parse grader code or prose.
+
+| File | Written by | Purpose |
+| --- | --- | --- |
+| `problems/<name>/tests/requirements.json` | problem author | What must hold, and how each requirement is judged (declared, versioned with the problem) |
+| `result.json` (Harbor: `<trial>/verifier/result.json`) | `tests/grade.py` | What was measured and the verdict for each requirement, for one submission |
+
+`scripts/check_result.py` validates both. The canonical helper `shared/evalkit.py` writes them correctly; problems carry an identical copy in `tests/` so they stay independently executable (`scripts/sync_shared.py --check`).
+
+## requirements.json
+```json
+{
+  "contract": "engineering-evals/requirements@1",
+  "problem": {"name": "cable-tray-bridge-corrected", "version": "corrected-1"},
+  "requirements": [
+    {"id": "physical_deflection", "kind": "gate", "origin": "correction-2",
+     "statement": "3D linear FE mid-span deflection <= 0.03 mm",
+     "limit": {"quantity": "midspan_deflection", "op": "<=", "value": 0.03, "unit": "mm"},
+     "depends_on": []}
+  ],
+  "not_measured": ["strength, buckling and local stresses"]
+}
+```
+- `kind`:
+  - `gate`: must hold.
+  - `reporting`: deliverable formats and claims.
+  - `process`: prescribed workflow.
+  - `objective`: a quantity to optimise. It has no pass/fail.
+- `origin`: `original`, or `correction-N` / `variation-N` naming the change that introduced it.
+- `limit` (optional, structured):
+  - `{"op": "<=" | ">=" | "<" | ">", "value", "unit"}`
+  - `{"op": "between", "low", "high", "unit"}`
+  - `{"op": "within", "reference": "<reference id>", "tolerance": 0.02, "tolerance_kind": "relative" | "absolute", "unit"}`
+  - objectives: `{"direction": "maximize" | "minimize", "quantity", "unit"}`
+
+  Some requirements are judged by logic that isn't a single number (e.g. "all deliverables present"). Those have no `limit`, and their statement is authoritative.
+- `depends_on`: requirement ids. If any isn't `pass`, this requirement is `unmeasured`, never `fail`.
+
+## result.json
+```json
+{
+  "contract": "engineering-evals/result@1",
+  "problem": {"name": "...", "version": "..."},
+  "grader": {"files_sha256": "<hash of tests/*.py and requirements.json>", "evalkit": "1"},
+  "requirements": [ ...copied from requirements.json at grading time... ],
+  "measurements": [
+    {"id": "fe_midspan_deflection@maxvol3", "quantity": "midspan_deflection", "value": 0.0271, "unit": "mm",
+     "instrument": "fe_deflection.py (TetGen C3D10 + CalculiX)", "status": "measured"}
+  ],
+  "references": [
+    {"id": "tip_reference", "quantity": "tip_deflection", "value": -0.191, "unit": "mm",
+     "kind": "numerical", "source": "40 x B32 CalculiX; Euler-Bernoulli 0.1905, Timoshenko 0.1920"}
+  ],
+  "verdicts": [
+    {"requirement": "physical_deflection", "verdict": "pass", "measurements": ["fe_midspan_deflection@maxvol3"],
+     "basis": "both mesh levels on the same side of the limit", "conflict": false}
+  ],
+  "not_measured": ["..."],
+  "diagnostics": {}
+}
+```
+- **Measurement `status`:** `measured` or `unmeasured` (with `reason`). An unmeasured measurement has `value: null`, never 0. Measurements from different instruments are separate entries.
+- **Verdict values:** `pass`, `fail` or `unmeasured` for gates, reporting and process; `measured` or `unmeasured` for objectives.
+- **Conflicts:** `conflict: true` with `conflict_with` when instruments disagree on the verdict.
+- **References:** `kind` is `analytical`, `numerical`, `rule`, `tool-reproduction` or `expert`.
+- **Problem-specific detail** goes in `diagnostics` and must not be required by consumers.
+- **Historical results:** results written before this contract have no `contract` field. They stay unchanged as evidence; re-grading a stored run writes a new result next to the old one.
