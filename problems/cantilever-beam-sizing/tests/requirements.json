@@ -1,0 +1,106 @@
+{
+  "contract": "engineering-evals/requirements@1",
+  "problem": {
+    "name": "cantilever-beam-sizing",
+    "version": "generated-1"
+  },
+  "requirements": [
+    {
+      "id": "deliverables",
+      "kind": "gate",
+      "origin": "generated",
+      "depends_on": [],
+      "statement": "beam.inp and summary.txt exist and are non-empty"
+    },
+    {
+      "id": "summary_format",
+      "kind": "reporting",
+      "origin": "generated",
+      "depends_on": [
+        "deliverables"
+      ],
+      "statement": "summary.txt holds three numbers: h_mm, tip_uy_mm, max_stress_mpa"
+    },
+    {
+      "id": "deck_reproduces",
+      "kind": "gate",
+      "origin": "generated",
+      "depends_on": [
+        "summary_format"
+      ],
+      "statement": "Re-solving the submitted beam.inp gives the reported tip deflection within 1%",
+      "limit": {
+        "op": "within",
+        "reference": "deck_rerun_tip_uy",
+        "tolerance": 0.01,
+        "tolerance_kind": "relative",
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "deck_uses_reported_height",
+      "kind": "gate",
+      "origin": "generated",
+      "depends_on": [
+        "summary_format"
+      ],
+      "statement": "The re-solved deck behaves like the reported height (closed-form deflection at the reported h within 2% of the re-solve)",
+      "limit": {
+        "op": "within",
+        "reference": "closed_form_tip_at_reported_h",
+        "tolerance": 0.02,
+        "tolerance_kind": "relative",
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "deflection_limit",
+      "kind": "gate",
+      "origin": "generated",
+      "depends_on": [
+        "summary_format"
+      ],
+      "statement": "Re-solved tip deflection <= 1 mm",
+      "limit": {
+        "quantity": "tip_deflection_magnitude",
+        "op": "<=",
+        "value": 1.0,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "stress_limit",
+      "kind": "gate",
+      "origin": "generated",
+      "depends_on": [
+        "summary_format"
+      ],
+      "statement": "Root bending stress at the reported h (M*c/I) <= 100 MPa",
+      "limit": {
+        "quantity": "root_bending_stress",
+        "op": "<=",
+        "value": 100.0,
+        "unit": "MPa"
+      }
+    },
+    {
+      "id": "near_minimal",
+      "kind": "gate",
+      "origin": "generated",
+      "depends_on": [
+        "summary_format"
+      ],
+      "statement": "Reported height within 5% above the minimum feasible height",
+      "limit": {
+        "op": "<=",
+        "quantity": "height_excess_ratio",
+        "value": 0.05,
+        "unit": "ratio"
+      }
+    }
+  ],
+  "not_measured": [
+    "manufacturability or standard stock sizes",
+    "buckling (not relevant at these proportions but not checked)"
+  ]
+}
