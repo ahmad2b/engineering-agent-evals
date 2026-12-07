@@ -1,0 +1,14 @@
+{
+  "description": "Authoritative parameters for grading. The grader derives every reference from these; nothing is hard-coded.",
+  "length_mm": 150.0,
+  "section_width_mm": 12.0,
+  "section_height_mm": 8.0,
+  "youngs_modulus_mpa": 69000.0,
+  "poisson_ratio": 0.33,
+  "tip_load_n": 50.0,
+  "tolerances": {
+    "tip_deflection_rel": 0.02,
+    "root_stress_rel": 0.05,
+    "deck_reproduces_rel": 0.01
+  }
+}
