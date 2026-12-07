@@ -35,7 +35,7 @@ export default async function ProblemPage({ params }: Props) {
     <>
       {/* Identity: what this problem is, in the engineer's terms */}
       <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[min(100%,22rem)] flex-1">
           <div className="text-sm text-muted-foreground">{(view?.discipline ?? p.keywords.slice(0, 2)).join(" · ")}</div>
           <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">{humanTitle(p, view)}</h1>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -341,7 +341,11 @@ function Controls({ p }: { p: Problem }) {
               {p.controls.map((c) => (
                 <tr key={c.case} className="border-t">
                   <td className="sticky left-0 max-w-[300px] bg-background px-3 py-1.5">
-                    <Link href={fileHref(c.files[0]?.rel ?? "")} className="font-mono text-[13px] hover:underline">{c.case}</Link>
+                    {c.files.length ? (
+                      <Link href={fileHref(c.files[0].rel)} className="font-mono text-[13px] hover:underline">{c.case}</Link>
+                    ) : (
+                      <span className="font-mono text-[13px]" title="This case has no deliverable files">{c.case}</span>
+                    )}
                     <div className="truncate text-xs text-muted-foreground" title={c.truth}>{c.truth}</div>
                   </td>
                   {reqIds.map((id) => {
