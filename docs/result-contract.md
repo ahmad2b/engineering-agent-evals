@@ -36,6 +36,7 @@ Two JSON files connect a problem, its grader and every consumer (reports, the UI
   - objectives: `{"direction": "maximize" | "minimize", "quantity", "unit"}`
 
   Some requirements are judged by logic that isn't a single number (e.g. "all deliverables present"). Those have no `limit`, and their statement is authoritative.
+- `measurable` (optional, default true): `false` marks a requirement the grader can't judge by design (it's always `unmeasured`). It's exempt from control coverage.
 - `depends_on`: requirement ids. If any isn't `pass`, this requirement is `unmeasured`, never `fail`.
 
 ## result.json
