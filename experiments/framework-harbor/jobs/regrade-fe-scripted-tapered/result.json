@@ -1,0 +1,148 @@
+{
+    "schema_version": 1,
+    "id": "c60c337a-911a-4b7e-9442-d670e5b24957",
+    "started_at": "2026-12-07T15:41:48.963918",
+    "updated_at": "2026-12-07T15:42:54.065678",
+    "finished_at": "2026-12-07T15:42:54.065678",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "scripted-design__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "fe_deflection_mm": 0.048962,
+                        "fe_stiffness_per_volume": 0.027282,
+                        "fe_to_proxy_stiffness_ratio": 5.2853,
+                        "proxy_raw_efficiency_unclamped": 0.094435,
+                        "proxy_stiffness_per_volume": 0.00516183,
+                        "req_connected_sections": 1.0,
+                        "req_deflection_fe": 0.0,
+                        "req_deflection_proxy": 0.0,
+                        "req_envelope": 1.0,
+                        "req_load_patch_area": 1.0,
+                        "req_min_I": 0.0,
+                        "req_single_shell": 1.0,
+                        "req_stress_proxy": 1.0,
+                        "req_summary_fields": 1.0,
+                        "req_support_contact": 1.0,
+                        "req_volume_range": 1.0,
+                        "req_watertight_solid": 1.0,
+                        "task_score": 0.0,
+                        "valid": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "valid": {
+                        "0.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "task_score": {
+                        "0.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "req_summary_fields": {
+                        "1.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "req_envelope": {
+                        "1.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "req_volume_range": {
+                        "1.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "req_watertight_solid": {
+                        "1.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "req_single_shell": {
+                        "1.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "req_support_contact": {
+                        "1.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "req_load_patch_area": {
+                        "1.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "req_connected_sections": {
+                        "1.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "req_min_I": {
+                        "0.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "req_deflection_proxy": {
+                        "0.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "req_stress_proxy": {
+                        "1.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "proxy_stiffness_per_volume": {
+                        "0.00516183": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "proxy_raw_efficiency_unclamped": {
+                        "0.094435": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "fe_deflection_mm": {
+                        "0.048962": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "fe_stiffness_per_volume": {
+                        "0.027282": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "req_deflection_fe": {
+                        "0.0": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    },
+                    "fe_to_proxy_stiffness_ratio": {
+                        "5.2853": [
+                            "openscad-bridge-03__Xomg7uW"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}
