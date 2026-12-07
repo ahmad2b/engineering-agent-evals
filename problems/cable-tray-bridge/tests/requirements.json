@@ -1,0 +1,146 @@
+{
+  "contract": "engineering-evals/requirements@1",
+  "problem": {
+    "name": "cable-tray-bridge",
+    "version": "original"
+  },
+  "requirements": [
+    {
+      "id": "solid",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "One watertight, winding-consistent, edge-connected positive-volume solid",
+      "depends_on": []
+    },
+    {
+      "id": "envelope",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Inside x=[0,130], y=[0,38], z=[0,45] mm with the underside at z=0",
+      "depends_on": []
+    },
+    {
+      "id": "min_spans",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Bounding spans at least [124,32,36] mm",
+      "depends_on": []
+    },
+    {
+      "id": "volume_range",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Volume between 52000 and 98000 mm^3",
+      "depends_on": [],
+      "limit": {
+        "quantity": "volume",
+        "op": "between",
+        "low": 52000,
+        "high": 98000,
+        "unit": "mm^3"
+      }
+    },
+    {
+      "id": "support_contact",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Each support zone x=[0,5] and [125,130] has >= 170 mm^2 of z=0 contact",
+      "depends_on": [],
+      "limit": {
+        "quantity": "support_contact_area_each",
+        "op": ">=",
+        "value": 170,
+        "unit": "mm^2"
+      }
+    },
+    {
+      "id": "load_patches",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Each top load patch has >= 20 mm^2 of bearing area at z>=40",
+      "depends_on": [],
+      "limit": {
+        "quantity": "load_patch_area_each",
+        "op": ">=",
+        "value": 20,
+        "unit": "mm^2"
+      }
+    },
+    {
+      "id": "connected_sections",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Every sampled Y-Z section is one connected load path",
+      "depends_on": [],
+      "limit": {
+        "quantity": "max_section_components",
+        "op": "<=",
+        "value": 1,
+        "unit": "count"
+      }
+    },
+    {
+      "id": "min_I",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Minimum sampled I_y >= 75000 mm^4",
+      "depends_on": [],
+      "limit": {
+        "quantity": "effective_I_y",
+        "op": ">=",
+        "value": 75000,
+        "unit": "mm^4"
+      }
+    },
+    {
+      "id": "proxy_deflection",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Euler-Bernoulli centre deflection P*L^3/(48*E*I_min) <= 0.03 mm",
+      "depends_on": [],
+      "limit": {
+        "quantity": "proxy_center_deflection",
+        "op": "<=",
+        "value": 0.03,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "proxy_stress",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Calculated bending stress <= 12 MPa",
+      "depends_on": [],
+      "limit": {
+        "quantity": "proxy_bending_stress",
+        "op": "<=",
+        "value": 12,
+        "unit": "MPa"
+      }
+    },
+    {
+      "id": "summary_file",
+      "kind": "reporting",
+      "origin": "original",
+      "depends_on": [],
+      "statement": "Write design_summary.json (schema not stated in the instruction; the checker requires case_id, token, design)"
+    },
+    {
+      "id": "stiffness_per_volume",
+      "kind": "objective",
+      "origin": "original",
+      "depends_on": [],
+      "statement": "Maximise 48*E*I_min/L^3 divided by volume (proxy)",
+      "limit": {
+        "direction": "maximize",
+        "quantity": "proxy_stiffness_per_volume",
+        "unit": "N/mm per mm^3"
+      }
+    }
+  ],
+  "not_measured": [
+    "physical stiffness or deflection (only the beam-theory proxy is computed)",
+    "geometry outside the sampled sections x<5 and x>125 mm",
+    "accuracy of any metrics the agent reports in design_summary.json"
+  ]
+}
