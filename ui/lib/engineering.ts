@@ -92,11 +92,31 @@ function reading(g: GraderRecord | null, p: Problem, r: Omit<Reading, "verdict" 
   return { ...r, requirement: req, verdict: v?.verdict, conflict: v?.conflict };
 }
 
+/** The statement of a requirement as recorded with the run, else as currently declared. */
+const statementOf = (g: GraderRecord | null, p: Problem, req: string) =>
+  (g?.requirements ?? p.requirements ?? []).find((r) => r.id === req)?.statement ?? "";
+export const RECORDED = "recorded with the run";
+
 /** Parse "within 2%" from a requirement statement. */
-function tolerancePct(p: Problem, req: string) {
-  const s = p.requirements?.find((r) => r.id === req)?.statement ?? "";
-  const m = s.match(/within\s+([\d.]+)\s*%/);
+function tolerancePct(g: GraderRecord | null, p: Problem, req: string) {
+  const m = statementOf(g, p, req).match(/within\s+([\d.]+)\s*%/);
   return m ? Number(m[1]) / 100 : undefined;
+}
+
+/**
+ * A limit stated in a graded run's own requirement ("<= 0.03 mm", ">= 75000", "between 52000 and 98000").
+ * Historical runs are drawn against the limit they were graded with, not the problem's current files.
+ */
+function recordedLimit(g: GraderRecord | null, req: string): Limit | undefined {
+  const s = g?.requirements.find((r) => r.id === req)?.statement;
+  if (!s) return undefined;
+  const between = s.match(/between\s+([\d.]+)\s+and\s+([\d.]+)/i);
+  if (between) return { kind: "range", low: Number(between[1]), high: Number(between[2]), source: RECORDED };
+  const le = s.match(/(?:<=|≤)\s*([\d.]+)/);
+  if (le) return { kind: "max", value: Number(le[1]), source: RECORDED };
+  const ge = s.match(/(?:>=|≥)\s*([\d.]+)/);
+  if (ge) return { kind: "min", value: Number(ge[1]), source: RECORDED };
+  return undefined;
 }
 
 /** Minimal CalculiX deck reader: node x positions, first beam section, elastic constants, concentrated loads. */
@@ -180,7 +200,7 @@ function bridgeView(p: Problem): ProblemView | null {
           label: "Mid-span deflection",
           unit: "mm",
           role: "constraint",
-          limit: { kind: "max", value: sp.max_center_deflection_mm ?? feLimit, source: envRel },
+          limit: recordedLimit(g, "proxy_deflection") ?? recordedLimit(g, "physical_deflection") ?? { kind: "max", value: sp.max_center_deflection_mm ?? feLimit, source: envRel },
           readings: [
             reading(g, p, { instrument: "Beam-theory proxy", value: num(meas(g, "predicted_center_deflection_mm")?.value), requirement: "proxy_deflection" }),
             reading(g, p, { instrument: "3D FE, fine mesh", value: fine, requirement: "physical_deflection", note: feNote }),
@@ -192,7 +212,7 @@ function bridgeView(p: Problem): ProblemView | null {
           label: "Bending stress",
           unit: "MPa",
           role: "constraint",
-          limit: { kind: "max", value: mat.allowable_bending_stress_mpa, source: envRel },
+          limit: recordedLimit(g, "proxy_stress") ?? { kind: "max", value: mat.allowable_bending_stress_mpa, source: envRel },
           readings: [reading(g, p, { instrument: "Beam-theory proxy", value: num(meas(g, "predicted_max_bending_stress_mpa")?.value), requirement: "proxy_stress" })],
         },
         {
@@ -200,7 +220,7 @@ function bridgeView(p: Problem): ProblemView | null {
           label: "Minimum section I_y",
           unit: "mm⁴",
           role: "constraint",
-          limit: { kind: "min", value: sp.min_effective_I_y_mm4, source: envRel },
+          limit: recordedLimit(g, "min_I") ?? { kind: "min", value: sp.min_effective_I_y_mm4, source: envRel },
           readings: [reading(g, p, { instrument: "1 mm raster sections", value: num(meas(g, "effective_I_y_mm4")?.value), requirement: "min_I" })],
         },
         {
@@ -208,7 +228,7 @@ function bridgeView(p: Problem): ProblemView | null {
           label: "Material volume",
           unit: "mm³",
           role: "constraint",
-          limit: { kind: "range", low: c.min_volume_mm3, high: c.max_volume_mm3, source: envRel },
+          limit: recordedLimit(g, "volume_range") ?? { kind: "range", low: c.min_volume_mm3, high: c.max_volume_mm3, source: envRel },
           readings: [reading(g, p, { instrument: "1 mm raster", value: num(meas(g, "volume_mm3")?.value), requirement: "volume_range" })],
         },
         {
@@ -245,8 +265,6 @@ function cantileverView(p: Problem): ProblemView | null {
   const corrected = pyConst(gsrc, "TIP_REF") !== undefined;
   const tipRef = corrected ? pyConst(gsrc, "TIP_REF") : expected ? Number(expected[1]) : undefined;
   const stressRef = corrected ? pyConst(gsrc, "STRESS_REF") : expected ? Number(expected[2]) : undefined;
-  const tipTol = corrected ? tolerancePct(p, "tip_deflection") : 1e-4;
-  const stressTol = corrected ? tolerancePct(p, "root_stress") : 1e-4;
 
   const params: Param[] = [
     { label: "Length", value: length, unit: "mm", source: tplRel, group: "Geometry" },
@@ -282,6 +300,13 @@ function cantileverView(p: Problem): ProblemView | null {
         : ((meas(g, "reported_values")?.value as number[] | undefined) ?? []).map(num);
       const deck = meas(g, "deck_rerun");
       const tipReq = corrected ? "tip_deflection" : "reported_values";
+      // References and tolerances as recorded with the run where the record holds them.
+      const recTip = num(meas(g, "tip_reference_mm")?.value);
+      const recStress = num(meas(g, "stress_reference_mpa")?.value);
+      const tipTarget = recTip ?? tipRef;
+      const stressTarget = recStress ?? stressRef;
+      const tipTol = corrected ? tolerancePct(g, p, "tip_deflection") : 1e-4;
+      const stressTol = corrected ? tolerancePct(g, p, "root_stress") : 1e-4;
       const stressReq = corrected ? "root_stress" : "reported_values";
       return [
         {
@@ -289,7 +314,7 @@ function cantileverView(p: Problem): ProblemView | null {
           label: "Tip deflection",
           unit: "mm",
           role: "constraint",
-          limit: tipRef !== undefined && tipTol !== undefined ? { kind: "target", target: tipRef, tolerance: tipTol, source: gradeRel } : undefined,
+          limit: tipTarget !== undefined && tipTol !== undefined ? { kind: "target", target: tipTarget, tolerance: tipTol, source: recTip !== undefined ? RECORDED : gradeRel } : undefined,
           readings: [
             reading(g, p, { instrument: "Reported", value: reported[0], requirement: tipReq }),
             reading(g, p, { instrument: "Re-solve of submitted deck", value: num(deck?.tip_uy_mm), requirement: corrected ? "deck_reproduces" : undefined }),
@@ -300,7 +325,7 @@ function cantileverView(p: Problem): ProblemView | null {
           label: corrected ? "Root bending stress" : "Reported stress ('Mises from S11')",
           unit: "MPa",
           role: "constraint",
-          limit: stressRef !== undefined && stressTol !== undefined ? { kind: "target", target: stressRef, tolerance: stressTol, source: gradeRel } : undefined,
+          limit: stressTarget !== undefined && stressTol !== undefined ? { kind: "target", target: stressTarget, tolerance: stressTol, source: recStress !== undefined ? RECORDED : gradeRel } : undefined,
           readings: [
             reading(g, p, { instrument: "Reported", value: reported[1] !== undefined ? Math.abs(reported[1]!) : undefined, requirement: stressReq }),
             reading(g, p, { instrument: "Re-solve, max |S11| at integration points", value: num(deck?.max_abs_s11_mpa) }),
