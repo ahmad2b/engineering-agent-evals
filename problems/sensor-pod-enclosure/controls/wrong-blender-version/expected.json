@@ -1,0 +1,8 @@
+{
+  "truth": "toolchain log records Blender 4.0.2 instead of the prescribed 5.2.0",
+  "base": "../../solution/reference",
+  "expect": {
+    "process_and_release": "fail"
+  },
+  "others": "any"
+}
