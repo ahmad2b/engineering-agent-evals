@@ -1,0 +1,6 @@
+{
+  "verifier/main": "e16d74de4c71f9d48eefeb89112a458b9bc55f1d3eceba7a6c9b93738f689179",
+  "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+  "agent/main": "1f0d60fe55febf709ed18022b5c2c010b58856da039bbb7522ecf7c3c8995995",
+  "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+}
