@@ -1,13 +1,10 @@
 {
-  "truth": "cavity ceiling lowered 3.8 mm (STL rendered from that SCAD): U1 lid clearance about 3.3 mm < 4.2",
+  "truth": "SCAD/STL cavity ceiling lowered 3.8 mm (U1 clearance about 3.3 mm) while the FreeCAD assembly still holds the reference lid: deliverables disagree",
   "base": "../../solution/reference",
   "expect": {
     "openscad_reproducible": "pass",
     "geometry_measured": "pass",
-    "u1_lid_clearance": "fail",
-    "side_clearance": "pass",
-    "no_interference": "pass"
+    "deliverables_consistent": "fail"
   },
-  "others": "any",
-  "known_gap": "The evaluator measures clearance on the submitted FreeCAD assembly STEP; this control changes only the SCAD/STL, so the assembly still has the reference lid and U1 clearance reads 7.1 mm. No requirement checks that the deliverables agree with each other."
+  "others": "any"
 }
