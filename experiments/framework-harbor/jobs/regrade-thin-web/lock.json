@@ -91,7 +91,7 @@
                 "action": "regrade",
                 "type": "local",
                 "trial_id": "0dfdfbf8-0edd-44d2-8d18-b7ba2b538e6b",
-                "path": "/home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/scripted-thin-web/openscad-bridge-03__YWY2SXp",
+                "path": "<repo>/experiments/framework-harbor/jobs/scripted-thin-web/openscad-bridge-03__YWY2SXp",
                 "task": {
                     "name": "openscad-bridge-03",
                     "type": "local",
