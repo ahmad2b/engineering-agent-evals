@@ -1,5 +1,4 @@
-"""Generate controls for a sizing problem made by make_sizing.py. Each control's deck is solved with CalculiX in the
-problem's environment image, so reported numbers are self-consistent unless the control is about inconsistency.
+"""Generate controls for a sizing problem made by make_sizing.py. CalculiX produces the reports for the valid physical models. Explicit mutations exercise each acceptance check.
 
 Usage: python3 problems/cantilever-beam-analysis-corrected/make_sizing_controls.py problems/<sizing-problem>
 """
@@ -11,6 +10,8 @@ from pathlib import Path
 
 PROB = Path(sys.argv[1]).resolve()
 P = json.loads((PROB / "tests" / "parameters.json").read_text())
+if '"version": "verified-2"' not in (PROB / "tests" / "requirements.json").read_text():
+    sys.exit("expected a verified-2 sizing problem")
 H = P["ground_truth"]["minimum_height_mm"]
 L, b, E, nu, F = P["length_mm"], P["section_width_mm"], P["youngs_modulus_mpa"], P["poisson_ratio"], P["tip_load_n"]
 image = subprocess.run(["docker", "build", "-q", str(PROB / "environment")], capture_output=True, text=True, check=True).stdout.strip()
@@ -39,27 +40,70 @@ def stress(h):
     return F * L * (h / 2) / (b * h ** 3 / 12)
 
 
-def control(name, h_deck, h_reported, truth, expect, others="any", summary=None, with_summary=True):
+def control(name, truth, expect, *, source, summary=None, others="any"):
     d = PROB / "controls" / name
     d.mkdir(parents=True, exist_ok=True)
-    src, tip = deck(h_deck)
-    (d / "beam.inp").write_text(src)
-    if with_summary:
-        uy = solve(src, tip)
-        (d / "summary.txt").write_text(summary or f"{h_reported:g},{uy:.6f},{stress(h_reported):.4f}")
-    (d / "expected.json").write_text(json.dumps({"truth": truth, "expect": expect, "others": others}, indent=2))
-    print(name, "ok")
+    (d / "beam.inp").write_text(source)
+    if summary is not None:
+        (d / "summary.txt").write_text(summary + "\n")
+    (d / "expected.json").write_text(json.dumps({"truth": truth, "expect": expect, "others": others}, indent=2) + "\n")
 
 
-r = lambda x: round(x, 1)  # noqa: E731
-control("oracle-minimum", H, H, f"minimum feasible height {H:g} mm", {}, others="pass")
-control("oversized", r(H + 1.5), r(H + 1.5), "feasible but 1.5 mm taller than necessary", {"near_minimal": "fail", "deflection_limit": "pass", "stress_limit": "pass"})
-control("undersized", r(H - 1.0), r(H - 1.0), "1 mm below the minimum: violates the governing constraint",
-        {P["ground_truth"]["governing_constraint"] + "_limit": "fail"})
-control("height-mismatch", r(H + 1.5), H, "summary claims h* but the deck models a taller section", {"deck_uses_reported_height": "fail"})
-control("missing-summary", H, H, "summary.txt not delivered", {"deliverables": "fail"}, with_summary=False)
-control("garbled-summary", H, H, "summary in prose", {"summary_format": "fail"}, summary=f"h is about {H:g} mm")
-if P["ground_truth"]["governing_constraint"] == "stress":
-    # The design that is optimal if only deflection were checked (from the deflection-governed sibling).
-    control("deflection-only-design", 9.4, 9.4, "optimal for deflection alone (9.4 mm) but over the stress limit",
-            {"deflection_limit": "pass", "stress_limit": "fail"})
+def solved(height, elements=40):
+    source, tip = deck(height, elements)
+    return source, f"{height:g},{solve(source, tip):.7g},{stress(height):.6g}"
+
+
+source, summary = solved(H)
+height, displacement, root_stress = summary.split(",")
+control("oracle-minimum", f"minimum feasible height {H:g} mm", {}, source=source, summary=summary, others="pass")
+
+# A second construction within the near-minimal allowance, with different topology and named sets.
+r = P["height_resolution_mm"]
+alternate, alternative_summary = solved(round(H + r, 6), elements=24)
+alternate = alternate.replace("*Step", "*NSET,NSET=BASE\n1\n*NSET,NSET=LOAD\n49\n*Step")
+alternate = alternate.replace("1,1,6", "BASE,1,6").replace("49,2,", "LOAD,2,")
+control("independent-valid", "24-element alternative with named support and load, one grid step above minimum", {},
+        source=alternate, summary=alternative_summary, others="pass")
+
+oversized, over_report = solved(round(H + max(1.5, 2 * r), 6))
+control("oversized", "feasible but outside the 5% optimality tolerance", {"near_minimal": "fail"},
+        source=oversized, summary=over_report, others="pass")
+undersized, under_report = solved(round(H - r, 6))
+governing = P["ground_truth"]["governing_constraint"]
+control("undersized", "one step below the discrete minimum; violates the governing constraint",
+        {governing + "_limit": "fail", "near_minimal": "fail"}, source=undersized, summary=under_report)
+short_height = max(P["height_bounds_mm"][0], round(round(H * 0.45 / r) * r, 6))
+short, short_report = solved(short_height)
+control("both-limits", "much too thin; fails both physical limits",
+        {"deflection_limit": "fail", "stress_limit": "fail", "numerical_agreement": "pass"},
+        source=short, summary=short_report)
+
+coarse, coarse_report = solved(H, elements=1)
+control("coarse-mesh", "one quadratic element reproduces its own displacement but misses the analytical reference",
+        {"numerical_agreement": "fail"}, source=coarse, summary=coarse_report)
+off_grid, off_report = solved(round(H + r / 2, 6))
+control("off-grid", "feasible but half a step off the required height grid", {"height_grid": "fail"},
+        source=off_grid, summary=off_report)
+control("missing-summary", "summary.txt missing while the model independently passes",
+        {"deliverables": "fail", "deck_conforms": "pass", "deflection_limit": "pass", "stress_limit": "pass"}, source=source)
+control("garbled-summary", "summary in prose; engineering checks can still pass",
+        {"summary_format": "fail", "deflection_limit": "pass", "stress_limit": "pass"},
+        source=source, summary=f"h is about {H:g} mm")
+control("wrong-height-report", "reported height differs from the actual section", {"height_report": "fail"},
+        source=source, summary=f"{H+r:g},{displacement},{root_stress}", others="pass")
+control("wrong-deflection-report", "displacement claim differs from the solution", {"deflection_report": "fail"},
+        source=source, summary=f"{height},{float(displacement)*1.2:g},{root_stress}", others="pass")
+control("wrong-stress-report", "stress claim differs from M*c/I", {"stress_report": "fail"},
+        source=source, summary=f"{height},{displacement},{float(root_stress)*1.2:g}", others="pass")
+compensating = source.replace(f"{E:g}, {nu:g}", f"{2*E:g}, {nu:g}").replace(f",2,{-F:g}", f",2,{-2*F:g}")
+control("wrong-load-and-material", "doubling both load and modulus preserves UY while changing the problem",
+        {"deck_conforms": "fail"}, source=compensating, summary=summary)
+control("wrong-support", "root is missing one prescribed restraint", {"deck_conforms": "fail"},
+        source=source.replace("1,1,6", "1,1,5"), summary=summary)
+control("wrong-section", "section axes swapped", {"deck_conforms": "fail"},
+        source=source.replace(f"{b:g}, {H:g}", f"{H:g}, {b:g}"), summary=summary)
+if governing == "stress" and P["max_tip_deflection_mm"] == 1.0 and L == 150 and b == 12 and E == 69000 and nu == 0.33 and F == 50:
+    competing, competing_report = solved(9.4)
+    control("deflection-only-design", "9.4 mm meets deflection but violates the tighter stress limit",
+            {"deflection_limit": "pass", "stress_limit": "fail"}, source=competing, summary=competing_report)
