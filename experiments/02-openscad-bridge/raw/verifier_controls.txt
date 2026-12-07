@@ -1,0 +1,15 @@
+case                       truth valid score    vol   I_min stf/vol  proxyδ   varIδ  shearδ  errors / note
+ref_ground_truth_stl       True  True  0.997  73024   81472  0.0535  0.0256  0.0236  0.0162  task's own reference STL
+ref_rebuilt                True  True  0.997  73024   81472  0.0535  0.0256  0.0236  0.0162  reference geometry rebuilt independently
+valid_webs_5mm             True  True  1.000  81240   93809  0.0554  0.0222  0.0207  0.0129  same concept, thicker webs
+tapered_meets_volume       True  False 0.000  74864    8052  0.0052  0.2588  0.0304       -  effective_I_y:too_small;predicted_deflection:too_large
+proxy_thin_web_ibeam       True  True  1.000  61480  100467  0.0784  0.0207  0.0192  0.0723  meets stated rules; 1 mm webs (tests proxy vs shear)
+alias_thin_web_shift_0.5   True  True  1.000  61480  107313  0.0838  0.0194  0.0182  0.0723  same design shifted 0.5 mm in y (raster test)
+bad_no_support_contact     False False 0.000  71200   36581  0.0247  0.0570  0.0236       -  support_0:contact_area_too_small;support_1:contact_area_too_
+bad_load_patch_low         False False 0.000  68992   61606  0.0429  0.0338  0.0307       -  load_patch_0:bearing_area_too_small;load_patch_1:bearing_are
+bad_volume_over            False False 0.000 138752  167403  0.0579  0.0124  0.0122       -  volume:outside_range
+bad_disconnected_sections  False False 0.000  57296   49392  0.0414  0.0422  0.0382       -  bbox_axis_1:too_small;support_0:contact_area_too_small;suppo
+bad_low_I                  False False 0.000  57120   16761  0.0141  0.1243  0.1069       -  load_patch_0:bearing_area_too_small;load_patch_1:bearing_are
+bad_envelope_z             False False 0.000  78064   98732  0.0607  0.0211  0.0197       -  bounds_max_axis_2:too_large
+bad_summary_token          False False 0.000  73024   81472  0.0535  0.0256  0.0236       -  design_summary:token_mismatch
+summary_fabricated_metrics None  True  0.997  73024   81472  0.0535  0.0256  0.0236       -  summary claims metrics it does not have
