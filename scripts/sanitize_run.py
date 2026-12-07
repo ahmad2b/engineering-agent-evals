@@ -1,7 +1,7 @@
 """Sanitise a run folder before it is committed or shared.
 
-Replaces local absolute paths with placeholders, and fails (exit 1) if it finds credentials or account identifiers
-(tokens, login files, connected-app tool names) so they are never published. Text files only; edits in place.
+Replaces local absolute paths in run metadata and logs. Scans text artifacts for known credentials and connected-app
+tool names while preserving their bytes.
 
 Usage: python3 scripts/sanitize_run.py <run dir> [...]
 """
@@ -15,7 +15,8 @@ HOME = str(Path.home())
 SECRETS = re.compile(r"(refresh_token|access_token|id_token|\bsk-[A-Za-z0-9_-]{20,}|\"OPENAI_API_KEY\"\s*:\s*\"[^\"]+\"|mcp__codex_apps__)")
 problems = []
 for run in sys.argv[1:]:
-    for f in Path(run).rglob("*"):
+    path = Path(run)
+    for f in [path] if path.is_file() else path.rglob("*"):
         if not f.is_file():
             continue
         if f.name == "auth.json":
@@ -26,7 +27,7 @@ for run in sys.argv[1:]:
         except (UnicodeDecodeError, OSError):
             continue
         new = text.replace(ROOT, "<repo>").replace(HOME, "<home>")
-        if new != text:
+        if new != text and "artifacts" not in f.parts:
             f.write_text(new)
         hit = SECRETS.search(new)
         if hit:
