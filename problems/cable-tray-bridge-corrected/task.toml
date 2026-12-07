@@ -1,0 +1,47 @@
+schema_version = "1.4"
+
+artifacts = [
+  "/home/user/Desktop/optimized.stl",
+  "/home/user/Desktop/design_summary.json",
+  { source = "/home/user/Desktop", destination = "workspace" },
+]
+
+[task]
+name = "engineering-evals/cable-tray-bridge-corrected"
+description = "Corrected version of cable-tray-bridge: states the summary schema, adds a physical (3D FE) mid-span deflection requirement, and scores physical stiffness per volume."
+keywords = ["structural", "design-optimization", "openscad", "geometry"]
+
+[metadata]
+family = "cable-tray-bridge"
+version = "corrected-1"
+parent = "cable-tray-bridge"
+changes = "1) summary-file schema stated; 2) new gate: 3D linear FE mid-span deflection <= 0.03 mm; 3) objective is FE stiffness per volume (proxy still reported). Original instruction text, inputs and checker kept unchanged."
+split = "development"
+source = "https://github.com/Hongcheng-Gao/EngiWorld/tree/e10788b0d6e90adb3e4aa9d26cca1989df77b4a6/task/design-optimization/cli/openscad/task-03"
+source_id = "design-optimization--cli--openscad--task-03--ubuntu"
+source_commit = "e10788b0d6e90adb3e4aa9d26cca1989df77b4a6"
+source_license = "MIT (EngiWorld Authors)"
+preserved = "instruction.md begins with the original text unchanged; environment inputs and tests/engiworld_eval.py are byte-identical to the source"
+known_limits = "Original min-I rule still applies at every sampled section (rejects tapered beams). FE is linear elastic with line supports modelled as 2 mm strips; verdict is unmeasured if mesh levels disagree."
+
+[agent]
+timeout_sec = 2700.0
+user = "user"
+
+[verifier]
+timeout_sec = 1200.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 2
+memory_mb = 4096
+
+[environment]
+# Agents need their model API (and package registries to install their CLI); nothing else, so the
+# public source task and its checker can't be fetched during a run.
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com", "*.openai.com", "chatgpt.com", "*.chatgpt.com", "registry.npmjs.org", "*.npmjs.org", "deb.nodesource.com", "nodejs.org", "archive.ubuntu.com", "security.ubuntu.com"]
+cpus = 2
+memory_mb = 4096
+workdir = "/home/user/Desktop"
