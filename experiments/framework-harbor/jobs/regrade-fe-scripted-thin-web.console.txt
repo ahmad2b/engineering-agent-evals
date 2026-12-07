@@ -1,0 +1,32 @@
+<scratch>/venv/harbor/lib/python3.12/site-packages/harbor/cli/tasks.py:112: SyntaxWarning: invalid escape sequence '\['
+  Option("--no-package", help="Do not include \[task] section in task.toml."),
+Regrading 1 trial(s) from jobs/scripted-thin-web
+New job directory: jobs/regrade-fe-scripted-thin-web
+  1/1 Proxy_Raw_Efficiency_Unclamped: 1.466 ━━━━━━━━━━━━━━━━━━━━ 0:00:14 0:00:00adhoc • scripted-design
+┏━━━━┳━━━━┳━━━━┳━━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┳━━━┳━━━━┓
+┃ T… ┃ E… ┃ P… ┃ P… ┃ R… ┃ … ┃ R… ┃ … ┃ R… ┃ … ┃ R… ┃ … ┃ R… ┃ … ┃ R… ┃ … ┃ V… ┃
+┡━━━━╇━━━━╇━━━━╇━━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━╇━━━╇━━━━┩
+│  1 │  0 │ 1… │ 0… │ 1… │ … │ 1… │ … │ 1… │ … │ 1… │ … │ 1… │ … │ 1… │ … │ 1… │
+└────┴────┴────┴────┴────┴───┴────┴───┴────┴───┴────┴───┴────┴───┴────┴───┴────┘
+
+┏━━━━━━━━━━━━┳━━━━━━━┓
+┃ Reward     ┃ Count ┃
+┡━━━━━━━━━━━━╇━━━━━━━┩
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 1.0        │     1 │
+│ 0.07842396 │     1 │
+│ 1.465706   │     1 │
+└────────────┴───────┘
+
+scripted-thin-web 16.61s
