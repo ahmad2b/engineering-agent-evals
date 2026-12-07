@@ -1,0 +1,7 @@
+{
+  "truth": "reference mesh with one triangle removed (not watertight)",
+  "expect": {
+    "solid": "fail"
+  },
+  "others": "any"
+}
