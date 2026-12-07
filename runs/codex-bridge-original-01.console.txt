@@ -1,4 +1,4 @@
-/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/cli/tasks.py:112: SyntaxWarning: invalid escape sequence '\['
+<repo>/.venv/lib/python3.12/site-packages/harbor/cli/tasks.py:112: SyntaxWarning: invalid escape sequence '\['
   Option("--no-package", help="Do not include \[task] section in task.toml."),
   1/1 Running trials... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:07:01 0:00:00
 adhoc • codex • gpt-6.2-sol
