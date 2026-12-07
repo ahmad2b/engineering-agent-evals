@@ -2,6 +2,8 @@
 
 7 December 2026. Self-contained summary of the first two feasibility passes. Detailed evidence, commits and per-case tables are in [FINDINGS.md](FINDINGS.md); runnable experiments are in [`experiments/01-verifier-controls/`](experiments/01-verifier-controls/).
 
+This report preserves the initial assessment. The project now tracks deliberate invalid submissions as verifier controls and reserves problem variations for independently verified new assignments. See [ROADMAP.md](ROADMAP.md) for current work.
+
 ## 1. Context
 
 **Problem.** Teams building engineering AI systems can't yet systematically measure what those systems can do, understand why they fail, or build reliable data for improving them.
