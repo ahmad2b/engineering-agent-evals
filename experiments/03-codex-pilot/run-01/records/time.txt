@@ -1,0 +1,2 @@
+timeout 2700 codex exec --json -C $W/work --skip-git-repo-check --sandbox  -c  8.43s user 4.83s system 7% cpu 2:58.67 total
+exit=0
