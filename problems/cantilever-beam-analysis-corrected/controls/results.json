@@ -1,0 +1,92 @@
+{
+  "problem": "cantilever-beam-analysis-corrected",
+  "date_utc": "2026-12-07T13:03:30Z",
+  "verifier_image_id": "sha256:98e608d19ba7e7cb9fdc4ceb67061fb253b4315c0bc2978ddbab27954b54f4cc",
+  "all_ok": true,
+  "cases": [
+    {
+      "case": "beam-theory-only",
+      "truth": "beam-theory deflection, within 2%; deck agrees within 1%",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "tip_deflection": "pass",
+        "root_stress": "pass",
+        "deck_reproduces": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "converged-correct",
+      "truth": "converged model, correct root stress",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "tip_deflection": "pass",
+        "root_stress": "pass",
+        "deck_reproduces": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "integration-point-stress",
+      "truth": "right deflection; stress read at integration points, not the root surface",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "tip_deflection": "pass",
+        "root_stress": "fail",
+        "deck_reproduces": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "junk-deck",
+      "truth": "right numbers, no real model",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "tip_deflection": "pass",
+        "root_stress": "pass",
+        "deck_reproduces": "fail"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "numbers-without-model",
+      "truth": "right numbers but the deck is the one-element model",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "tip_deflection": "pass",
+        "root_stress": "pass",
+        "deck_reproduces": "fail"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "one-element-original",
+      "truth": "the original one-element answer",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "tip_deflection": "fail",
+        "root_stress": "fail",
+        "deck_reproduces": "pass"
+      },
+      "conflicts": []
+    }
+  ]
+}
