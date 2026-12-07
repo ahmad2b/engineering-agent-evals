@@ -1,5 +1,5 @@
 {
-  "submission": "/home/ahmad/code/engineering-agent-evals/experiments/03-codex-pilot/run-01/artifacts",
+  "submission": "<repo>/experiments/03-codex-pilot/run-01/artifacts",
   "mesh_size_mm": 2.0,
   "task_eval": {
     "baseline_metrics": {
