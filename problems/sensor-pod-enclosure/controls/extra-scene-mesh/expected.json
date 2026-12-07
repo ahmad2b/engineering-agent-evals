@@ -1,0 +1,8 @@
+{
+  "truth": "reference scene plus a 1 m ground-plane mesh (the original checker counts it as enclosure)",
+  "base": "../../solution/reference",
+  "expect": {
+    "blender_review": "fail"
+  },
+  "others": "any"
+}
