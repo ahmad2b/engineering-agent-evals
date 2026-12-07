@@ -1,4 +1,4 @@
-/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/cli/tasks.py:112: SyntaxWarning: invalid escape sequence '\['
+<repo>/.venv/lib/python3.12/site-packages/harbor/cli/tasks.py:112: SyntaxWarning: invalid escape sequence '\['
   Option("--no-package", help="Do not include \[task] section in task.toml."),
 Harbor could not determine or estimate the inference endpoint for agent 'codex'; no inference hosts were automatically added for this agent. Inference requests may be blocked. Use --allow-agent-host <hostname> to allow the required destination.
   1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:01:14 0:00:00
