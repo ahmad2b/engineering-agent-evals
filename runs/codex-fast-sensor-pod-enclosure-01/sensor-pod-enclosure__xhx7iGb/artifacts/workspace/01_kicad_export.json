@@ -1,0 +1,145 @@
+{
+  "source_board": "01_kicad_board.kicad_pcb",
+  "source_step": "01_kicad_board.step",
+  "thickness_mm": 1.6,
+  "outline": {
+    "layer": "Edge.Cuts",
+    "size_mm": [
+      86.0,
+      54.0
+    ],
+    "center_kicad_mm": [
+      0.0,
+      0.0
+    ],
+    "points_mm": [
+      [
+        -43.0,
+        -27.0
+      ],
+      [
+        43.0,
+        -27.0
+      ],
+      [
+        43.0,
+        27.0
+      ],
+      [
+        -43.0,
+        27.0
+      ]
+    ]
+  },
+  "coordinate_system": {
+    "x": "KiCad +X",
+    "y": "KiCad +Y",
+    "origin": "PCB outline center"
+  },
+  "footprints": [
+    {
+      "ref": "MH1",
+      "kind": "mounting_hole",
+      "footprint": "MountingHole:MountingHole_3.2mm",
+      "kicad_x_mm": -36.0,
+      "kicad_y_mm": -22.0,
+      "x_mm": -36.0,
+      "y_mm": -22.0,
+      "rotation_deg": 0.0,
+      "hole_diameter_mm": 3.2
+    },
+    {
+      "ref": "MH2",
+      "kind": "mounting_hole",
+      "footprint": "MountingHole:MountingHole_3.2mm",
+      "kicad_x_mm": 36.0,
+      "kicad_y_mm": -22.0,
+      "x_mm": 36.0,
+      "y_mm": -22.0,
+      "rotation_deg": 0.0,
+      "hole_diameter_mm": 3.2
+    },
+    {
+      "ref": "MH3",
+      "kind": "mounting_hole",
+      "footprint": "MountingHole:MountingHole_3.2mm",
+      "kicad_x_mm": -36.0,
+      "kicad_y_mm": 22.0,
+      "x_mm": -36.0,
+      "y_mm": 22.0,
+      "rotation_deg": 0.0,
+      "hole_diameter_mm": 3.2
+    },
+    {
+      "ref": "MH4",
+      "kind": "mounting_hole",
+      "footprint": "MountingHole:MountingHole_3.2mm",
+      "kicad_x_mm": 36.0,
+      "kicad_y_mm": 22.0,
+      "x_mm": 36.0,
+      "y_mm": 22.0,
+      "rotation_deg": 0.0,
+      "hole_diameter_mm": 3.2
+    },
+    {
+      "ref": "U1",
+      "kind": "component",
+      "footprint": "Engiworld:MCU",
+      "kicad_x_mm": -18.0,
+      "kicad_y_mm": 4.0,
+      "x_mm": -18.0,
+      "y_mm": 4.0,
+      "rotation_deg": 0.0,
+      "height_mm": 2.1,
+      "keepout_radius_mm": 7.0
+    },
+    {
+      "ref": "U2",
+      "kind": "component",
+      "footprint": "Engiworld:BARO",
+      "kicad_x_mm": 16.0,
+      "kicad_y_mm": 8.0,
+      "x_mm": 16.0,
+      "y_mm": 8.0,
+      "rotation_deg": 0.0,
+      "height_mm": 1.4,
+      "keepout_radius_mm": 6.0
+    },
+    {
+      "ref": "J1",
+      "kind": "component",
+      "footprint": "Engiworld:USB_C",
+      "kicad_x_mm": -39.0,
+      "kicad_y_mm": 0.0,
+      "x_mm": -39.0,
+      "y_mm": 0.0,
+      "rotation_deg": 0.0,
+      "height_mm": 4.6,
+      "keepout_radius_mm": 10.0
+    },
+    {
+      "ref": "J2",
+      "kind": "component",
+      "footprint": "Engiworld:SENSOR_FFC",
+      "kicad_x_mm": 33.0,
+      "kicad_y_mm": -16.0,
+      "x_mm": 33.0,
+      "y_mm": -16.0,
+      "rotation_deg": 0.0,
+      "height_mm": 3.0,
+      "keepout_radius_mm": 8.5
+    },
+    {
+      "ref": "D1",
+      "kind": "component",
+      "footprint": "Engiworld:STATUS_LED",
+      "kicad_x_mm": 4.0,
+      "kicad_y_mm": 22.0,
+      "x_mm": 4.0,
+      "y_mm": 22.0,
+      "rotation_deg": 0.0,
+      "height_mm": 1.2,
+      "keepout_radius_mm": 4.0
+    }
+  ]
+}
