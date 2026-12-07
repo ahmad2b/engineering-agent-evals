@@ -1,0 +1,17 @@
+{
+  "problem": {
+    "name": "cantilever-beam-analysis-corrected",
+    "files": {
+      "task.toml": "63478c9618d14e28a2c2637e73fe7bf12f802dcbc025a83d2dca95dbd0d60688",
+      "instruction.md": "cb0d882d0902ef130758d7309ffe1034611bb269ec8f16f87f0e8f711a6e426e",
+      "environment": "85b242a903ca0c3704895639d544205cc69ca11bc612e668a26f63d5119bb880",
+      "solution": "aa6cdc350a998bbc6e5c61c1075686cf9917be4d759d174e5e62c1c9d90b5895",
+      "tests": "7507ad24ed5701af53febdc77a1c551231f32a42bbf7d1df9fc98d93741e9bd9"
+    }
+  },
+  "codex_config_sha256": null,
+  "images": {
+    "agent/main": "sha256:42d44ca9599fd1dc8760d7f53ed5887681e017b45ee30fd2d5c44f9e4b42ab8b",
+    "agent/harbor-docker-egress-control-sidecar": "sha256:0dec5a3fe0da1880f2ade7fb504859409f7821ca56128007ac09111ade2e5440"
+  }
+}
