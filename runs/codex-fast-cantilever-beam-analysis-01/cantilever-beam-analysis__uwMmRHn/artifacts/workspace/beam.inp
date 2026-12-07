@@ -1,0 +1,30 @@
+*Heading
+Rectangular beam - CalculiX section test
+*Node
+1, 0.0, 0.0, 0.0
+2, 100.0, 0.0, 0.0
+3, 50.0, 0.0, 0.0
+*Nset, nset=Tip
+2
+*Element, type=B32, elset=Beam_Elements
+1, 1, 3, 2
+*Material, name=Steel
+*Elastic
+210000.0, 0.3
+*Beam Section, elset=Beam_Elements, material=Steel, section=RECT
+10.0, 10.0
+*Boundary
+1, 1, 6
+*Step
+*Static
+*Cload
+2, 2, -100.0
+*Node Print, nset=Tip
+U
+*El Print, elset=Beam_Elements
+S
+*Node File
+U
+*El File
+S, E
+*End Step
