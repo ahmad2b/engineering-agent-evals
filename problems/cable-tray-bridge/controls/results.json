@@ -1,0 +1,239 @@
+{
+  "problem": "cable-tray-bridge",
+  "date_utc": "2026-12-07T12:45:39Z",
+  "verifier_image_id": "sha256:20a44be4f603e9b52ce085150c8ae14c0e2250583ade69b073d07eb58f5a263e",
+  "all_ok": true,
+  "cases": [
+    {
+      "case": "disconnected-sections",
+      "truth": "no base: sections between ties fall apart",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "fail",
+        "volume_range": "pass",
+        "support_contact": "fail",
+        "load_patches": "pass",
+        "connected_sections": "fail",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "envelope-z",
+      "truth": "exceeds z=45",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "fail",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "pass",
+        "proxy_deflection": "pass",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "load-patch-low",
+      "truth": "top below z=40 at the load patches",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "fail",
+        "connected_sections": "pass",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "low-I",
+      "truth": "webs only 20 mm tall",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "fail",
+        "connected_sections": "pass",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "no-support-contact",
+      "truth": "base removed over the support zones",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "fail",
+        "load_patches": "pass",
+        "connected_sections": "fail",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "reference",
+      "truth": "the source's reference design",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "pass",
+        "proxy_deflection": "pass",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "tapered-webs",
+      "truth": "fails the stated min-I rule at the shallow ends",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "thin-web-ibeam",
+      "truth": "valid by the stated rules (proxy-optimal)",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "pass",
+        "proxy_deflection": "pass",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "three-webs-feasible",
+      "truth": "valid design",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "pass",
+        "proxy_deflection": "pass",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "volume-over",
+      "truth": "volume above 98000 mm^3",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "fail",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "pass",
+        "proxy_deflection": "pass",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "wrong-token",
+      "truth": "summary has the wrong token",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "pass",
+        "proxy_deflection": "pass",
+        "proxy_stress": "pass",
+        "summary_file": "fail",
+        "stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    }
+  ]
+}
