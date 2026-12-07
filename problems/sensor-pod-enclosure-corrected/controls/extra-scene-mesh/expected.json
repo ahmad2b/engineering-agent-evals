@@ -1,0 +1,10 @@
+{
+  "truth": "reference scene plus a 1 m ground-plane mesh (presentation mesh forbidden by correction 4)",
+  "base": "../../solution/reference",
+  "expect": {
+    "geometry_measured": "pass",
+    "u1_lid_clearance": "pass",
+    "blender_review": "fail"
+  },
+  "others": "any"
+}
