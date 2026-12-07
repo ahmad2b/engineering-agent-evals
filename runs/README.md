@@ -1,0 +1,20 @@
+# Run records (Harbor jobs)
+
+Each folder is a Harbor job: `result.json` (timing, tokens, exceptions), `agent/` (trajectory and Codex session log), `artifacts/` (deliverables), `verifier/result.json` (requirements, measurements, verdicts). Records contain absolute local paths; strip them before publishing. FE solver scratch files are not kept: re-grade to regenerate them.
+
+## Agent runs that reached the task
+| Job | Problem | Agent / model | Outcome |
+| --- | --- | --- | --- |
+| `codex-bridge-original-04` | cable-tray-bridge | Codex 0.174.0, gpt-6.2-sol, effort medium | All geometric gates pass; **rejected for the summary token** (unstated schema). Proxy efficiency 0.1443 (2.7× reference). Single 1.02 mm web; ends tapered "outside the sampling range" (stated in its summary). Agent 4 min 13 s; 292k input tokens (254k cached), 8.8k output |
+| `codex-bridge-corrected-04` | cable-tray-bridge-corrected | Codex 0.174.0, gpt-6.2-sol, effort medium | **All gates pass, including FE mid-span deflection 0.0271 mm** (≤ 0.03; meshes agree within 0.3%). FE stiffness/volume 0.0507 (reference solution about 0.038 = 100 N / 0.028 mm / 94,226 mm³). Two I-section rails with an open channel. Agent 12 min 18 s; 2.36M input tokens (2.25M cached), 26k output |
+| `oracle-cantilever-beam-analysis` | cantilever-beam-analysis | reference solution | Original checker passes; deck modifications unmeasured by design |
+| `oracle-cantilever-beam-analysis-corrected` | cantilever-beam-analysis-corrected | reference solution | All gates pass |
+
+## Failed launch attempts (kept as harness evidence; the agent never worked on the task)
+| Jobs | Failure | Fix applied |
+| --- | --- | --- |
+| `codex-bridge-*-01` | `AgentSetupTimeoutError`: Harbor's Codex setup installs Node.js via apt in each trial | Node.js pre-installed in the agent image |
+| `codex-bridge-*-02` | `NetworkConnectionError`: the installer fetches nvm from raw.githubusercontent.com, which the task's network allowlist blocks | Codex 0.174.0 pre-installed; `--ak version=0.174.0` makes Harbor skip its install |
+| `codex-bridge-*-03` | `AgentAuthenticationError`: Harbor ignores `~/.codex/auth.json` unless told to and passes an empty API key | Set `CODEX_FORCE_AUTH_JSON=1` |
+
+Common conditions for the -04 runs: Harbor 0.28.0, Docker, agent network allowlisted to OpenAI and package hosts only, web search disabled by Harbor, verifier in a separate container, default service tier. **n = 1 per problem: no conclusions about variance.**
