@@ -1,0 +1,6 @@
+{
+  "truth": "cavity ceiling lowered 3.8 mm consistently in SCAD, STL and assembly: U1 lid clearance about 3.3 mm",
+  "base": "../../solution/reference",
+  "expect": {"geometry_measured": "pass", "deliverables_consistent": "pass", "u1_lid_clearance": "fail"},
+  "others": "any"
+}
