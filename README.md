@@ -94,7 +94,7 @@ Choose the first workflow based on evidence:
 - Tool access, reproducibility and permissions to use or share the assets.
 - Relevance to real engineering work and potential for generalisation.
 
-Naval engineering is a candidate, not a predetermined choice. Investigate existing benchmarks, datasets, file formats and verification methods before committing. See [RESEARCH.md](RESEARCH.md) for the evolving research notes.
+Naval engineering is a candidate, not a predetermined choice. Investigate existing benchmarks, datasets, file formats and verification methods before committing. See [RESEARCH.md](RESEARCH.md) for the research notes and [ROADMAP.md](ROADMAP.md) for current work and handover.
 
 ## Initial objective
 
@@ -121,22 +121,26 @@ Think from first principles. Challenge assumptions, investigate existing solutio
   - Consumers (reports, the UI, future learning data) read these files, never grader code or prose.
 - **Shared helper:** `shared/evalkit.py` is canonical. Each problem carries an identical copy in `tests/`, so it stays independently executable (`scripts/sync_shared.py --check`).
 - **Originals preserved:** source instructions, inputs and checkers are kept byte-for-byte. Corrections (`<name>-corrected`) and variations are separate problems that name their parent and list their changes in `task.toml`.
-- **Single parameter source:** graders derive expectations from trusted inputs in `tests/` (e.g. `tests/parameters.json`), never from hard-coded copies. Variations change parameters, not graders.
-- **Controls:** known-valid and known-invalid deliverables under `problems/<name>/controls/` test each grader (`scripts/check_controls.py`, which also validates the contract). Passing controls is evidence of a grader's validity, not proof of its correctness.
+- **Trusted parameters:** derive expectations from trusted inputs in `tests/`. The beam family uses `tests/parameters.json`. Older bridge geometry checks still carry source constants.
+- **Controls:** known-valid and known-invalid deliverables under `problems/<name>/controls/` test each grader (`scripts/check_controls.py`, which also validates the contract). Coverage distinguishes declared failures from successful controls under the recorded problem, fixture and image identities.
 - **Provenance and splits:** recorded in each `task.toml` `[metadata]`. A family (an original plus its corrections and variations) is the split boundary. All current problems derive from public sources and are `development` data.
 - **Minimal infrastructure:** plain files and scripts. Abstractions are extracted only when repetition demands it ([ARCHITECTURE.md](ARCHITECTURE.md)).
 
 ## Problems
 
-| Problem | Family | Kind | Parent | Controls |
-| --- | --- | --- | --- | --- |
-| `cable-tray-bridge` | cable-tray-bridge | Design optimisation (OpenSCAD geometry, beam-theory proxy) | — (EngiWorld, MIT) | 11 |
-| `cable-tray-bridge-corrected` | cable-tray-bridge | Adds a 3D FE deflection requirement and a physical objective | `cable-tray-bridge` | 11 |
-| `cantilever-beam-analysis` | cantilever-beam-analysis | Structural analysis (CalculiX input deck and results) | — (EngiWorld, MIT) | 4 |
-| `cantilever-beam-analysis-corrected` | cantilever-beam-analysis | Physical accuracy, a defined stress quantity; the deck must reproduce the results | `cantilever-beam-analysis` | 6 |
-| `cantilever-beam-aluminium-long` | cantilever-beam-analysis | Variation: aluminium, 150 mm, 12 × 8 mm section, 50 N | `cantilever-beam-analysis-corrected` | 4 |
-| `sensor-pod-enclosure` | sensor-pod-enclosure | Complete 4-tool assignment (KiCad → OpenSCAD → FreeCAD → Blender), 17 deliverables | — (EngiWorld, MIT) | 6 |
-| `sensor-pod-enclosure-corrected` | sensor-pod-enclosure | Formats stated; geometry graded independently; deliverable consistency | `sensor-pod-enclosure` | 9 |
+| Problem | Family | Kind | Parent |
+| --- | --- | --- | --- |
+| `cable-tray-bridge` | cable-tray-bridge | Design optimisation (OpenSCAD geometry, beam-theory proxy) | — (EngiWorld, MIT) |
+| `cable-tray-bridge-corrected` | cable-tray-bridge | Adds a 3D FE deflection requirement and a physical objective | `cable-tray-bridge` |
+| `cantilever-beam-analysis` | cantilever-beam-analysis | Structural analysis (CalculiX input deck and results) | — (EngiWorld, MIT) |
+| `cantilever-beam-analysis-corrected` | cantilever-beam-analysis | Physical accuracy, a defined stress quantity; the deck must reproduce the results | `cantilever-beam-analysis` |
+| `cantilever-beam-aluminium-long` | cantilever-beam-analysis | Variation: aluminium, 150 mm, 12 × 8 mm section, 50 N | `cantilever-beam-analysis-corrected` |
+| `sensor-pod-enclosure` | sensor-pod-enclosure | Complete 4-tool assignment (KiCad → OpenSCAD → FreeCAD → Blender), 17 deliverables | — (EngiWorld, MIT) |
+| `sensor-pod-enclosure-corrected` | sensor-pod-enclosure | Formats stated; geometry graded independently; deliverable consistency | `sensor-pod-enclosure` |
+| `cantilever-beam-sizing` | cantilever-beam-analysis | First sizing task, deflection governs | `cantilever-beam-analysis-corrected` |
+| `cantilever-beam-sizing-stress` | cantilever-beam-analysis | First sizing task, stress governs | `cantilever-beam-analysis-corrected` |
+| `cantilever-beam-sizing-verified` | cantilever-beam-analysis | Verifies model inputs, discretisation and reports | `cantilever-beam-sizing` |
+| `cantilever-beam-sizing-stress-verified` | cantilever-beam-analysis | Same verifier, tighter stress limit | `cantilever-beam-sizing-stress` |
 
 ## Workflow from a clean checkout
 
@@ -147,7 +151,7 @@ git clone https://github.com/ahmad2b/engineering-agent-evals && cd engineering-a
 python3 scripts/check_result.py --all                                   # requirements declarations are valid
 python3 scripts/check_controls.py problems/cantilever-beam-aluminium-long   # grader accepts valid work, rejects invalid
 python3 scripts/grade.py problems/cantilever-beam-aluminium-long \
-        submissions/cantilever-beam-aluminium-long/external-manual-01       # grade any submission folder, no Harbor
+        submissions/cantilever-beam-aluminium-long/external-manual-01 /tmp/ee-manual-grade
 ```
 
 Running an agent (Harbor 0.28.0 in a local virtualenv; Codex uses your existing `~/.codex` login):
@@ -156,8 +160,9 @@ uv venv .venv && VIRTUAL_ENV=.venv uv pip install harbor==0.28.0
 scripts/run_agent.sh cantilever-beam-aluminium-long oracle              # reference solution, no model calls
 scripts/run_agent.sh cantilever-beam-aluminium-long codex               # Fast mode, account apps off, network allowlist
 ```
-`run_agent.sh` writes `runs/<job>/`, validates every result against the contract, removes local paths, refuses to pass credentials or account identifiers, and removes the images it built.
+`run_agent.sh` writes `runs/<job>/` with per-trial actual image IDs and task fingerprints, validates the results and sanitises the records. For controlled Standard-mode work, set `CODEX_CONFIG=scripts/codex-standard.toml` and pin `MODEL` and `EFFORT`. Use a fresh job name or standalone output directory for each execution.
 
 Authoring and extending:
 - **New problem:** copy a problem folder. Declare requirements in `tests/requirements.json`, state every machine-read deliverable format in `instruction.md`, keep grading inputs in `tests/` (trusted), add controls (at least one valid, one invalid per gate, and one format-only), then run `scripts/sync_shared.py` and `scripts/check_controls.py`.
 - **New variation of the beam family:** `python3 problems/cantilever-beam-analysis-corrected/make_variant.py <name> key=value ...`, then add controls and validate them.
+- **New sizing problem:** use `make_sizing.py` in the corrected beam-analysis folder, followed by `make_sizing_controls.py` and a full control run. The verified siblings show the supported deck format.
