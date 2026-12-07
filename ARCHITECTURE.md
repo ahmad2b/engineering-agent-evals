@@ -134,3 +134,37 @@ ui/                                   reads contract v1; family adapters only fo
 4. **Single parameter source for the bridge** (grader and FE read `tests/trusted/`), then **one hand-made variant** end to end, e.g. a different load or span with re-established ground truth and controls. *Done when* the variant needs no grader edits. That's the evidence a variant generator would need.
 5. **Merge the UI branch** once it reads contract v1.
 6. Then grow the problem set, with repeated runs and a second agent or model.
+
+
+## 9. Consolidated foundation: acceptance criteria and status (2026-12-07)
+
+Each criterion is checkable from a clean checkout.
+
+| # | Criterion | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Every problem declares requirements (with structured limits where numeric) in `tests/requirements.json`, valid under contract v1 | **met** (7/7) | `python3 scripts/check_result.py --all` |
+| 2 | Every grader writes contract-v1 results; every control result validates | **met** | `check_controls.py` validates each result: 11, 11, 4, 6, 4, 6, 9 controls behave as expected |
+| 3 | One canonical helper; problems stay independently executable | **met** | `shared/evalkit.py`, `scripts/sync_shared.py --check`; each problem builds and grades from its own folder |
+| 4 | Grading needs no agent framework; Harbor and Codex are replaceable | **met** | `scripts/grade.py` grades any folder (stdin tar, `--network none`); Harbor is only used in `run_agent.sh` |
+| 5 | Work from another system is accepted without changing problem or grader | **met** | `submissions/cantilever-beam-aluminium-long/external-manual-01` (hand-built 30-element model): 5/5 pass, contract ok |
+| 6 | One authoritative parameter source; one meaningful variation end to end with new ground truth and controls | **met** | `cantilever-beam-aluminium-long`: only `parameters.json` changed; grader byte-identical; analytical reference within 0.6% of converged CalculiX; 4/4 controls including swapped-section and parent-answer |
+| 7 | Cross-deliverable consistency is a requirement, with a control | **met** | `deliverables_consistent` (assembly vs STL vs SCAD rerender); control `low-u1-clearance` fails it |
+| 8 | Blender mismatch explained and handled | **met** | presentation meshes (ground plane, panels) counted as enclosure. Unstated rule, now correction 4 plus control `extra-scene-mesh` |
+| 9 | Execution from a clean checkout is documented and scripted, with sanitising and cleanup | **met** | README workflow; `scripts/run_agent.sh` (oracle run: 45 s, contract ok, sanitised, images removed) |
+| 10 | Evidence for future learning data: provenance, licence and family split in `task.toml`; runs sanitised; variants inherit family and split | **met** (no pipeline, by design) | `task.toml [metadata]`; `scripts/sanitize_run.py` |
+| 11 | The UI reads contract v1 instead of parsing grader code | **pending** | contract sent to the UI branch; the UI currently regex-parses `grade.py` |
+
+**Decisions made while implementing, with evidence:**
+- **Requirements are data** (`requirements.json`), not code. The UI was regex-parsing `grade.py`, and graders duplicated requirement lists.
+- **Pre-contract results are not migrated.** They stay as historical evidence, and re-grades are written alongside them (`regrade-contract-v1/`). Each result records its grader's file hash, so historical reproducibility doesn't depend on reading code.
+- **Variation tooling is family-specific** (`make_variant.py` in the parent). Which files embed a parameter is problem knowledge; a generic generator would need a schema we have no evidence for yet.
+- **Problem-specific graders stay; shared logic lives in one vendored module.** Two graders reuse the original's mapping via a copied `grade_original.py` (bridge and sensor-pod corrected).
+- **Codex's sensor-pod deliverables, re-graded:** all engineering gates pass (consistency, clearances, interference, apertures). Failures are 3 unstated formats plus the unstated scene rule, which shows why stated formats matter.
+
+**Still hypothetical (not built):**
+- registry or database
+- generic variant generator
+- learning-data export
+- Inspect adapter
+- cloud execution
+- LLM judges
