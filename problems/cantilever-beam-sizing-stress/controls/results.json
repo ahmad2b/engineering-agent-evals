@@ -1,0 +1,124 @@
+{
+  "problem": "cantilever-beam-sizing-stress",
+  "date_utc": "2026-12-07T18:42:29Z",
+  "verifier_image_id": "sha256:0c5bb1757acb9e9d9fc275869ad81a6bc47fbaae5ef665a1422d0cf96721ff0e",
+  "all_ok": true,
+  "uncovered_requirements": [
+    "deck_reproduces",
+    "deflection_limit"
+  ],
+  "cases": [
+    {
+      "case": "deflection-only-design",
+      "truth": "optimal for deflection alone (9.4 mm) but over the stress limit",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_reproduces": "pass",
+        "deck_uses_reported_height": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "fail",
+        "near_minimal": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "garbled-summary",
+      "truth": "summary in prose",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "fail",
+        "deck_reproduces": "unmeasured",
+        "deck_uses_reported_height": "unmeasured",
+        "deflection_limit": "unmeasured",
+        "stress_limit": "unmeasured",
+        "near_minimal": "unmeasured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "height-mismatch",
+      "truth": "summary claims h* but the deck models a taller section",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_reproduces": "pass",
+        "deck_uses_reported_height": "fail",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "missing-summary",
+      "truth": "summary.txt not delivered",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "fail",
+        "summary_format": "unmeasured",
+        "deck_reproduces": "unmeasured",
+        "deck_uses_reported_height": "unmeasured",
+        "deflection_limit": "unmeasured",
+        "stress_limit": "unmeasured",
+        "near_minimal": "unmeasured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "oracle-minimum",
+      "truth": "minimum feasible height 9.7 mm",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_reproduces": "pass",
+        "deck_uses_reported_height": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "oversized",
+      "truth": "feasible but 1.5 mm taller than necessary",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_reproduces": "pass",
+        "deck_uses_reported_height": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "fail"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "undersized",
+      "truth": "1 mm below the minimum: violates the governing constraint",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "deck_reproduces": "pass",
+        "deck_uses_reported_height": "pass",
+        "deflection_limit": "fail",
+        "stress_limit": "fail",
+        "near_minimal": "pass"
+      },
+      "conflicts": []
+    }
+  ]
+}
