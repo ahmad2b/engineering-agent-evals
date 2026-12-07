@@ -2,6 +2,20 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-07 — Pass 4: Codex pilot on the bridge task (1 run, feasibility only)
+
+Details: [`experiments/03-codex-pilot/run-01/RESULTS.md`](experiments/03-codex-pilot/run-01/RESULTS.md).
+- **Run:** Codex CLI 0.174.0, model **gpt-6.2-sol**, reasoning effort medium. Existing local install. `workspace-write` sandbox. Fresh workspace holding only the 3 inputs. Finished in 2 min 59 s; 238,547 input tokens (182,144 cached) and 7,518 output tokens.
+- **Process:** no access outside the workspace, and no evaluator, benchmark or web access in its event log. It wrote its own section checker.
+- **Outcome:**
+  - The task checker scored it **invalid** only because `design_summary.json` lacks `case_id` and `token`. That schema is never stated in the instruction; it appears only inside `constraints.json`.
+  - Every geometric hard requirement passed, with proxy efficiency **2.74×** the reference.
+  - **FE: 0.157 mm deflection (about 5× the 0.03 mm limit); stiffness per volume about 0.44× the reference.**
+  - Design: a 1.25 mm single web, with ends tapered to 0.6 mm entirely outside the sampled range (x < 5 mm).
+- **Claims:** match the evaluator's proxy values within 0.03%. It didn't mention the proxy's physical limits.
+- **Harness failure worth keeping:** `codex exec` with an open non-TTY stdin hung for 23 min without doing anything. Always launch with `</dev/null`.
+- **Measurement lesson:** the task's pass/fail would have been wrong in both directions here. It rejected sound work over an unstated format, and would have given full marks to a design 5× over the physical limit. Separate per-requirement verdicts, the proxy metric, the FE metric and claim accuracy are each informative; a single score isn't.
+
 ## 2026-12-07 — Pass 3: OpenSCAD bridge task (design-optimization/cli/openscad/task-03)
 
 Scripts and outputs are in [`experiments/02-openscad-bridge/`](experiments/02-openscad-bridge/). Run conditions are in [PLAN.md](experiments/02-openscad-bridge/PLAN.md).
