@@ -1,0 +1,1 @@
+{"truth":"right deflection; stress read at integration points, not the root surface","expect":{"root_stress":"fail"},"others":"pass"}
