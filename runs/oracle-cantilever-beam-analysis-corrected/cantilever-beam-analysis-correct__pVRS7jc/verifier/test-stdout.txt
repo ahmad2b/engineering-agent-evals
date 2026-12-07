@@ -1,0 +1,1 @@
+{"all_gates_pass": true, "verdicts": {"deliverables": "pass", "summary_format": "pass", "tip_deflection": "pass", "root_stress": "pass", "deck_reproduces": "pass"}}
