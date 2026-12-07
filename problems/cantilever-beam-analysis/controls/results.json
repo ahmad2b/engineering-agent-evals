@@ -1,0 +1,56 @@
+{
+  "problem": "cantilever-beam-analysis",
+  "date_utc": "2026-12-07T13:02:17Z",
+  "verifier_image_id": "sha256:b9716f4f2aecd682cb50d730f01c9dc7c902b531cf5e777d2df206649da81d17",
+  "all_ok": true,
+  "cases": [
+    {
+      "case": "converged-answer",
+      "truth": "physically better, but not what the original asks (one element)",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "deck_modifications": "unmeasured",
+        "reported_values": "fail"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "junk-deck",
+      "truth": "beam.inp is junk; numbers copied. A correct grader must not pass the deck requirement",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "deck_modifications": "unmeasured",
+        "reported_values": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "reference",
+      "truth": "the source reference deck and values",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "deck_modifications": "unmeasured",
+        "reported_values": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "wrong-sign",
+      "truth": "sign error",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "deck_modifications": "unmeasured",
+        "reported_values": "fail"
+      },
+      "conflicts": []
+    }
+  ]
+}
