@@ -1,0 +1,166 @@
+{
+  "contract": "engineering-evals/requirements@1",
+  "problem": {
+    "name": "cantilever-beam-sizing-verified",
+    "version": "verified-2"
+  },
+  "requirements": [
+    {
+      "id": "deliverables",
+      "statement": "Nonempty beam.inp and summary.txt",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": []
+    },
+    {
+      "id": "summary_format",
+      "statement": "One line with three finite values: positive height, negative tip UY, positive stress",
+      "kind": "reporting",
+      "origin": "correction-1",
+      "depends_on": [
+        "deliverables"
+      ]
+    },
+    {
+      "id": "deck_conforms",
+      "statement": "Deck models the specified mesh, section, material, support and tip load",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": []
+    },
+    {
+      "id": "height_grid",
+      "statement": "Section height within 2\u201340 mm and on the 0.1 mm grid",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": [
+        "deck_conforms"
+      ],
+      "limit": {
+        "op": "between",
+        "quantity": "section_height",
+        "low": 2.0,
+        "high": 40.0,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "numerical_agreement",
+      "statement": "Mesh resolves tip displacement within 2% of Timoshenko theory",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": [
+        "height_grid"
+      ],
+      "limit": {
+        "op": "within",
+        "reference": "analytical_tip_uy",
+        "tolerance": 0.02,
+        "tolerance_kind": "relative",
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "deflection_limit",
+      "statement": "Re-solved tip deflection magnitude <= 1 mm",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": [
+        "numerical_agreement"
+      ],
+      "limit": {
+        "op": "<=",
+        "quantity": "tip_deflection_magnitude",
+        "value": 1.0,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "stress_limit",
+      "statement": "Root extreme-fibre bending stress <= 100 MPa from verified section and load",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": [
+        "height_grid"
+      ],
+      "limit": {
+        "op": "<=",
+        "quantity": "root_bending_stress",
+        "value": 100.0,
+        "unit": "MPa"
+      }
+    },
+    {
+      "id": "near_minimal",
+      "statement": "Verified section height is between the discrete minimum and 5% above it",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": [
+        "deck_conforms"
+      ],
+      "limit": {
+        "op": "between",
+        "quantity": "height_excess_ratio",
+        "low": 0,
+        "high": 0.05,
+        "unit": "ratio"
+      }
+    },
+    {
+      "id": "height_report",
+      "statement": "Reported height within 0.001 mm of the deck height",
+      "kind": "reporting",
+      "origin": "correction-1",
+      "depends_on": [
+        "summary_format",
+        "deck_conforms"
+      ],
+      "limit": {
+        "op": "within",
+        "reference": "deck_height",
+        "tolerance": 0.001,
+        "tolerance_kind": "absolute",
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "deflection_report",
+      "statement": "Reported tip UY within 1% of CalculiX re-solve",
+      "kind": "reporting",
+      "origin": "correction-1",
+      "depends_on": [
+        "summary_format",
+        "numerical_agreement"
+      ],
+      "limit": {
+        "op": "within",
+        "reference": "solved_tip_uy",
+        "tolerance": 0.01,
+        "tolerance_kind": "relative",
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "stress_report",
+      "statement": "Reported root stress within 1% of M*c/I from the verified model",
+      "kind": "reporting",
+      "origin": "correction-1",
+      "depends_on": [
+        "summary_format",
+        "height_grid"
+      ],
+      "limit": {
+        "op": "within",
+        "reference": "analytical_stress",
+        "tolerance": 0.01,
+        "tolerance_kind": "relative",
+        "unit": "MPa"
+      }
+    }
+  ],
+  "not_measured": [
+    "manufacturability or standard stock sizes",
+    "buckling",
+    "local 3D stress concentrations"
+  ]
+}
