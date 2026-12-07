@@ -1,0 +1,226 @@
+{
+  "status": "pass",
+  "source_obj": "03_freecad_assembly_for_blender.obj",
+  "source_clearance_report": "03_freecad_clearance_report.json",
+  "coordinate_system": "FreeCAD millimetres, +Z toward lid, +Y increasing KiCad Y",
+  "assembly_objects": {
+    "D1": {
+      "mesh": true,
+      "vertex_count": 8,
+      "polygon_count": 12,
+      "bounds_mm": [
+        [
+          2.5,
+          20.5,
+          6.599999904632568
+        ],
+        [
+          5.5,
+          23.5,
+          7.800000190734863
+        ]
+      ],
+      "materials": [
+        "D1_Ceramic"
+      ]
+    },
+    "Enclosure": {
+      "mesh": true,
+      "vertex_count": 1568,
+      "polygon_count": 3136,
+      "bounds_mm": [
+        [
+          -50.0,
+          -34.0,
+          0.0
+        ],
+        [
+          50.0,
+          34.0,
+          18.799999237060547
+        ]
+      ],
+      "materials": [
+        "PETG_CF_Base_and_Standoffs",
+        "PETG_CF_Translucent_Review"
+      ]
+    },
+    "J1": {
+      "mesh": true,
+      "vertex_count": 8,
+      "polygon_count": 12,
+      "bounds_mm": [
+        [
+          -43.5,
+          -6.0,
+          6.599999904632568
+        ],
+        [
+          -34.5,
+          6.0,
+          11.199999809265137
+        ]
+      ],
+      "materials": [
+        "Connector_Satin_Metal"
+      ]
+    },
+    "J2": {
+      "mesh": true,
+      "vertex_count": 8,
+      "polygon_count": 12,
+      "bounds_mm": [
+        [
+          29.0,
+          -24.5,
+          6.599999904632568
+        ],
+        [
+          37.0,
+          -7.5,
+          9.600000381469727
+        ]
+      ],
+      "materials": [
+        "Connector_Satin_Metal"
+      ]
+    },
+    "PCB": {
+      "mesh": true,
+      "vertex_count": 1016,
+      "polygon_count": 2044,
+      "bounds_mm": [
+        [
+          -43.0,
+          -27.0,
+          5.0
+        ],
+        [
+          43.0,
+          27.0,
+          6.599999904632568
+        ]
+      ],
+      "materials": [
+        "PCB_Forest_Green"
+      ]
+    },
+    "U1": {
+      "mesh": true,
+      "vertex_count": 8,
+      "polygon_count": 12,
+      "bounds_mm": [
+        [
+          -23.0,
+          -1.0,
+          6.599999904632568
+        ],
+        [
+          -13.0,
+          9.0,
+          8.699999809265137
+        ]
+      ],
+      "materials": [
+        "IC_Graphite"
+      ]
+    },
+    "U2": {
+      "mesh": true,
+      "vertex_count": 8,
+      "polygon_count": 12,
+      "bounds_mm": [
+        [
+          13.0,
+          5.0,
+          6.599999904632568
+        ],
+        [
+          19.0,
+          11.0,
+          8.0
+        ]
+      ],
+      "materials": [
+        "IC_Graphite"
+      ]
+    }
+  },
+  "overlays": {
+    "J1": {
+      "object": "J1_Aperture_Path",
+      "type": "MESH",
+      "materials": [
+        "Warning_Amber"
+      ],
+      "vertex_count": 410,
+      "polygon_count": 312,
+      "bounds_mm": [
+        [
+          -50.34000015258789,
+          -6.659984588623047,
+          5.747156620025635
+        ],
+        [
+          -43.34000015258789,
+          6.659984588623047,
+          12.05284309387207
+        ]
+      ]
+    },
+    "J2": {
+      "object": "J2_Aperture_Path",
+      "type": "MESH",
+      "materials": [
+        "Warning_Amber"
+      ],
+      "vertex_count": 410,
+      "polygon_count": 312,
+      "bounds_mm": [
+        [
+          36.84000015258789,
+          -25.15999984741211,
+          5.9477691650390625
+        ],
+        [
+          50.34000015258789,
+          -6.840000152587891,
+          10.252230644226074
+        ]
+      ]
+    },
+    "U1": {
+      "object": "U1_Lid_Clearance",
+      "type": "MESH",
+      "materials": [
+        "Warning_Amber"
+      ],
+      "vertex_count": 220,
+      "polygon_count": 150,
+      "bounds_mm": [
+        [
+          -19.350000381469727,
+          3.819999933242798,
+          8.528809547424316
+        ],
+        [
+          -16.649999618530273,
+          4.179999828338623,
+          15.971190452575684
+        ]
+      ]
+    }
+  },
+  "warning_material": "Warning_Amber",
+  "scene": "04_blender_review.blend",
+  "obj_export": "04_blender_review.obj",
+  "mtl_export": "04_blender_review.mtl",
+  "render": {
+    "file": "04_blender_review.png",
+    "camera": "Orthographic review",
+    "width_px": 1536,
+    "height_px": 1024,
+    "engine": "CYCLES"
+  },
+  "enclosure_display": "Closed geometry with translucent upper faces for review."
+}
