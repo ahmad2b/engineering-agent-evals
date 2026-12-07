@@ -1,0 +1,25 @@
+{
+  "problem": {
+    "name": "cantilever-beam-sizing-verified",
+    "files": {
+      "task.toml": "15d6e5451e9aeb83863d4e7714d4bdba2abf498ae621bf35bdb5e8efc4b56df5",
+      "instruction.md": "3a404a86d24e7f902fadc9fd94251284a2a29c6c01364ea04c81d44e564ce6e9",
+      "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+      "solution": "5e6cd642e843ccfefaa411244bf4344e5e61535ae7252381912e068978f9855e",
+      "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
+    }
+  },
+  "codex_config_sha256": "c18303cff90025e8390b22950c12b18a4b9131a732d89af835a848ce43169015",
+  "images": {
+    "verifier/main": "sha256:10e24d0af651770cf5534ef27113f029709aee15e9db3164e5413dc9822ba2f3",
+    "verifier/harbor-docker-egress-control-sidecar": "sha256:0dec5a3fe0da1880f2ade7fb504859409f7821ca56128007ac09111ade2e5440",
+    "agent/main": "sha256:2bb875d06ecbb6db13ca64b92ca6e0baeef247f5228b57ba27827700fcd1dd57",
+    "agent/harbor-docker-egress-control-sidecar": "sha256:0dec5a3fe0da1880f2ade7fb504859409f7821ca56128007ac09111ade2e5440"
+  },
+  "image_runtime_sha256": {
+    "verifier/main": "8552b663bc06e8e801d22d00c44f40d6cae530b9695f1bac67deb12bf959a8af",
+    "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+    "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+    "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+  }
+}
