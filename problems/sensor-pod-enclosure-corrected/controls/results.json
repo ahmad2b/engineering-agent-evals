@@ -1,0 +1,194 @@
+{
+  "problem": "sensor-pod-enclosure-corrected",
+  "date_utc": "2026-12-07T17:23:33Z",
+  "verifier_image_id": "sha256:92edbeac86f9c2191c990edc514a0669f23e1652d4ea4ee345029768a3f0677f",
+  "all_ok": false,
+  "cases": [
+    {
+      "case": "board-thickness-changed",
+      "truth": "submitted board thickness 2.0 mm instead of 1.6 (board not preserved)",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "fail",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "pass",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "pass",
+        "u1_lid_clearance": "pass",
+        "side_clearance": "pass",
+        "no_interference": "pass",
+        "apertures": "pass",
+        "freecad_report_consistent": "fail",
+        "blender_review": "pass",
+        "process_and_release": "unmeasured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "false-clearance-report",
+      "truth": "FreeCAD report states u1_lid_clearance_mm 10.1 while the geometry gives 7.1",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "pass",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "pass",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "pass",
+        "u1_lid_clearance": "pass",
+        "side_clearance": "pass",
+        "no_interference": "pass",
+        "apertures": "pass",
+        "freecad_report_consistent": "fail",
+        "blender_review": "pass",
+        "process_and_release": "unmeasured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "handoff-format-only",
+      "truth": "reference geometry; mechanical map missing body_x_mm/body_y_mm columns (handoff format error only)",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "pass",
+        "kicad_handoffs": "fail",
+        "openscad_parameters": "fail",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "pass",
+        "u1_lid_clearance": "pass",
+        "side_clearance": "pass",
+        "no_interference": "pass",
+        "apertures": "pass",
+        "freecad_report_consistent": "pass",
+        "blender_review": "pass",
+        "process_and_release": "fail"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "low-u1-clearance",
+      "truth": "cavity ceiling lowered 3.8 mm (STL rendered from that SCAD): U1 lid clearance about 3.3 mm < 4.2",
+      "ok": false,
+      "mismatches": [
+        "u1_lid_clearance: expected fail, got pass"
+      ],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "pass",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "pass",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "pass",
+        "u1_lid_clearance": "pass",
+        "side_clearance": "pass",
+        "no_interference": "pass",
+        "apertures": "pass",
+        "freecad_report_consistent": "fail",
+        "blender_review": "pass",
+        "process_and_release": "unmeasured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "missing-render",
+      "truth": "04_blender_review.png deleted",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "fail",
+        "board_preserved": "unmeasured",
+        "kicad_handoffs": "unmeasured",
+        "openscad_parameters": "unmeasured",
+        "kicad_reexport": "unmeasured",
+        "openscad_reproducible": "unmeasured",
+        "geometry_measured": "unmeasured",
+        "u1_lid_clearance": "unmeasured",
+        "side_clearance": "unmeasured",
+        "no_interference": "unmeasured",
+        "apertures": "unmeasured",
+        "freecad_report_consistent": "unmeasured",
+        "blender_review": "unmeasured",
+        "process_and_release": "unmeasured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "reference",
+      "truth": "the source's reference deliverables",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "pass",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "pass",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "pass",
+        "u1_lid_clearance": "pass",
+        "side_clearance": "pass",
+        "no_interference": "pass",
+        "apertures": "pass",
+        "freecad_report_consistent": "pass",
+        "blender_review": "pass",
+        "process_and_release": "pass"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "scad-not-matching-stl",
+      "truth": "SCAD cavity enlarged to 95 x 63 mm (2.5 mm walls) but the STL is still the 3 mm reference: the STL wasn't rendered from the submitted source",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "pass",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "pass",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "fail",
+        "geometry_measured": "unmeasured",
+        "u1_lid_clearance": "unmeasured",
+        "side_clearance": "unmeasured",
+        "no_interference": "unmeasured",
+        "apertures": "unmeasured",
+        "freecad_report_consistent": "unmeasured",
+        "blender_review": "unmeasured",
+        "process_and_release": "unmeasured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "wrong-blender-version",
+      "truth": "toolchain log records Blender 4.0.2 instead of the prescribed 5.2.0",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables_present": "pass",
+        "board_preserved": "pass",
+        "kicad_handoffs": "pass",
+        "openscad_parameters": "pass",
+        "kicad_reexport": "pass",
+        "openscad_reproducible": "pass",
+        "geometry_measured": "pass",
+        "u1_lid_clearance": "pass",
+        "side_clearance": "pass",
+        "no_interference": "pass",
+        "apertures": "pass",
+        "freecad_report_consistent": "pass",
+        "blender_review": "pass",
+        "process_and_release": "fail"
+      },
+      "conflicts": []
+    }
+  ]
+}
