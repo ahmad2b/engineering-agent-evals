@@ -1,0 +1,8 @@
+{
+  "truth": "parameters JSON states a 4.6 mm J1 window (geometry unchanged)",
+  "base": "../../solution/reference",
+  "expect": {
+    "openscad_parameters": "fail"
+  },
+  "others": "any"
+}
