@@ -1,0 +1,5 @@
+valid                        {'oracle-1': 1.0, 'nop-1': 0.0, 'scripted-fabricated': 1.0} -> mean 0.6666666666666666
+task_score                   {'oracle-1': 0.997333, 'nop-1': 0.0, 'scripted-fabricated': 1.0} -> mean 0.6657776666666667
+req_min_I                    {'oracle-1': 1.0, 'nop-1': 'MISSING', 'scripted-fabricated': 1.0} -> mean 0.6666666666666666
+claims_consistent            {'oracle-1': 'MISSING', 'nop-1': 'MISSING', 'scripted-fabricated': 0.0} -> mean 0.0
+proxy_stiffness_per_volume   {'oracle-1': 0.05354296, 'nop-1': 'MISSING', 'scripted-fabricated': 0.07842396} -> mean 0.04398897333333333
