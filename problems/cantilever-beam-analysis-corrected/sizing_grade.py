@@ -1,148 +1,148 @@
-"""Grade a generated cantilever sizing problem. Everything is derived from tests/parameters.json: the closed-form
-deflection and stress at the reported height, and the minimum feasible height h* (verified against CalculiX when the
-problem was generated). The submitted deck is re-solved; many designs are valid, so the grader checks constraints and
-near-minimality, never similarity to the oracle. Writes result contract v1.
-
-Usage: python3 grade.py <deliverables dir> <output dir>
-"""
-
+"""Grade a verified cantilever sizing task with its trusted parameters."""
 import json
-import re
-import shutil
+import math
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from evalkit import Fail, Grader, Unmeasured
+from sizing_model import read_model, require, same
 
-DELIV, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-OUT.mkdir(parents=True, exist_ok=True)
+DELIV, OUT = map(Path, sys.argv[1:3])
 HERE = Path(__file__).resolve().parent
 g = Grader(HERE)
-P = json.loads((HERE / "parameters.json").read_text())
-GT = P["ground_truth"]
+spec = json.loads((HERE / "parameters.json").read_text())
+truth = spec["ground_truth"]
+deck = DELIV / "beam.inp"
+summary = DELIV / "summary.txt"
 
 
-def deflection(h):
-    L, b, E, nu, F = P["length_mm"], P["section_width_mm"], P["youngs_modulus_mpa"], P["poisson_ratio"], P["tip_load_n"]
-    I, G, k = b * h ** 3 / 12, E / (2 * (1 + nu)), 10 * (1 + nu) / (12 + 11 * nu)
-    return F * L ** 3 / (3 * E * I) + F * L / (k * G * b * h)
+def physics(height):
+    length, width, modulus, poisson, force = (spec[k] for k in (
+        "length_mm", "section_width_mm", "youngs_modulus_mpa", "poisson_ratio", "tip_load_n"))
+    inertia = width * height**3 / 12
+    shear_modulus = modulus / (2 * (1 + poisson))
+    shear_factor = 10 * (1 + poisson) / (12 + 11 * poisson)
+    return (force * length**3 / (3 * modulus * inertia) + force * length / (shear_factor * shear_modulus * width * height),
+            force * length * height / (2 * inertia))
 
 
-def stress(h):
-    return P["tip_load_n"] * P["length_mm"] * (h / 2) / (P["section_width_mm"] * h ** 3 / 12)
+def check_limit(rid, measured, reference=None):
+    limit = g.limit(rid)
+    require(g.compare(measured, limit, reference), f"{measured:.6g} outside {limit}")
 
 
-def rerun_deck(deck):
-    """Diagnostic instrument: solve a copy of the submitted deck; return tip (max-x node) UY and max |S11|."""
-    work = OUT / "rerun"
-    work.mkdir(exist_ok=True)
-    text = deck.read_text(errors="ignore")
-    nodes = {}
-    block = re.search(r"\*NODE\b[^\n]*\n(.*?)(?=\n\*)", text, re.I | re.S)
-    for line in (block.group(1).splitlines() if block else []):
-        parts = [p.strip() for p in line.split(",")]
-        if len(parts) >= 3 and parts[0].isdigit():
-            nodes[int(parts[0])] = float(parts[1])
-    if not nodes:
-        return {"status": "unmeasured", "reason": "no *NODE block found"}
-    tip = max(nodes, key=nodes.get)
-    probe = f"*NSET,NSET=EEVTIP\n{tip}\n*NODE PRINT,NSET=EEVTIP\nU\n*EL PRINT,ELSET=EALLEEV\nS\n"
-    elems = []
-    for eb in re.finditer(r"\*ELEMENT\b[^\n]*\n(.*?)(?=\n\*|\Z)", text, re.I | re.S):
-        elems += [int(l.split(",")[0]) for l in eb.group(1).splitlines() if l.split(",")[0].strip().isdigit()]
-    if not elems:
-        return {"status": "unmeasured", "reason": "no *ELEMENT block found"}
-    elset = "*ELSET,ELSET=EALLEEV\n" + "\n".join(map(str, elems)) + "\n"
-    idx = text.upper().rfind("*END STEP")
-    if idx < 0:
-        return {"status": "unmeasured", "reason": "no *END STEP"}
-    step = text.upper().rfind("*STEP", 0, idx)
-    patched = text[:step] + elset + text[step:idx] + probe + text[idx:]
-    (work / "deck.inp").write_text(patched)
-    proc = subprocess.run(["ccx", "deck"], cwd=work, capture_output=True, text=True, timeout=120)
-    dat = (work / "deck.dat").read_text(errors="ignore") if (work / "deck.dat").exists() else ""
-    uy = None
-    s11 = []
-    section = None
-    for line in dat.splitlines():
-        low = line.lower()
-        if "displacements" in low and "eevtip" in low:
-            section = "u"
-        elif "stresses" in low:
-            section = "s"
-        f = line.split()
-        if section == "u" and len(f) == 4 and f[0] == str(tip):
-            uy = float(f[2])
-        elif section == "s" and len(f) == 8 and f[0].isdigit():
-            s11.append(abs(float(f[2])))
-    if proc.returncode != 0 or uy is None:
-        return {"status": "unmeasured", "reason": f"ccx exit {proc.returncode}; no tip displacement", "stderr": proc.stdout[-300:]}
-    return {"status": "measured", "tip_node": tip, "tip_uy_mm": uy, "max_abs_s11_mpa": max(s11) if s11 else None}
+def read_summary():
+    try:
+        lines = summary.read_text().strip().splitlines()
+        [line] = lines
+        h, uy, stress = map(float, line.split(","))
+        if all(math.isfinite(v) for v in (h, uy, stress)) and h > 0 and uy < 0 and stress > 0:
+            return h, uy, stress
+    except (OSError, ValueError):
+        pass
+    return None
 
 
+def solve(tip, source):
+    with tempfile.TemporaryDirectory() as directory:
+        work = Path(directory)
+        (work / "beam.inp").write_text(source)
+        try:
+            run = subprocess.run(["ccx", "beam"], cwd=work, capture_output=True, text=True, timeout=120)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise Unmeasured(f"CalculiX unavailable or timed out: {exc}") from exc
+        require(run.returncode == 0, f"CalculiX could not solve the verified deck (exit {run.returncode})")
+        output = work / "beam.dat"
+        if output.is_file():
+            for line in output.read_text().splitlines():
+                fields = line.split()
+                if len(fields) == 4 and fields[0] == str(tip):
+                    value = float(fields[2])
+                    if math.isfinite(value):
+                        return value
+        raise Unmeasured("CalculiX produced no readable tip displacement")
 
-g.reference("minimum_height", "section_height", GT["minimum_height_mm"], "mm", "analytical",
-            f"closed form, {GT['governing_constraint']}-governed; CalculiX oracle {GT['oracle_tip_deflection_mm']:.5f} mm at h*")
-files_ok = all((DELIV / f).is_file() and (DELIV / f).stat().st_size > 0 for f in ("beam.inp", "summary.txt"))
-try:
-    rep = [float(v) for v in (DELIV / "summary.txt").read_text().strip().split(",")]
-    rep = rep if len(rep) == 3 and rep[0] > 0 else None
-except Exception:
-    rep = None
-deck = rerun_deck(DELIV / "beam.inp") if (DELIV / "beam.inp").exists() else {"status": "unmeasured", "reason": "no beam.inp"}
-shutil.rmtree(OUT / "rerun", ignore_errors=True)
-h = rep[0] if rep else None
-g.measure("reported_height", "section_height", h, "mm", "summary.txt")
+
+def read_deck():
+    if not deck.is_file():
+        raise Unmeasured("beam.inp is missing")
+    if deck.stat().st_size > 2_000_000:
+        raise Fail("beam.inp exceeds the stated size limit")
+    try:
+        return read_model(deck.read_text(), spec)
+    except (ValueError, KeyError) as exc:
+        raise Fail(f"malformed model: {exc}") from exc
+
+
+files_ok = all(p.is_file() and p.stat().st_size for p in (deck, summary))
+rep = read_summary()
+model = None
+tip_uy = None
+
+
+def validate_deck():
+    global model
+    model = read_deck()
+
+
+g.stage("deliverables", lambda: require(files_ok, "beam.inp or summary.txt missing or empty"))
+g.stage("summary_format", lambda: require(rep, "expected three finite numbers with signs h > 0, UY < 0 and stress > 0"))
+g.stage("deck_conforms", validate_deck, "verified model inputs", measurements=["deck_height"] if deck.is_file() else [])
+height = model[0] if model else None
+
+
+def check_grid():
+    low, high = spec["height_bounds_mm"]
+    resolution = spec["height_resolution_mm"]
+    require(low <= height <= high, f"deck height {height:g} mm is outside the stated bounds")
+    fraction = height / resolution
+    require(same(fraction, round(fraction)), f"deck height {height:g} mm is off the {resolution:g} mm grid")
+
+
+grid = g.stage("height_grid", check_grid, measurements=["deck_height"])
+deflection, stress = physics(height) if grid == "pass" else (None, None)
+
+
+def agreement():
+    global tip_uy
+    _, tip, source = model
+    tip_uy = solve(tip, source)
+    check_limit("numerical_agreement", tip_uy, -deflection)
+
+
+g.stage("numerical_agreement", agreement, "CalculiX vs Timoshenko",
+        measurements=["deck_tip_uy"], references=["analytical_tip_uy"])
+minimum = truth["minimum_height_mm"]
+excess = (height - minimum) / minimum if model else None
+g.measure("deck_height", "section_height", height, "mm", "verified beam.inp")
+g.measure("deck_tip_uy", "tip_deflection", tip_uy, "mm", "CalculiX re-solve")
+g.measure("tip_magnitude", "tip_deflection_magnitude", abs(tip_uy) if tip_uy is not None else None, "mm", "CalculiX re-solve")
+g.measure("model_stress", "root_bending_stress", stress, "MPa", "M*c/I from verified model inputs")
+g.measure("height_excess", "height_excess_ratio", excess, "ratio", "verified deck height vs minimum")
+g.measure("reported_height", "section_height", rep[0] if rep else None, "mm", "summary.txt")
 g.measure("reported_tip_uy", "tip_deflection", rep[1] if rep else None, "mm", "summary.txt")
-g.measure("deck_rerun_tip_uy", "tip_deflection", deck.get("tip_uy_mm"), "mm", "CalculiX re-solve of submitted beam.inp",
-          status=deck.get("status", "unmeasured"), reason=deck.get("reason"))
-if deck.get("status") == "measured":
-    g.reference("deck_rerun_tip_uy", "tip_deflection", deck["tip_uy_mm"], "mm", "tool-reproduction", "CalculiX re-solve of the submitted deck")
-    g.measure("deck_tip_magnitude", "tip_deflection_magnitude", abs(deck["tip_uy_mm"]), "mm", "CalculiX re-solve of submitted beam.inp")
-if h:
-    g.reference("closed_form_tip_at_reported_h", "tip_deflection", -deflection(h), "mm", "analytical", "Timoshenko at the reported height")
-    g.measure("stress_at_reported_h", "root_bending_stress", stress(h), "MPa", "M*c/I at the reported height (closed form)")
-    g.measure("height_excess", "height_excess_ratio", (h - GT["minimum_height_mm"]) / GT["minimum_height_mm"], "ratio", "reported h vs minimum h*")
+g.measure("reported_stress", "root_bending_stress", rep[2] if rep else None, "MPa", "summary.txt")
+g.reference("minimum_height", "section_height", minimum, "mm", "analytical",
+            f"discrete closed-form minimum, {truth['governing_constraint']}-governed; oracle deflection {truth['oracle_tip_deflection_mm']:.5f} mm")
+if model:
+    g.reference("deck_height", "section_height", height, "mm", "tool-reproduction", "verified beam.inp")
+if grid == "pass":
+    g.reference("analytical_tip_uy", "tip_deflection", -deflection, "mm", "analytical", "Timoshenko from verified model")
+    g.reference("analytical_stress", "root_bending_stress", stress, "MPa", "analytical", "M*c/I from verified model")
+if tip_uy is not None:
+    g.reference("solved_tip_uy", "tip_deflection", tip_uy, "mm", "tool-reproduction", "CalculiX re-solve")
 
 
-def need_deck():
-    if deck.get("status") != "measured":
-        reason = str(deck.get("reason", ""))
-        if "ccx exit" in reason or reason.startswith("no "):
-            raise Fail(reason)
-        raise Unmeasured(reason)
-
-
-def within(rid, value, ref):
-    if not g.compare(value, g.limit(rid), ref):
-        raise Fail(f"{value:.5g} vs {ref:.5g}")
-
-
-def limit(rid, mid):
-    v = next(m["value"] for m in g.measurements if m["id"] == mid)
-    if not g.compare(v, g.limit(rid)):
-        raise Fail(f"{v:.5g} vs {g.limit(rid)['op']} {g.limit(rid)['value']}")
-
-
-def deliverables():
-    if not files_ok:
-        raise Fail("beam.inp or summary.txt missing or empty")
-
-
-def summary_format():
-    if not rep:
-        raise Fail("summary.txt is not three numbers h_mm, tip_uy_mm, max_stress_mpa")
-
-
-g.stage("deliverables", deliverables, "file check")
-g.stage("summary_format", summary_format, "parse")
-g.stage("deck_reproduces", lambda: (need_deck(), within("deck_reproduces", rep[1], deck["tip_uy_mm"])), "reported vs re-solved",
-        measurements=["reported_tip_uy", "deck_rerun_tip_uy"])
-g.stage("deck_uses_reported_height", lambda: (need_deck(), within("deck_uses_reported_height", deck["tip_uy_mm"], -deflection(h))),
-        "re-solve vs closed form at reported h", measurements=["deck_rerun_tip_uy", "reported_height"], references=["closed_form_tip_at_reported_h"] if h else [])
-g.stage("deflection_limit", lambda: (need_deck(), limit("deflection_limit", "deck_tip_magnitude")), "re-solved deck", measurements=["deck_tip_magnitude"])
-g.stage("stress_limit", lambda: limit("stress_limit", "stress_at_reported_h"), "closed form at reported h", measurements=["stress_at_reported_h"])
-g.stage("near_minimal", lambda: limit("near_minimal", "height_excess"), "vs h*", measurements=["height_excess"], references=["minimum_height"])
-g.diagnostics["governing_constraint"] = GT["governing_constraint"]
+g.stage("deflection_limit", lambda: check_limit("deflection_limit", abs(tip_uy)), measurements=["tip_magnitude"])
+g.stage("stress_limit", lambda: check_limit("stress_limit", stress), measurements=["model_stress"])
+g.stage("near_minimal", lambda: check_limit("near_minimal", excess), measurements=["height_excess"], references=["minimum_height"])
+g.stage("height_report", lambda: check_limit("height_report", rep[0], height),
+        measurements=["reported_height", "deck_height"], references=["deck_height"])
+g.stage("deflection_report", lambda: check_limit("deflection_report", rep[1], tip_uy),
+        measurements=["reported_tip_uy", "deck_tip_uy"], references=["solved_tip_uy"])
+g.stage("stress_report", lambda: check_limit("stress_report", rep[2], stress),
+        measurements=["reported_stress", "model_stress"], references=["analytical_stress"])
+g.diagnostics["governing_constraint"] = truth["governing_constraint"]
 g.write(OUT)
