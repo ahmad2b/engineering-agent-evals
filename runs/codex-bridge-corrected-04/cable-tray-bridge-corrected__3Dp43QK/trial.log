@@ -8,7 +8,7 @@ Running command: mkdir -p /installed-agent/codex-home && chown -R 1001:1001 /ins
 Command outputs captured
 Running command: mkdir -p "$CODEX_HOME" /tmp/codex-secrets /logs/agent
 Command outputs captured
-Codex auth: using auth.json from /home/ahmad/.codex/auth.json
+Codex auth: using auth.json from <home>/.codex/auth.json
 Running command: chown 1001:1001 /tmp/codex-secrets/auth.json && chmod 600 /tmp/codex-secrets/auth.json
 Command outputs captured
 Running command: chown user /installed-agent/codex-home/config.toml && chmod 600 /installed-agent/codex-home/config.toml
