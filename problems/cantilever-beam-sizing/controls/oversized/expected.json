@@ -1,0 +1,9 @@
+{
+  "truth": "feasible but 1.5 mm taller than necessary",
+  "expect": {
+    "near_minimal": "fail",
+    "deflection_limit": "pass",
+    "stress_limit": "pass"
+  },
+  "others": "any"
+}
