@@ -123,7 +123,7 @@
             "action": "regrade",
             "type": "local",
             "job_id": "97e87f79-f3c3-4254-a9a8-ba980f166930",
-            "path": "/home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/scripted-thin-web"
+            "path": "<repo>/experiments/framework-harbor/jobs/scripted-thin-web"
         }
     ]
 }
