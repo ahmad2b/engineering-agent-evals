@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Tool defaults written to the repo root when run from here (experiment records live under experiments/)
+/jobs/
+/logs/
+
+# Editors and OS
+.DS_Store
+*.swp
