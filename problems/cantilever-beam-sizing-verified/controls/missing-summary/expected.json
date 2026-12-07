@@ -1,0 +1,10 @@
+{
+  "truth": "summary.txt missing while the model independently passes",
+  "expect": {
+    "deliverables": "fail",
+    "deck_conforms": "pass",
+    "deflection_limit": "pass",
+    "stress_limit": "pass"
+  },
+  "others": "any"
+}
