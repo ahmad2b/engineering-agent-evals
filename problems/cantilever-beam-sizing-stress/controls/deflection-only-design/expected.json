@@ -1,0 +1,8 @@
+{
+  "truth": "optimal for deflection alone (9.4 mm) but over the stress limit",
+  "expect": {
+    "deflection_limit": "pass",
+    "stress_limit": "fail"
+  },
+  "others": "any"
+}
