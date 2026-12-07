@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 DELIV, OUT = Path(sys.argv[1]), Path(sys.argv[2])
@@ -69,7 +70,8 @@ fe = []
 stl = DELIV / "optimized.stl"
 for level in MESH_LEVELS:
     try:
-        fe.append(fe_deflection.run(stl, OUT / f"fe_{level:g}", level) if stl.exists() else {"status": "unmeasured", "reason": "no optimized.stl"})
+        with tempfile.TemporaryDirectory() as work:  # solver files are large and reproducible; keep only results
+            fe.append(fe_deflection.run(stl, work, level) if stl.exists() else {"status": "unmeasured", "reason": "no optimized.stl"})
     except Exception as exc:  # an instrument failure is a measurement outcome, not a crash
         fe.append({"status": "unmeasured", "reason": repr(exc)[:300]})
 for level, r in zip(MESH_LEVELS, fe):
