@@ -1,0 +1,1 @@
+{"problem": "cantilever-beam-aluminium-long", "summary": {"gate": {"pass": 4}, "reporting": {"pass": 1}}}
