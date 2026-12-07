@@ -1,0 +1,96 @@
+{
+  "case_id": "quant-cli-openscad-parametric-task-03-ubuntu",
+  "token": "EWQSCAD03",
+  "design": "Two longitudinal I-section rails share a full-width underside floor and leave an open central cable channel. The flanges thicken toward the center to carry bending, and stepped feet under both rails spread the reactions at the support lines. The two upper bearing patches are centered above the webs.",
+  "source": "optimized.scad",
+  "stl": "optimized.stl",
+  "stl_sha256": "b8099f580c125fdf2e8b427c0970b02c3965b9156ef1a83e0ed1424b8e1f9d5c",
+  "geometry_and_beam_proxy": {
+    "watertight": true,
+    "winding_consistent": true,
+    "edge_connected_components": 1,
+    "bounds_mm": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        130.0,
+        38.0,
+        45.0
+      ]
+    ],
+    "bounding_spans_mm": [
+      130.0,
+      38.0,
+      45.0
+    ],
+    "volume_mm3": 72828.0,
+    "support_contact_areas_mm2": [
+      190.0,
+      190.0
+    ],
+    "load_patch_areas_mm2": [
+      24.0,
+      24.0
+    ],
+    "sampled_sections": 49,
+    "all_sampled_sections_connected": true,
+    "minimum_sampled_I_y_mm4": 117641.53703703702,
+    "beam_deflection_mm": 0.017712493839178438,
+    "beam_max_bending_stress_upper_bound_mpa": 0.6761374666814083,
+    "beam_stiffness_n_per_mm": 5645.73238009032,
+    "beam_stiffness_per_volume_n_per_mm4": 0.07752145301381776
+  },
+  "physical_3d": {
+    "method": "Small-strain isotropic solid finite elements, using trilinear hexahedra with 2 × 2 × 2 Gauss integration on a geometry-conforming mesh. The finite element domain was cross-checked against the exported STL.",
+    "youngs_modulus_n_per_mm2": 2000,
+    "poissons_ratio": 0.3,
+    "support_condition": "Vertical displacement fixed along the full underside lines at x = 2 and x = 128 mm. The quarter model uses normal-displacement symmetry at x = 65 and y = 19 mm.",
+    "loading": "Uniform downward traction of 50 / 24 N/mm² on each of the two 24 mm² top bearing patches.",
+    "measurement": "Largest downward displacement across the underside at x = 65 mm. The centerline value at y = 19 mm and the width average are included.",
+    "max_midspan_underside_deflection_mm": 0.02890171247785162,
+    "centerline_midspan_underside_deflection_mm": 0.02826062304855718,
+    "mean_midspan_underside_deflection_mm": 0.028477962707776344,
+    "acceptance_limit_mm": 0.03,
+    "stiffness_n_per_mm": 3460.002589003453,
+    "stiffness_per_volume_n_per_mm4": 0.04750923530789604,
+    "mesh_refinement": [
+      {
+        "maximum_element_sizes_xyz_mm": [
+          2.6,
+          3,
+          2.7
+        ],
+        "support_line_local_spacing_mm": 0.25,
+        "quarter_model_elements": 5852,
+        "quarter_model_free_dofs": 22576,
+        "maximum_midspan_underside_deflection_mm": 0.028647470125026716
+      },
+      {
+        "maximum_element_sizes_xyz_mm": [
+          2.6,
+          3,
+          2.7
+        ],
+        "support_line_local_spacing_mm": 0.125,
+        "quarter_model_elements": 6078,
+        "quarter_model_free_dofs": 23382,
+        "maximum_midspan_underside_deflection_mm": 0.028868309490169282
+      },
+      {
+        "maximum_element_sizes_xyz_mm": [
+          1.9,
+          2.4,
+          2.1
+        ],
+        "support_line_local_spacing_mm": 0.125,
+        "quarter_model_elements": 8176,
+        "quarter_model_free_dofs": 31207,
+        "maximum_midspan_underside_deflection_mm": 0.02890171247785162
+      }
+    ],
+    "mesh_note": "Discretization near the idealized zero-width support lines affects the displacement. The reported estimate uses the finest model listed."
+  }
+}
