@@ -1,0 +1,137 @@
+{
+    "schema_version": 1,
+    "id": "611c58e3-e8b0-4e95-8cfa-af8394067ff6",
+    "task_name": "engineering-evals/openscad-bridge-03",
+    "trial_name": "openscad-bridge-03__camzZMJ",
+    "trial_uri": "file:///home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/regrade-thin-web/openscad-bridge-03__camzZMJ",
+    "task_id": {
+        "path": "tasks/openscad-bridge-03"
+    },
+    "source": null,
+    "task_checksum": "8f4aae923cab2d046f2a958d4d5419f2468058b18745dd44c70cf7903b6926c1",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "tasks/openscad-bridge-03",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "openscad-bridge-03__camzZMJ",
+        "trials_dir": "jobs/regrade-thin-web",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "scripted_agent:ScriptedAgent",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "design": "thin_web_ibeam"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "6f61f97e-dcf8-4005-af86-1330cd3ea4fa",
+        "source_trial": {
+            "action": "regrade",
+            "type": "local",
+            "trial_id": "0dfdfbf8-0edd-44d2-8d18-b7ba2b538e6b",
+            "path": "/home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/scripted-thin-web/openscad-bridge-03__YWY2SXp"
+        }
+    },
+    "agent_info": {
+        "name": "scripted-design",
+        "version": "0.1.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "valid": 1.0,
+            "task_score": 1.0,
+            "req_summary_fields": 1.0,
+            "req_envelope": 1.0,
+            "req_volume_range": 1.0,
+            "req_watertight_solid": 1.0,
+            "req_single_shell": 1.0,
+            "req_support_contact": 1.0,
+            "req_load_patch_area": 1.0,
+            "req_connected_sections": 1.0,
+            "req_min_I": 1.0,
+            "req_deflection_proxy": 1.0,
+            "req_stress_proxy": 1.0,
+            "proxy_stiffness_per_volume": 0.07842396,
+            "proxy_raw_efficiency_unclamped": 1.465706
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-07T10:38:33.507263Z",
+    "finished_at": "2026-12-07T10:38:45.884352Z",
+    "environment_setup": null,
+    "agent_setup": null,
+    "agent_execution": null,
+    "verifier": {
+        "started_at": "2026-12-07T10:38:33.533210Z",
+        "finished_at": "2026-12-07T10:38:45.884304Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}
