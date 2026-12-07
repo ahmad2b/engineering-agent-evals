@@ -3,7 +3,7 @@
 $fn = 64;
 board = [86.000, 54.000, 1.600];
 enclosure = [100.000, 68.000, 18.800];
-cavity = [94.000, 62.000, 5.000];
+cavity = [94.000, 62.000, 12.800];
 wall = 3.000;
 base_thickness = 3.000;
 lid_thickness = 3.000;
@@ -31,6 +31,7 @@ module screw_bore(x, y) {
 module enclosure_with_standoffs() {
   union() {
     shell();
+    translate([-19, 3, 7.7]) cube([2, 2, 8.6]); // Boss beneath lid, inside U1
     standoff(-36.000, -22.000); // MH1
     standoff(36.000, -22.000); // MH2
     standoff(-36.000, 22.000); // MH3
