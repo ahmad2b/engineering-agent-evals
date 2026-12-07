@@ -1,0 +1,195 @@
+{
+  "contract": "engineering-evals/result@1",
+  "problem": {
+    "name": "cantilever-beam-aluminium-long",
+    "version": "variation-1"
+  },
+  "grader": {
+    "files_sha256": "65d9c728c1de4f43a3ed8533fc9d4cc2947cbf4017e306e579460061a74eb62d",
+    "evalkit": "1"
+  },
+  "requirements": [
+    {
+      "id": "deliverables",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [],
+      "statement": "beam.inp and summary.txt exist and are non-empty"
+    },
+    {
+      "id": "summary_format",
+      "kind": "reporting",
+      "origin": "original",
+      "depends_on": [
+        "deliverables"
+      ],
+      "statement": "summary.txt holds two numbers: tip_uy, max_stress"
+    },
+    {
+      "id": "tip_deflection",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": [
+        "summary_format"
+      ],
+      "statement": "Reported tip deflection within 2% of the physical cantilever's (Timoshenko beam theory)",
+      "limit": {
+        "op": "within",
+        "reference": "tip_reference",
+        "tolerance": 0.02,
+        "tolerance_kind": "relative",
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "root_stress",
+      "kind": "gate",
+      "origin": "correction-2",
+      "depends_on": [
+        "summary_format"
+      ],
+      "statement": "Reported root extreme-fibre bending stress within 5% of M*c/I",
+      "limit": {
+        "op": "within",
+        "reference": "root_stress_reference",
+        "tolerance": 0.05,
+        "tolerance_kind": "relative",
+        "unit": "MPa"
+      }
+    },
+    {
+      "id": "deck_reproduces",
+      "kind": "gate",
+      "origin": "correction-3",
+      "depends_on": [
+        "summary_format"
+      ],
+      "statement": "Re-solving the submitted beam.inp gives the reported tip deflection within 1%",
+      "limit": {
+        "op": "within",
+        "reference": "deck_rerun_tip_uy",
+        "tolerance": 0.01,
+        "tolerance_kind": "relative",
+        "unit": "mm"
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "id": "reported_tip_uy",
+      "quantity": "tip_deflection",
+      "value": -1.583801,
+      "unit": "mm",
+      "instrument": "summary.txt",
+      "status": "measured"
+    },
+    {
+      "id": "reported_max_stress",
+      "quantity": "root_bending_stress",
+      "value": 58.5938,
+      "unit": "MPa",
+      "instrument": "summary.txt",
+      "status": "measured"
+    },
+    {
+      "id": "deck_rerun_tip_uy",
+      "quantity": "tip_deflection",
+      "value": -1.583801,
+      "unit": "mm",
+      "instrument": "CalculiX re-solve of submitted beam.inp",
+      "status": "measured"
+    }
+  ],
+  "references": [
+    {
+      "id": "tip_reference",
+      "quantity": "tip_deflection",
+      "value": -1.5957608695652175,
+      "unit": "mm",
+      "kind": "analytical",
+      "source": "Timoshenko cantilever from tests/parameters.json (Euler-Bernoulli 1.5922 mm)"
+    },
+    {
+      "id": "root_stress_reference",
+      "quantity": "root_bending_stress",
+      "value": 58.59375,
+      "unit": "MPa",
+      "kind": "analytical",
+      "source": "M*c/I at the fixed end, from tests/parameters.json"
+    },
+    {
+      "id": "deck_rerun_tip_uy",
+      "quantity": "tip_deflection",
+      "value": -1.583801,
+      "unit": "mm",
+      "kind": "tool-reproduction",
+      "source": "CalculiX re-solve of the submitted deck"
+    }
+  ],
+  "verdicts": [
+    {
+      "requirement": "deliverables",
+      "verdict": "pass",
+      "basis": "file check",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "summary_format",
+      "verdict": "pass",
+      "basis": "parse",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "tip_deflection",
+      "verdict": "pass",
+      "basis": "relative error vs analytical reference",
+      "measurements": [
+        "reported_tip_uy"
+      ],
+      "references": [
+        "tip_reference"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "root_stress",
+      "verdict": "pass",
+      "basis": "relative error vs analytical reference",
+      "measurements": [
+        "reported_max_stress"
+      ],
+      "references": [
+        "root_stress_reference"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "deck_reproduces",
+      "verdict": "pass",
+      "basis": "reported vs re-solved deck",
+      "measurements": [
+        "reported_tip_uy",
+        "deck_rerun_tip_uy"
+      ],
+      "references": [
+        "deck_rerun_tip_uy"
+      ],
+      "conflict": false
+    }
+  ],
+  "not_measured": [
+    "whether beam.inp's inputs (geometry, material, loads) match the problem, beyond what its solution shows"
+  ],
+  "diagnostics": {
+    "original_checker_valid": false,
+    "grading": {
+      "verifier_image_id": "sha256:ea8d8dfa3ac0d543bb3495a6eaa6409c179755eaa7b4aefe83abd7f94320ac67",
+      "submission": "external-manual-01",
+      "via": "scripts/grade.py"
+    }
+  }
+}
