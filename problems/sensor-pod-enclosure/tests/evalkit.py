@@ -22,6 +22,20 @@ REQUIREMENTS_CONTRACT = "engineering-evals/requirements@1"
 VERDICTS = {"pass", "fail", "unmeasured", "measured"}
 
 
+def tree_sha256(root, *, ignore_cache=False):
+    """Fingerprint relative file names and contents, independent of the host path."""
+    digest = hashlib.sha256()
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root)
+        if ignore_cache and ("__pycache__" in relative.parts or path.suffix in (".pyc", ".pyo")):
+            continue
+        if path.is_file():
+            digest.update(relative.as_posix().encode() + b"\0")
+            with path.open("rb") as stream:
+                digest.update(hashlib.file_digest(stream, "sha256").digest())
+    return digest.hexdigest()
+
+
 class Fail(Exception):
     """The submission does not meet the requirement."""
 
@@ -33,6 +47,9 @@ class Unmeasured(Exception):
 class Grader:
     def __init__(self, tests_dir):
         self.tests_dir = Path(tests_dir)
+        self.verifier_inputs_sha256 = tree_sha256(self.tests_dir, ignore_cache=True)
+        workspace = Path("/home/user/Desktop")
+        self.submission_sha256 = tree_sha256(workspace) if workspace.is_dir() else None
         spec = json.loads((self.tests_dir / "requirements.json").read_text())
         if spec.get("contract") != REQUIREMENTS_CONTRACT:
             raise ValueError(f"requirements.json must declare contract {REQUIREMENTS_CONTRACT}")
@@ -139,7 +156,9 @@ class Grader:
         return {
             "contract": RESULT_CONTRACT,
             "problem": self.problem,
-            "grader": {"files_sha256": self.files_sha256(), "evalkit": EVALKIT_VERSION},
+            "grader": {"files_sha256": self.files_sha256(), "evalkit": EVALKIT_VERSION,
+                       "inputs_sha256": self.verifier_inputs_sha256},
+            "submission_sha256": self.submission_sha256,
             "requirements": self.requirements,
             "measurements": self.measurements,
             "references": self.references,
