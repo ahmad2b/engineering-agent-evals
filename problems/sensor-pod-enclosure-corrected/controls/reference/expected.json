@@ -1,0 +1,6 @@
+{
+  "truth": "the source's reference deliverables",
+  "base": "../../solution/reference",
+  "expect": {},
+  "others": "pass"
+}
