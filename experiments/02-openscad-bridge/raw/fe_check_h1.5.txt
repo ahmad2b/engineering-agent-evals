@@ -1,0 +1,2 @@
+mesh size 1.5 mm (reference only; finer runs exceeded container memory)
+reference 193223 nodes 115342 tets deflection 0.0490 mm stiffness 2041.5 N/mm
