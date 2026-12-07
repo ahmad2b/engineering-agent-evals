@@ -1,0 +1,7 @@
+{
+  "truth": "exceeds z=45",
+  "expect": {
+    "envelope": "fail"
+  },
+  "others": "any"
+}
