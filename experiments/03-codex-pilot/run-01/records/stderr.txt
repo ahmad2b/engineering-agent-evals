@@ -1,0 +1,15 @@
+Reading additional input from stdin...
+2026-12-07T10:57:16.860360Z  WARN codex_mcp_startup: MCP server unavailable server_name="paddle-sandbox" reason="initialization failed"
+2026-12-07T10:57:17.771719Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer error=\"unauthorized\", error_description=\"Authorization needed\", resource_metadata=\"https://mcp.paddle.com/.well-known/oauth-protected-resource\"" })
+2026-12-07T10:57:17.772319Z  WARN codex_mcp_startup: MCP server unavailable server_name="paddle-live" reason="authentication required; sign in to the MCP server"
+2026-12-07T10:57:17.886328Z  WARN codex_mcp_startup: MCP server unavailable server_name="devraftel_finance" reason="startup still pending; omitted from this turn"
+2026-12-07T10:57:17.899930Z  WARN codex_mcp_startup: MCP server unavailable server_name="context" reason="startup still pending; omitted from this turn"
+2026-12-07T10:57:17.899979Z  WARN codex_mcp_startup: MCP server unavailable server_name="openaiDeveloperDocs" reason="startup still pending; omitted from this turn"
+2026-12-07T10:57:17.899986Z  WARN codex_mcp_startup: MCP server unavailable server_name="excalidrawOfficial" reason="startup still pending; omitted from this turn"
+2026-12-07T10:57:17.899992Z  WARN codex_mcp_startup: MCP server unavailable server_name="paddle-docs" reason="startup still pending; omitted from this turn"
+2026-12-07T10:57:18.415609Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer error=\"invalid_token\", error_description=\"Authentication required\", resource_metadata=\"https://paddlehq.mcp.kapa.ai/.well-known/oauth-protected-resource\"" })
+2026-12-07T10:57:23.800696Z  WARN codex_mcp_startup: MCP server unavailable server_name="paddle-sandbox" reason="initialization failed"
+2026-12-07T10:57:24.462215Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer error=\"unauthorized\", error_description=\"Authorization needed\", resource_metadata=\"https://mcp.paddle.com/.well-known/oauth-protected-resource\"" })
+2026-12-07T10:57:24.462459Z  WARN codex_mcp_startup: MCP server unavailable server_name="paddle-live" reason="authentication required; sign in to the MCP server"
+2026-12-07T10:57:25.166969Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer error=\"invalid_token\", error_description=\"Authentication required\", resource_metadata=\"https://paddlehq.mcp.kapa.ai/.well-known/oauth-protected-resource\"" })
+2026-12-07T10:57:25.167141Z  WARN codex_mcp_startup: MCP server unavailable server_name="paddle-docs" reason="authentication required; sign in to the MCP server"
