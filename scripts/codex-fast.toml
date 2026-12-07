@@ -1,3 +1,10 @@
-# Codex Fast mode for gpt-6.2-sol: the "priority" service tier (Codex model catalog: "2x speed, increased usage").
-# Pass to Harbor with: --ak config=scripts/codex-fast.toml
+# Codex settings for evaluation runs through Harbor: --ak config=scripts/codex-fast.toml
+# Fast mode for gpt-6.2-sol is the "priority" service tier (Codex model catalog: "2x speed, increased usage").
 service_tier = "priority"
+
+[features]
+# The ChatGPT login exposes the account's connected apps (mail, drive, calendar, ...) as tools.
+# They are irrelevant to the task and must not be reachable during an evaluation.
+apps = false
+# Remote plugins can also come from the account; not needed for evaluation.
+remote_plugin = false
