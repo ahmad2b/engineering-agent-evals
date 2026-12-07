@@ -1,32 +1,22 @@
 """Grade cantilever-beam-analysis (original). Verdicts come from the unmodified EngiWorld checker, split per
-requirement. Added as a diagnostic only (never a verdict here): the submitted beam.inp is re-solved with
-CalculiX to see whether it produces the reported numbers.
+requirement. Diagnostic only (never a verdict here): the submitted beam.inp is re-solved with CalculiX to see
+whether it produces the reported numbers. Writes result contract v1 (docs/result-contract.md).
 
 Usage: python3 grade.py <deliverables dir> <output dir>
 """
 
-import json
 import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+from evalkit import Fail, Grader
+
 DELIV, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 HERE = Path(__file__).resolve().parent
-EXPECTED = (-0.143082, 27.2614)  # the source's reference values (as in engiworld_eval.py)
-
-REQUIREMENTS = [
-    ("deliverables", "gate", "beam.inp and summary.txt exist and are non-empty"),
-    ("deck_modifications", "gate", "beam.inp has middle node 3, element 1,3,2, 10x10 section, node 1 fixed, FY=-100 N at node 2"),
-    ("reported_values", "gate", "summary.txt is 'tip_uy, max_mises' and matches the reference within 1e-4 relative"),
-]
-NOT_MEASURED = [
-    "whether beam.inp contains the requested modifications (the original checker reads only summary.txt)",
-    "whether the reported values come from the submitted model",
-    "physical correctness: the reference is a one-element model (25% below beam theory)",
-]
+g = Grader(HERE)
 
 
 def rerun_deck(deck):
@@ -77,6 +67,11 @@ def rerun_deck(deck):
     return {"status": "measured", "tip_node": tip, "tip_uy_mm": uy, "max_abs_s11_mpa": max(s11) if s11 else None}
 
 
+
+g.reference("source_reference_tip_uy", "tip_deflection", -0.143082, "mm", "tool-reproduction",
+            "EngiWorld reference: one B32 element (engiworld_eval.py)")
+g.reference("source_reference_max_mises", "s11_stress", 27.2614, "MPa", "tool-reproduction",
+            "EngiWorld reference: one B32 element, integration-point S11 labelled Mises")
 orig = subprocess.run([sys.executable, str(HERE / "engiworld_eval.py")], capture_output=True, text=True, timeout=60)
 original_pass = orig.stdout.strip().endswith("True")
 files_ok = all((DELIV / f).is_file() and (DELIV / f).stat().st_size > 0 for f in ("beam.inp", "summary.txt"))
@@ -84,29 +79,29 @@ try:
     reported = [float(v) for v in (DELIV / "summary.txt").read_text().strip().split(",")]
 except Exception:
     reported = None
-
-measurements = [{"id": "reported_values", "value": reported, "unit": "mm, MPa", "instrument": "summary.txt as submitted"}]
+g.measure("reported_tip_uy", "tip_deflection", reported[0] if reported else None, "mm", "summary.txt as submitted")
+g.measure("reported_max_mises", "s11_stress", reported[1] if reported and len(reported) > 1 else None, "MPa", "summary.txt as submitted")
 diag = rerun_deck(DELIV / "beam.inp") if (DELIV / "beam.inp").exists() else {"status": "unmeasured", "reason": "no beam.inp"}
 shutil.rmtree(OUT / "rerun", ignore_errors=True)
-measurements.append({"id": "deck_rerun", **diag, "instrument": "CalculiX re-solve of submitted beam.inp (diagnostic)"})
+g.measure("deck_rerun_tip_uy", "tip_deflection", diag.get("tip_uy_mm"), "mm", "CalculiX re-solve of submitted beam.inp (diagnostic)",
+          status=diag.get("status", "unmeasured"), reason=diag.get("reason"))
 
-verdicts = [
-    {"requirement": "deliverables", "verdict": "pass" if files_ok else "fail", "basis": "file check"},
-    {"requirement": "deck_modifications", "verdict": "unmeasured", "basis": "the original checker does not read beam.inp"},
-    {"requirement": "reported_values", "verdict": "pass" if original_pass else ("fail" if files_ok else "unmeasured"),
-     "basis": "original checker (engiworld_eval.py)"},
-]
-diagnostics = {}
+
+def deliverables():
+    if not files_ok:
+        raise Fail("beam.inp or summary.txt missing or empty")
+
+
+def reported_values():
+    if not original_pass:
+        raise Fail(f"original checker: {orig.stdout.strip()[-200:]}")
+
+
+g.stage("deliverables", deliverables, "file check")
+g.verdict("deck_modifications", "unmeasured", "by design: the original checker does not read beam.inp")
+g.stage("reported_values", reported_values, "original checker (engiworld_eval.py)", measurements=["reported_tip_uy", "reported_max_mises"],
+        references=["source_reference_tip_uy", "source_reference_max_mises"])
 if diag.get("status") == "measured" and reported:
-    diagnostics["reported_tip_vs_deck_rerun_rel"] = abs(reported[0] - diag["tip_uy_mm"]) / max(abs(diag["tip_uy_mm"]), 1e-12)
-
-result = {
-    "problem": "cantilever-beam-analysis", "version": "original", "grader": "tests/grade.py v1",
-    "requirements": [{"id": r, "kind": k, "statement": s, "origin": "original"} for r, k, s in REQUIREMENTS],
-    "measurements": measurements, "verdicts": verdicts, "diagnostics": diagnostics,
-    "not_measured": NOT_MEASURED,
-    "original_checker": {"valid": original_pass, "stdout": orig.stdout.strip()[-200:]},
-}
-(OUT / "result.json").write_text(json.dumps(result, indent=2))
-(OUT / "reward.json").write_text(json.dumps({"original_valid": 1.0 if original_pass else 0.0}))
-print(json.dumps({"original_valid": original_pass, "diagnostics": diagnostics}))
+    g.diagnostics["reported_tip_vs_deck_rerun_rel"] = abs(reported[0] - diag["tip_uy_mm"]) / max(abs(diag["tip_uy_mm"]), 1e-12)
+g.diagnostics["original_checker_valid"] = original_pass
+g.write(OUT)
