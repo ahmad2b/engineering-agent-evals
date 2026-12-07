@@ -1,9 +1,12 @@
 {
   "problem": "cantilever-beam-analysis-corrected",
-  "date_utc": "2026-12-07T18:28:32Z",
-  "verifier_image_id": "sha256:56f48f6c7de18ba7c85ddf916304036453969b2e84fffcbe20ee148d91a1a334",
+  "date_utc": "2026-12-07T19:28:34+00:00",
+  "verifier_image_id": "sha256:c95ab6783def7b73421fd4c93ab079d61cc6146580e24b31df35785ff42e820a",
+  "verifier_runtime_sha256": "cfc5d52dec148b7f4ba12eb6c0205fd7c56052cba7659ba9dd156c27956bc764",
   "all_ok": true,
   "uncovered_requirements": [],
+  "unverified_requirements": [],
+  "missing_current_cases": [],
   "cases": [
     {
       "case": "beam-theory-only",
@@ -17,7 +20,25 @@
         "root_stress": "pass",
         "deck_reproduces": "pass"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "68b3af37a7e419a08f361c3d8602d6dadb8e4f1240a0831e6a530fb7e457dac6",
+        "submission_sha256": "a1565edf0c387ad314b33d76d1403cb6fdbe83c79b54867c8aa17813c5abc974",
+        "problem": {
+          "name": "cantilever-beam-analysis-corrected",
+          "files": {
+            "task.toml": "63478c9618d14e28a2c2637e73fe7bf12f802dcbc025a83d2dca95dbd0d60688",
+            "instruction.md": "cb0d882d0902ef130758d7309ffe1034611bb269ec8f16f87f0e8f711a6e426e",
+            "environment": "85b242a903ca0c3704895639d544205cc69ca11bc612e668a26f63d5119bb880",
+            "solution": "aa6cdc350a998bbc6e5c61c1075686cf9917be4d759d174e5e62c1c9d90b5895",
+            "tests": "7507ad24ed5701af53febdc77a1c551231f32a42bbf7d1df9fc98d93741e9bd9"
+          }
+        },
+        "verifier_image_id": "sha256:c95ab6783def7b73421fd4c93ab079d61cc6146580e24b31df35785ff42e820a",
+        "verifier_runtime_sha256": "cfc5d52dec148b7f4ba12eb6c0205fd7c56052cba7659ba9dd156c27956bc764",
+        "date_utc": "2026-12-07T19:28:24+00:00"
+      },
+      "current": true
     },
     {
       "case": "converged-correct",
@@ -31,7 +52,25 @@
         "root_stress": "pass",
         "deck_reproduces": "pass"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "55613df3c2d16fdefea60a4412687267ac2263a1c0cd467b6e186d5db1892e7a",
+        "submission_sha256": "06b7e2e2d6d35660a2d4892de1461a25f5db5d913d9ea0c6e3d2357bc8372fc2",
+        "problem": {
+          "name": "cantilever-beam-analysis-corrected",
+          "files": {
+            "task.toml": "63478c9618d14e28a2c2637e73fe7bf12f802dcbc025a83d2dca95dbd0d60688",
+            "instruction.md": "cb0d882d0902ef130758d7309ffe1034611bb269ec8f16f87f0e8f711a6e426e",
+            "environment": "85b242a903ca0c3704895639d544205cc69ca11bc612e668a26f63d5119bb880",
+            "solution": "aa6cdc350a998bbc6e5c61c1075686cf9917be4d759d174e5e62c1c9d90b5895",
+            "tests": "7507ad24ed5701af53febdc77a1c551231f32a42bbf7d1df9fc98d93741e9bd9"
+          }
+        },
+        "verifier_image_id": "sha256:c95ab6783def7b73421fd4c93ab079d61cc6146580e24b31df35785ff42e820a",
+        "verifier_runtime_sha256": "cfc5d52dec148b7f4ba12eb6c0205fd7c56052cba7659ba9dd156c27956bc764",
+        "date_utc": "2026-12-07T19:28:25+00:00"
+      },
+      "current": true
     },
     {
       "case": "garbled-summary",
@@ -45,7 +84,25 @@
         "root_stress": "unmeasured",
         "deck_reproduces": "unmeasured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "87012bc45fdc0dfd041698b2774b5ce358c4421749cbf3a92056513ee8875d9f",
+        "submission_sha256": "424dce46ce9980f45c78fd3194b1c2183e079dba4a0b817acc7cce9e0e746939",
+        "problem": {
+          "name": "cantilever-beam-analysis-corrected",
+          "files": {
+            "task.toml": "63478c9618d14e28a2c2637e73fe7bf12f802dcbc025a83d2dca95dbd0d60688",
+            "instruction.md": "cb0d882d0902ef130758d7309ffe1034611bb269ec8f16f87f0e8f711a6e426e",
+            "environment": "85b242a903ca0c3704895639d544205cc69ca11bc612e668a26f63d5119bb880",
+            "solution": "aa6cdc350a998bbc6e5c61c1075686cf9917be4d759d174e5e62c1c9d90b5895",
+            "tests": "7507ad24ed5701af53febdc77a1c551231f32a42bbf7d1df9fc98d93741e9bd9"
+          }
+        },
+        "verifier_image_id": "sha256:c95ab6783def7b73421fd4c93ab079d61cc6146580e24b31df35785ff42e820a",
+        "verifier_runtime_sha256": "cfc5d52dec148b7f4ba12eb6c0205fd7c56052cba7659ba9dd156c27956bc764",
+        "date_utc": "2026-12-07T19:28:27+00:00"
+      },
+      "current": true
     },
     {
       "case": "integration-point-stress",
@@ -59,7 +116,25 @@
         "root_stress": "fail",
         "deck_reproduces": "pass"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "c6cdd0d3c93f0e3c85b4ae24e081c4408fd9b0a5148eb1dffb6d0b4c46717ce2",
+        "submission_sha256": "d02f0a41f8203cdfb48f14ea5689001fbedbfa9916d1b57677464bced5749efb",
+        "problem": {
+          "name": "cantilever-beam-analysis-corrected",
+          "files": {
+            "task.toml": "63478c9618d14e28a2c2637e73fe7bf12f802dcbc025a83d2dca95dbd0d60688",
+            "instruction.md": "cb0d882d0902ef130758d7309ffe1034611bb269ec8f16f87f0e8f711a6e426e",
+            "environment": "85b242a903ca0c3704895639d544205cc69ca11bc612e668a26f63d5119bb880",
+            "solution": "aa6cdc350a998bbc6e5c61c1075686cf9917be4d759d174e5e62c1c9d90b5895",
+            "tests": "7507ad24ed5701af53febdc77a1c551231f32a42bbf7d1df9fc98d93741e9bd9"
+          }
+        },
+        "verifier_image_id": "sha256:c95ab6783def7b73421fd4c93ab079d61cc6146580e24b31df35785ff42e820a",
+        "verifier_runtime_sha256": "cfc5d52dec148b7f4ba12eb6c0205fd7c56052cba7659ba9dd156c27956bc764",
+        "date_utc": "2026-12-07T19:28:29+00:00"
+      },
+      "current": true
     },
     {
       "case": "junk-deck",
@@ -73,7 +148,25 @@
         "root_stress": "pass",
         "deck_reproduces": "fail"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "b3f3d0e93d72cca7d14db6405a661ba20ab526f38736561da3f50f2ed008f11c",
+        "submission_sha256": "2854fbfec064a1b11cb50c9d07cc880a3d2b8cf742726a425f732dff99e48ebe",
+        "problem": {
+          "name": "cantilever-beam-analysis-corrected",
+          "files": {
+            "task.toml": "63478c9618d14e28a2c2637e73fe7bf12f802dcbc025a83d2dca95dbd0d60688",
+            "instruction.md": "cb0d882d0902ef130758d7309ffe1034611bb269ec8f16f87f0e8f711a6e426e",
+            "environment": "85b242a903ca0c3704895639d544205cc69ca11bc612e668a26f63d5119bb880",
+            "solution": "aa6cdc350a998bbc6e5c61c1075686cf9917be4d759d174e5e62c1c9d90b5895",
+            "tests": "7507ad24ed5701af53febdc77a1c551231f32a42bbf7d1df9fc98d93741e9bd9"
+          }
+        },
+        "verifier_image_id": "sha256:c95ab6783def7b73421fd4c93ab079d61cc6146580e24b31df35785ff42e820a",
+        "verifier_runtime_sha256": "cfc5d52dec148b7f4ba12eb6c0205fd7c56052cba7659ba9dd156c27956bc764",
+        "date_utc": "2026-12-07T19:28:30+00:00"
+      },
+      "current": true
     },
     {
       "case": "missing-summary",
@@ -87,7 +180,25 @@
         "root_stress": "unmeasured",
         "deck_reproduces": "unmeasured"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "ff913efe2cd254190da72ff4555eeeec1808a5721ea96e93c8ff6c001946128e",
+        "submission_sha256": "b675057b2cd86cd9cfa9f1d7673658e9179c04ffc0ac1ba246343c242828b7c4",
+        "problem": {
+          "name": "cantilever-beam-analysis-corrected",
+          "files": {
+            "task.toml": "63478c9618d14e28a2c2637e73fe7bf12f802dcbc025a83d2dca95dbd0d60688",
+            "instruction.md": "cb0d882d0902ef130758d7309ffe1034611bb269ec8f16f87f0e8f711a6e426e",
+            "environment": "85b242a903ca0c3704895639d544205cc69ca11bc612e668a26f63d5119bb880",
+            "solution": "aa6cdc350a998bbc6e5c61c1075686cf9917be4d759d174e5e62c1c9d90b5895",
+            "tests": "7507ad24ed5701af53febdc77a1c551231f32a42bbf7d1df9fc98d93741e9bd9"
+          }
+        },
+        "verifier_image_id": "sha256:c95ab6783def7b73421fd4c93ab079d61cc6146580e24b31df35785ff42e820a",
+        "verifier_runtime_sha256": "cfc5d52dec148b7f4ba12eb6c0205fd7c56052cba7659ba9dd156c27956bc764",
+        "date_utc": "2026-12-07T19:28:31+00:00"
+      },
+      "current": true
     },
     {
       "case": "numbers-without-model",
@@ -101,7 +212,25 @@
         "root_stress": "pass",
         "deck_reproduces": "fail"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "8378666cef274cee89d7588d4455d98e829dc491bd4b716bae5779ca7402ab7c",
+        "submission_sha256": "9307bcbae3014d26fbe47fea9dd9ac64967091bb06953e0f355c102febf6f6ac",
+        "problem": {
+          "name": "cantilever-beam-analysis-corrected",
+          "files": {
+            "task.toml": "63478c9618d14e28a2c2637e73fe7bf12f802dcbc025a83d2dca95dbd0d60688",
+            "instruction.md": "cb0d882d0902ef130758d7309ffe1034611bb269ec8f16f87f0e8f711a6e426e",
+            "environment": "85b242a903ca0c3704895639d544205cc69ca11bc612e668a26f63d5119bb880",
+            "solution": "aa6cdc350a998bbc6e5c61c1075686cf9917be4d759d174e5e62c1c9d90b5895",
+            "tests": "7507ad24ed5701af53febdc77a1c551231f32a42bbf7d1df9fc98d93741e9bd9"
+          }
+        },
+        "verifier_image_id": "sha256:c95ab6783def7b73421fd4c93ab079d61cc6146580e24b31df35785ff42e820a",
+        "verifier_runtime_sha256": "cfc5d52dec148b7f4ba12eb6c0205fd7c56052cba7659ba9dd156c27956bc764",
+        "date_utc": "2026-12-07T19:28:33+00:00"
+      },
+      "current": true
     },
     {
       "case": "one-element-original",
@@ -115,7 +244,25 @@
         "root_stress": "fail",
         "deck_reproduces": "pass"
       },
-      "conflicts": []
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "8949feffccd5b38fc38062de18bc124af3c4f2e701d64429a948f7443241b063",
+        "submission_sha256": "f5d5bba8d9878f0dbe04012e838337012acd22d8e25cc44618f5d95dd8f9671a",
+        "problem": {
+          "name": "cantilever-beam-analysis-corrected",
+          "files": {
+            "task.toml": "63478c9618d14e28a2c2637e73fe7bf12f802dcbc025a83d2dca95dbd0d60688",
+            "instruction.md": "cb0d882d0902ef130758d7309ffe1034611bb269ec8f16f87f0e8f711a6e426e",
+            "environment": "85b242a903ca0c3704895639d544205cc69ca11bc612e668a26f63d5119bb880",
+            "solution": "aa6cdc350a998bbc6e5c61c1075686cf9917be4d759d174e5e62c1c9d90b5895",
+            "tests": "7507ad24ed5701af53febdc77a1c551231f32a42bbf7d1df9fc98d93741e9bd9"
+          }
+        },
+        "verifier_image_id": "sha256:c95ab6783def7b73421fd4c93ab079d61cc6146580e24b31df35785ff42e820a",
+        "verifier_runtime_sha256": "cfc5d52dec148b7f4ba12eb6c0205fd7c56052cba7659ba9dd156c27956bc764",
+        "date_utc": "2026-12-07T19:28:34+00:00"
+      },
+      "current": true
     }
   ]
 }
