@@ -1,6 +1,7 @@
 """Run a problem's controls through its own verifier (same image and test.sh Harbor uses) and compare verdicts.
 
-For each problems/<problem>/controls/<case>/: copy the deliverables (all files except expected.json) to
+For each problems/<problem>/controls/<case>/: copy the deliverables (an optional "base" folder named in
+expected.json, minus any "remove" files, overlaid by the case's own files except expected.json) to
 /home/user/Desktop in a fresh verifier container, run /tests/test.sh, read /logs/verifier/result.json and
 check its verdicts against expected.json ({"expect": {req: verdict}, "others": "pass"|"any"}).
 Writes problems/<problem>/controls/results.json. Passing controls is evidence of validity, not proof.
@@ -32,6 +33,14 @@ for case in sorted(p for p in (problem / "controls").iterdir() if (p / "expected
     with tempfile.TemporaryDirectory() as tmp:
         staged = Path(tmp) / "Desktop"
         staged.mkdir()
+        # Optional base deliverables (e.g. a large reference solution) overlaid by the case's own files;
+        # "remove" deletes named base files. Keeps controls small for many-file assignments.
+        if expected.get("base"):
+            for f in (case / expected["base"]).resolve().iterdir():
+                if f.is_file():
+                    (staged / f.name).write_bytes(f.read_bytes())
+        for removed in expected.get("remove", []):
+            (staged / removed).unlink(missing_ok=True)
         for f in case.iterdir():
             if f.name != "expected.json" and f.is_file():
                 (staged / f.name).write_bytes(f.read_bytes())
