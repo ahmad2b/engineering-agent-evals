@@ -1,0 +1,14 @@
+{
+  "truth": "04_blender_review.png deleted",
+  "base": "../../solution/reference",
+  "expect": {
+    "deliverables_present": "fail",
+    "freecad_geometry": "unmeasured",
+    "blender_review": "unmeasured",
+    "process_and_release": "unmeasured"
+  },
+  "others": "any",
+  "remove": [
+    "04_blender_review.png"
+  ]
+}
