@@ -1,8 +1,9 @@
 {
   "problem": "cantilever-beam-analysis-corrected",
-  "date_utc": "2026-12-07T17:45:08Z",
-  "verifier_image_id": "sha256:33689574878938b1572e2f10f1079aed2da0171372e788d44776acbce0e18035",
+  "date_utc": "2026-12-07T18:28:32Z",
+  "verifier_image_id": "sha256:56f48f6c7de18ba7c85ddf916304036453969b2e84fffcbe20ee148d91a1a334",
   "all_ok": true,
+  "uncovered_requirements": [],
   "cases": [
     {
       "case": "beam-theory-only",
@@ -33,6 +34,20 @@
       "conflicts": []
     },
     {
+      "case": "garbled-summary",
+      "truth": "summary in prose instead of two numbers",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "fail",
+        "tip_deflection": "unmeasured",
+        "root_stress": "unmeasured",
+        "deck_reproduces": "unmeasured"
+      },
+      "conflicts": []
+    },
+    {
       "case": "integration-point-stress",
       "truth": "right deflection; stress read at integration points, not the root surface",
       "ok": true,
@@ -57,6 +72,20 @@
         "tip_deflection": "pass",
         "root_stress": "pass",
         "deck_reproduces": "fail"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "missing-summary",
+      "truth": "summary.txt not delivered",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "fail",
+        "summary_format": "unmeasured",
+        "tip_deflection": "unmeasured",
+        "root_stress": "unmeasured",
+        "deck_reproduces": "unmeasured"
       },
       "conflicts": []
     },
