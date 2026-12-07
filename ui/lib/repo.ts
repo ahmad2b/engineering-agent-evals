@@ -222,7 +222,7 @@ export function getProblem(name: string): Problem | null {
             expect: exp.expect ?? {},
             others: exp.others,
             files: listFiles(path.join(controlsDir, e.name), (rel) => rel.endsWith("expected.json")),
-            result: r
+            result: r && r.current !== false
               ? { ok: !!r.ok, mismatches: r.mismatches ?? [], verdicts: r.verdicts ?? {}, conflicts: r.conflicts ?? [] }
               : undefined,
           };
