@@ -75,6 +75,6 @@
         "action": "regrade",
         "type": "local",
         "trial_id": "3885ae03-cec6-4a96-93e7-620c3818dc25",
-        "path": "/home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/scripted-fabricated/openscad-bridge-03__oUS97GN"
+        "path": "<repo>/experiments/framework-harbor/jobs/scripted-fabricated/openscad-bridge-03__oUS97GN"
     }
 }
