@@ -1,0 +1,7 @@
+{
+  "truth": "summary claims h* but the deck models a taller section",
+  "expect": {
+    "deck_uses_reported_height": "fail"
+  },
+  "others": "any"
+}
