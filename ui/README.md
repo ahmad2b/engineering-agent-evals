@@ -41,20 +41,24 @@ Text and tables remain where they communicate better: requirement statements, ev
 ## Design decisions
 
 - **Plain files, read at request time.** No database, cache, auth or API layer. `lib/repo.ts` reads problems and runs; nothing is prerendered.
+- **Data comes from the result contract** ([docs/result-contract.md](../docs/result-contract.md)). Requirements, limits and dependencies come from each problem's `tests/requirements.json`. The UI never parses grader code.
+  - **Contract-v1 results** (`"contract": "engineering-evals/result@1"`) are drawn from the record alone. Each requirement with a limit gets a gauge. Its rows are the measurements its verdict cites, drawn against the limit and references recorded with the result. Measurements no verdict cites stay in the measurement tables. A limited requirement with nothing measured is drawn as an unmeasured row.
+  - **Legacy results** (no `contract` field) are shown read-only, exactly as recorded, through the family adapter.
+  - **Re-grades** (`<trial>/regrade-<label>/result.json`) are separate gradings of the same run. The run page lists them and `?grading=` selects one. Problem pages and Compare count a re-grade under the problem it was graded against, so a corrected version can show evidence from a run of the original.
 - **Independent of evaluation logic.** The UI shows what graders recorded. It never re-grades, aggregates or scores. A run is described by its required checks: everything except objectives.
 - **Evidence stays honest.**
   - Requirements are prose, measurements are mono numbers with their instrument, and verdicts are the only coloured element.
   - `unmeasured` is a dashed, hatched state, never a zero-length bar, a 0 or a pass. A quantity the version's grader does not measure says so (for example, 3D FE on the original bridge).
   - Instruments are never merged: proxy and FE readings are separate rows on the same scale.
 - **Historical runs are drawn against their own definitions.**
-  - Limits come from the requirement statements recorded with the run (`<= 0.03 mm`, `between 52000 and 98000`).
-  - References come from the run's own measurements where recorded (`tip_reference_mm`).
+  - Contract-v1 results carry structured limits and references, so nothing is looked up elsewhere.
+  - For legacy results, limits come from the requirement statements recorded with the run (`<= 0.03 mm`, `between 52000 and 98000`), and references from the run's own measurements (`tip_reference_mm`). Where a legacy run recorded no reference (the original cantilever), its values are drawn without a limit and say "reference not recorded with this run".
   - Anything taken from the problem's *current* files instead is labelled "from current files".
   - On Compare, versions that define a quantity differently (for example "Mises from S11" against root bending stress) get separate blocks rather than a shared scale. Versions with different references show each row's own reference.
-- **Engineering views are per-family adapters, not a schema.** `lib/engineering.ts` knows where each family keeps its parameters (`constraints.json`, `beam_rect.inp`, grader constants) and maps measurement ids to quantities. Families without an adapter get the generic view (requirements, controls, files, STL/image previews), which works unchanged.
+- **Engineering views are per-family adapters, not a schema.** `lib/engineering.ts` knows where each family keeps its parameters (`constraints.json`, `tests/parameters.json`, `beam_rect.inp`) and draws its schematic. It maps measurements to quantities only for legacy results. Families without an adapter get the generic view (requirements, controls, files, STL/image previews), plus gauges for any contract-v1 result.
 - **The UI never writes to `problems/`.** Deriving is two steps:
   1. *Planning engineering changes.* This is advisory. Entering a new value lists every line in the problem that mentions the current value. It is a text search, not dependency detection: it misses derived values (references, baselines, expressions such as 48·E·I/L³) and catches unrelated numbers. For the bridge it shows why parameter edits can't be automated: the grader keeps its own copy of the parameters (`CASE_SPEC` in `tests/engiworld_eval.py`, and the 100 N load in `tests/fe_deflection.py`), separate from `environment/constraints.json`.
-  2. *Recording the version.* `ui/scripts/derive.mjs` copies the parent unchanged, then writes `parent`, `version` and `changes`. It drops `preserved`, marks `known_limits` as inherited, and omits `controls/results.json`, so the new problem shows as an unvalidated grader. The page and the script share `lib/derive.mjs`, so the preview is exactly what gets written.
+  2. *Recording the version.* `ui/scripts/derive.mjs` copies the parent, then writes `parent`, `version` and `changes`, and renames the problem in `tests/requirements.json`. It drops `preserved`, marks `known_limits` as inherited, and omits `controls/results.json`, so the new problem shows as an unvalidated grader. The page and the script share `lib/derive.mjs`, so the preview is exactly what gets written.
 - **Stack.** Next.js 16 (App Router, server components), TypeScript, Tailwind 4, shadcn/ui (base-nova, neutral), Geist Sans and Mono (bundled), lucide icons, and `three` for STL. Light and dark themes share semantic tokens in `app/globals.css`.
 
 ## Assessment: sensor-pod-enclosure
@@ -65,13 +69,13 @@ What works unchanged:
 - The generic problem page.
 - Requirements, including the new `process` kind, now counted as required.
 - The controls matrix, including controls with no deliverable files.
+- Clearance, interference and consistency gauges, once the corrected grader recorded them as contract-v1 measurements (the `regrade-contract-v1` grading of `codex-fast-sensor-pod-enclosure-01`).
 - The "everything in /home/user/Desktop/" artifact spec.
 - STL preview of the enclosure.
 - Image preview of the Blender review render (added for this problem).
 
 What it would need, deferred until a run exists to show what matters:
-- **Stage pipeline.** Its grader runs requirements as stages with prerequisites. A failed early stage makes later ones *unmeasured*. This is visible in the verdict evidence ("prerequisite not passed") but not drawn. The fourth `REQUIREMENTS` element means "prerequisites" here and "evaluator message prefixes" in the bridge grader, so the UI does not interpret it.
-- **Clearance quantities.** U1 lid clearance ≥ 4.2 mm and side clearance ≥ 4 mm fit the existing min-limit gauge once the grader records them as measurements.
+- **Stage pipeline.** Requirements declare prerequisites (`depends_on`), and a failed early stage makes later ones *unmeasured*. The requirement table states each dependency in words; the stages are not drawn as a pipeline.
 - **Other formats.** STEP and OBJ previews, and an artifact-per-stage view of the handoff chain.
 - **Parameters.** `mechanical_requirements.json` maps directly onto the parameter list.
 
@@ -89,6 +93,7 @@ node ui/scripts/derive.mjs cable-tray-bridge-corrected cable-tray-bridge-heavy \
 
 ## Deferred
 
+- External submissions (`submissions/<problem>/<name>/`, with `PROVENANCE.md` and a contract-v1 result) are not shown yet.
 - Trajectory timeline (logs open as text).
 - Side-by-side or overlaid STL comparison.
 - Repeated-trial statistics, once there is more than one run per configuration.
