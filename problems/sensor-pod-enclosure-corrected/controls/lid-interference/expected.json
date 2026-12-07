@@ -1,6 +1,6 @@
 {
-  "truth": "cavity ceiling at z=8: the lid cuts through the components",
+  "truth": "A local 2 mm square lid boss penetrates U1 by 1 mm while preserving the hollow enclosure.",
   "base": "../../solution/reference",
-  "expect": {"geometry_measured": "pass", "no_interference": "fail"},
+  "expect": {"openscad_reproducible": "pass", "geometry_measured": "pass", "deliverables_consistent": "pass", "no_interference": "fail"},
   "others": "any"
 }
