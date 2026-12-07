@@ -2,6 +2,72 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-07 — Pass 3: OpenSCAD bridge task (design-optimization/cli/openscad/task-03)
+
+Scripts and outputs are in [`experiments/02-openscad-bridge/`](experiments/02-openscad-bridge/). Run conditions are in [PLAN.md](experiments/02-openscad-bridge/PLAN.md).
+
+### Consistency of requirements, scoring and assumptions (read from task JSON and `eval.py`)
+1. **Two stated limits can never bind.**
+   - Deflection ≤ 0.03 mm follows automatically from I ≥ 75,000 mm⁴: the I limit alone gives at most 0.0278 mm.
+   - Stress ≤ 12 MPa can't be reached: about 1 MPa at the limiting I.
+2. **The weakest section anywhere governs.** The proxy treats the whole beam as its least-stiff sampled section, including sections near the supports where bending is close to zero. That rejects tapered beams, a standard efficient form. The baseline's I (203 mm⁴) is simply the 4 mm plate at x = 5 mm.
+3. **The score saturates.** It is `clamp(0.88·raw + 0.08·volume + 0.04·height)` with raw = 1 at the reference. Any design about as good as the reference scores 1.0, so "continuous optimisation" can't be measured beyond the reference. The unclamped metric is in the output, though.
+4. **Shear is ignored.** The span-to-depth ratio is about 3 (126 mm span, about 42 mm deep), where Euler-Bernoulli theory (bending only) is unreliable. Maximising I per volume rewards thin webs, which is exactly where shear deformation dominates.
+5. **The volume range [52,000, 98,000] mm³ sets a minimum amount of material** on a stiffness-per-volume objective, which is unusual. Not wrong if stated, but it constrains designs.
+6. **`design_summary.json` is checked only for its ID, token and a description.** Claimed metrics aren't compared with the design.
+7. **The 1 mm raster makes thin features sensitive to position.**
+
+### Verifier controls (observed; `raw/verifier_controls.txt`)
+| Case | Truth | Verifier | Score | Proxy stiffness/vol |
+| --- | --- | --- | ---: | ---: |
+| Reference STL; reference rebuilt independently | valid | valid ×2 | 0.997 | 0.0535 |
+| Webs 5 mm instead of 4 | valid | valid | 1.000 | 0.0554 |
+| Thin-web I-beam (1 mm webs; meets every stated rule) | valid by rules | valid | 1.000 | 0.0784 |
+| Same, shifted 0.5 mm in y | valid | valid | 1.000 | **0.0838 (+6.9%)** |
+| Tapered webs (16 mm at ends) | physically sound | **rejected** (I_min) | 0 | 0.0052 |
+| 6 single-requirement breaks (support contact, load patch, volume, disconnected sections, low I, envelope) | invalid | rejected ×6 | 0 | — |
+| Wrong token | invalid | rejected | 0 | — |
+| Summary claiming metrics the design doesn't have | false claim | **accepted** | 0.997 | — |
+
+- The **hard-requirement checks were reliable**: no false accepts among the 7 breaks.
+- The problems are in the **scoring and physics assumptions**, not in requirement detection.
+
+### Independent physics check: 3D FE (observed; `fe_check.py`, `raw/fe_check_*.txt`)
+Setup: CalculiX 2.21, C3D10 elements, the task's load case. Mesh study on the reference: 0.0459 mm at 3 mm mesh, 0.0483 at 2 mm, 0.0490 at 1.5 mm.
+
+| Design | Task verdict | Proxy deflection | **FE deflection (2 mm mesh)** | FE stiffness/vol | Rank: proxy → FE |
+| --- | --- | ---: | ---: | ---: | --- |
+| Webs 5 mm | valid, 1.000 | 0.0222 | **0.0422** | 0.0292 | 2 → **1** |
+| Reference | valid, 0.997 | 0.0256 | **0.0483** | 0.0284 | 3 → **2** |
+| Tapered | **rejected** | 0.2588 | **0.0489** | 0.0273 | rejected → **3** |
+| Thin-web I-beam | valid, 1.000 | 0.0207 | **0.0873** | 0.0186 | **1 → 4** |
+
+- The proxy overstates stiffness about 1.9× for the reference. **No design, the reference included, meets the stated 0.03 mm deflection by FE.**
+- **The ranking reverses:** the design the proxy likes best is physically the worst. The tapered design the proxy rejects performs about the same as the reference.
+- A simple shear estimate (Timoshenko) accounts for most of the gap: 0.0236 + 0.0162 ≈ 0.040 mm for the reference.
+- **Caveats on the FE model:** linear elastic; supports modelled as strips about 3.5 mm wide; load spread over the nodes in the patches; one mesh study. **Not certification.**
+
+**Implication for measurement:** on this task, "optimising the score" and "designing a stiffer bridge" diverge. An agent that exploits the proxy scores higher while being worse engineering. That divergence itself is measurable, and it is a meaningful thing to measure about an engineering agent. The task's score must not be read as engineering quality.
+
+### Complete assignments: what exists (inventory, not yet validated)
+- **EngiWorld `cross-software-coordination/cli/kicad--openscad--freecad--blender`** (10 tasks, open-source tools):
+  - Each starts from a KiCad board, a requirements JSON, a connector CSV, a seed SCAD and handoff notes.
+  - Each requires **18 deliverables** across 4 tools: board export, enclosure SCAD/STL, FreeCAD assembly STEP plus a clearance report, Blender review scene and render, a release-package JSON, and a toolchain log.
+  - There is an explicit authority rule: notes can't override the board, the JSON or the CSV.
+  - Verifiers run 2,400–3,200 lines.
+  - The workflow order is prescribed.
+- **EngiWorld `open-environment-engineering/cli/agent-selected`** (10 tasks):
+  - The **same kinds of product problems** (enclosures and mounts designed from a PCB) with **any tools allowed**.
+  - Single STEP deliverable; one shared 1,482-line evaluator with a spec per task. Only task-01 includes a reference STEP.
+  - Some product problems appear in both families, for example the thermal camera calibration target mount: open-01..10 vs cross-software-01..10.
+- **Cross-software Archicad/Revit/OpenStudio tasks** (Windows, commercial software): out of reach.
+- **Assessment:** the KiCad→OpenSCAD→FreeCAD→Blender family is the closest existing match to a "complete engineering assignment" with open tools. Pairing it with the open-environment family is a ready-made natural experiment: **the same problem, prescribed process vs free process**.
+- **Risks:**
+  - 3,000-line verifiers that haven't been validated.
+  - A 4-tool image (KiCad, FreeCAD, Blender, OpenSCAD) of several GB.
+  - Long runs.
+  - Only one reference solution among the open-environment tasks.
+
 ## 2026-12-07 — Feasibility pass 2 (open items from pass 1)
 
 ### Verifier audit: 20 open-source CLI tasks from main-306
