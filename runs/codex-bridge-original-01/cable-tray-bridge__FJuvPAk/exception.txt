@@ -2,28 +2,28 @@ Traceback (most recent call last):
   File "/usr/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
     return await fut
            ^^^^^^^^^
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1196, in setup
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1196, in setup
     await self.install(environment)
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/agents/installed/codex.py", line 718, in install
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/agents/installed/codex.py", line 718, in install
     await self.ensure_system_dependencies(
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 854, in ensure_system_dependencies
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 854, in ensure_system_dependencies
     await self.exec_as_root(environment, command=command, env=env)
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1113, in exec_as_root
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1113, in exec_as_root
     return await self._exec(
            ^^^^^^^^^^^^^^^^^
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1077, in _exec
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1077, in _exec
     result = await environment.exec(
              ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 1407, in exec
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 1407, in exec
     return await self._compose_exec(
            ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 1484, in _compose_exec
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 1484, in _compose_exec
     return await self._run_docker_compose_command(
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 801, in _run_docker_compose_command
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 801, in _run_docker_compose_command
     result = await self._collect_buffered_output(
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 831, in _collect_buffered_output
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 831, in _collect_buffered_output
     stdout_bytes, stderr_bytes = await process.communicate(input=stdin_data)
                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
@@ -44,7 +44,7 @@ asyncio.exceptions.CancelledError
 The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 1931, in _setup_agent
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 1931, in _setup_agent
     await asyncio.wait_for(
   File "/usr/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
     async with timeouts.timeout(timeout):
@@ -55,10 +55,10 @@ TimeoutError
 The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 614, in run
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 614, in run
     await self._prepare()
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 664, in _prepare
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 664, in _prepare
     await self._setup_agent()
-  File "/home/ahmad/code/engineering-agent-evals/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 1936, in _setup_agent
+  File "<repo>/.venv/lib/python3.12/site-packages/harbor/trial/trial.py", line 1936, in _setup_agent
     raise AgentSetupTimeoutError(
 harbor.trial.errors.AgentSetupTimeoutError: Agent setup timed out after 360.0 seconds
