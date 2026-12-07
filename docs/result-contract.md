@@ -68,3 +68,11 @@ Two JSON files connect a problem, its grader and every consumer (reports, the UI
 - **References:** `kind` is `analytical`, `numerical`, `rule`, `tool-reproduction` or `expert`.
 - **Problem-specific detail** goes in `diagnostics` and must not be required by consumers.
 - **Historical results:** results written before this contract have no `contract` field. They stay unchanged as evidence; re-grading a stored run writes a new result next to the old one.
+
+## Execution identity
+
+New results add `grader.inputs_sha256` and `submission_sha256`. Each is a hash of sorted relative file names and content digests. The verifier input digest includes the entire tests tree, including its trusted parameters, references and Dockerfile. Python caches are omitted from source-tree hashes. The earlier `grader.files_sha256` stays readable for legacy results.
+
+The standalone grader adds `execution` to the result. The Harbor runner records `execution.json` beside the trial's original records, with the task declaration, instruction, environment, solution and verifier fingerprints, the Codex config digest when applicable, and image IDs read from the actual Docker containers. For cross-trial comparison, it also fingerprints image layers and defaults after excluding Docker Compose's run-specific project label. This leaves the verifier result independent of the harness.
+
+A control row records its expectation, staged submission, task fingerprints and actual verifier image. `uncovered_requirements` means no failing fixture was declared. `unverified_requirements` means no current control successfully demonstrated the declared failure. Partial reruns retain old rows with their own evidence. Current coverage requires matching task and fixture digests and equivalent image layers and runtime defaults, even if Docker assigned different image IDs.
