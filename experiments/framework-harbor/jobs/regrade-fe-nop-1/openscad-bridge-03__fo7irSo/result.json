@@ -1,0 +1,124 @@
+{
+    "schema_version": 1,
+    "id": "8eeceb80-a130-4f3a-a4e9-4171f34b237e",
+    "task_name": "engineering-evals/openscad-bridge-03",
+    "trial_name": "openscad-bridge-03__fo7irSo",
+    "trial_uri": "file:///home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/regrade-fe-nop-1/openscad-bridge-03__fo7irSo",
+    "task_id": {
+        "path": "tasks/openscad-bridge-03"
+    },
+    "source": null,
+    "task_checksum": "aad0c744abaff29f9a1e44b4817dbe4f74ee7e4b6c5a7bbda3bb4c40fd6e1b90",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "tasks/openscad-bridge-03",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "openscad-bridge-03__fo7irSo",
+        "trials_dir": "jobs/regrade-fe-nop-1",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "nop",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "b1051411-aaff-4ab4-be97-5d94e5a89184",
+        "source_trial": {
+            "action": "regrade",
+            "type": "local",
+            "trial_id": "2e4af8a4-8563-494a-b78f-d57edad31f28",
+            "path": "/home/ahmad/code/engineering-agent-evals/experiments/framework-harbor/jobs/nop-1/openscad-bridge-03__g3XHkKZ"
+        }
+    },
+    "agent_info": {
+        "name": "nop",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": null,
+    "verifier_environment_mode": "separate",
+    "exception_info": {
+        "exception_type": "RegradeError",
+        "exception_message": "Task 'engineering-evals/openscad-bridge-03' cannot regrade source trial 'openscad-bridge-03__g3XHkKZ': /home/user/Desktop/optimized.stl: collection failed in the source trial; the record does not contain it; /home/user/Desktop/design_summary.json: collection failed in the source trial; the record does not contain it",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"<scratch>/venv/harbor/lib/python3.12/site-packages/harbor/trial/trial.py\", line 614, in run\n    await self._prepare()\n  File \"<scratch>/venv/harbor/lib/python3.12/site-packages/harbor/trial/regrade.py\", line 393, in _prepare\n    self._validate_regradable()\n  File \"<scratch>/venv/harbor/lib/python3.12/site-packages/harbor/trial/regrade.py\", line 427, in _validate_regradable\n    self._validate_artifact_coverage()\n  File \"<scratch>/venv/harbor/lib/python3.12/site-packages/harbor/trial/regrade.py\", line 472, in _validate_artifact_coverage\n    self._raise_artifact_coverage_error(problems)\n  File \"<scratch>/venv/harbor/lib/python3.12/site-packages/harbor/trial/regrade.py\", line 621, in _raise_artifact_coverage_error\n    raise RegradeError(\nharbor.trial.regrade.RegradeError: Task 'engineering-evals/openscad-bridge-03' cannot regrade source trial 'openscad-bridge-03__g3XHkKZ': /home/user/Desktop/optimized.stl: collection failed in the source trial; the record does not contain it; /home/user/Desktop/design_summary.json: collection failed in the source trial; the record does not contain it\n",
+        "occurred_at": "2026-12-07T10:43:12.714365Z",
+        "policy": {
+            "should_retry": false,
+            "should_grade": false,
+            "has_valid_reward": false
+        }
+    },
+    "started_at": "2026-12-07T10:43:12.689771Z",
+    "finished_at": "2026-12-07T10:43:12.714652Z",
+    "environment_setup": null,
+    "agent_setup": null,
+    "agent_execution": null,
+    "verifier": null,
+    "step_results": null,
+    "reward_valid": false
+}
