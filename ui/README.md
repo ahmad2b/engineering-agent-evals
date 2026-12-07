@@ -2,6 +2,8 @@
 
 A local, read-only engineering workspace for the problems in `problems/` and the run records in `runs/`.
 
+**Before changing the interface, read [DESIGN.md](DESIGN.md).** It records the design principles, visual identity and visualisation rules.
+
 ```bash
 cd ui && npm install && npm run dev      # http://localhost:3000
 ```
