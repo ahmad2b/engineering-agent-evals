@@ -74,6 +74,11 @@ for case in sorted(p for p in (problem / "controls").iterdir() if (p / "expected
                  "verdicts": got, "conflicts": conflicts})
     print(f"{'OK  ' if ok else 'MISS'} {case.name:24s} {'; '.join(mismatches) or ''}")
 
+# Coverage: every judged non-objective requirement should have at least one control expected to fail it.
+declared = json.loads((problem / "tests" / "requirements.json").read_text())["requirements"]
+failing = {k for c in (problem / "controls").glob("*/expected.json") for k, v in json.loads(c.read_text())["expect"].items() if v == "fail"}
+uncovered = [r["id"] for r in declared if r["kind"] != "objective" and r.get("measurable", True) and r["id"] not in failing]
+print("coverage:", "every judged requirement has a failing control" if not uncovered else f"no failing control for {uncovered}")
 results_path = problem / "controls" / "results.json"
 if only and results_path.exists():  # partial rerun: keep the other cases' latest results
     previous = {c["case"]: c for c in json.loads(results_path.read_text())["cases"]}
@@ -82,6 +87,6 @@ if only and results_path.exists():  # partial rerun: keep the other cases' lates
     all_ok = all(r["ok"] for r in rows)
 results_path.write_text(json.dumps({
     "problem": problem.name, "date_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-    "verifier_image_id": digest, "all_ok": all_ok, "cases": rows}, indent=2))
+    "verifier_image_id": digest, "all_ok": all_ok, "uncovered_requirements": uncovered, "cases": rows}, indent=2))
 print(f"{sum(r['ok'] for r in rows)}/{len(rows)} controls behaved as expected")
 sys.exit(0 if all_ok else 1)
