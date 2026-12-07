@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marked } from "marked";
 import { ArrowRight, GitBranchPlus, GitCompareArrows } from "lucide-react";
-import { allProblems, allTrials, getProblem, instruction, type Problem, type Trial } from "@/lib/repo";
-import { humanTitle, problemView, type Param, type ProblemView } from "@/lib/engineering";
-import { controlsSummary, duration, fileHref, fmtDate, outcome, rawHref, trialHref } from "@/lib/summary";
+import { allGradings, allProblems, allTrials, getProblem, instruction, type Problem, type Trial } from "@/lib/repo";
+import { humanTitle, problemView, quantitiesFor, type Param, type ProblemView } from "@/lib/engineering";
+import { contractLimitText, controlsSummary, duration, fileHref, fmtDate, outcome, rawHref, trialHref } from "@/lib/summary";
 import { Callout, Code, FileList, Kind, Origin, OutcomeLabel, SectionTitle, Verdict } from "@/components/evidence";
 import { buttonVariants } from "@/components/ui/button";
 import StlViewer from "@/components/stl-viewer";
@@ -25,8 +25,9 @@ export default async function ProblemPage({ params }: Props) {
   if (!p) notFound();
   const view = problemView(p);
   const derived = allProblems().filter((x) => x.parent === p.name);
-  const runs = allTrials().filter((t) => t.problem === p.name);
-  const graded = runs.filter((t) => t.grader);
+  // Gradings against this problem (including re-grades of runs of other versions), then launches that never got graded.
+  const graded = allGradings().filter((t) => t.problem === p.name);
+  const runs = [...graded, ...allTrials().filter((t) => !t.grader && t.problem === p.name)];
   const latest = graded[0];
   const stl = p.files.environment.find((f) => f.name.toLowerCase().endsWith(".stl"));
   const html = marked.parse(instruction(p.name), { async: false });
@@ -126,7 +127,7 @@ export default async function ProblemPage({ params }: Props) {
       <Runs runs={runs} p={p} />
 
       <SectionTitle id="files">Files & Provenance</SectionTitle>
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <div>
           <h3 className="mb-2 text-sm font-medium">Inputs <span className="font-normal text-muted-foreground">environment/</span></h3>
           <FileList files={p.files.environment} />
@@ -199,7 +200,7 @@ function LatestEvaluation({ p, view, latest, graded, failed }: { p: Problem; vie
     );
   }
   const g = latest.grader;
-  const qs = view?.quantities(g) ?? [];
+  const qs = quantitiesFor(view, g);
   return (
     <section aria-labelledby="latest" className="min-w-0 rounded-md border p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -210,6 +211,11 @@ function LatestEvaluation({ p, view, latest, graded, failed }: { p: Problem; vie
         </span>
       </div>
       <div className="mt-2"><OutcomeLabel o={outcome(latest)} className="text-base font-medium" /></div>
+      {latest.grading !== "verifier" ? (
+        <p className="mt-1 text-xs text-muted-foreground">
+          Re-graded (<span className="font-mono">{latest.grading}</span>) from a run of <span className="font-mono">{latest.taskProblem}</span>.
+        </p>
+      ) : null}
       <div className="mt-3"><RequirementStrip g={g} /></div>
       {qs.length ? (
         <div className="mt-5 space-y-5 border-t pt-4">
@@ -250,7 +256,7 @@ function Lineage({ p }: { p: Problem }) {
 function Requirements({ p }: { p: Problem }) {
   return (
     <>
-      <SectionTitle id="requirements" count={p.requirements?.length} aside={<>Declared in <Link href={fileHref(`problems/${p.name}/tests/grade.py`)} className="font-mono hover:underline">tests/grade.py</Link></>}>
+      <SectionTitle id="requirements" count={p.requirements?.length} aside={<>Declared in <Link href={fileHref(`problems/${p.name}/tests/requirements.json`)} className="font-mono hover:underline">tests/requirements.json</Link></>}>
         Requirements
       </SectionTitle>
       {p.requirements ? (
@@ -259,6 +265,7 @@ function Requirements({ p }: { p: Problem }) {
             <thead className="text-left text-xs text-muted-foreground">
               <tr className="border-b">
                 <th className="px-3 py-2 font-medium">Requirement</th>
+                <th className="px-3 py-2 font-medium">Limit</th>
                 <th className="px-3 py-2 font-medium">Kind</th>
                 <th className="px-3 py-2 font-medium">Origin</th>
                 <th className="px-3 py-2 font-medium">Tested by controls</th>
@@ -272,7 +279,13 @@ function Requirements({ p }: { p: Problem }) {
                     <td className="px-3 py-2">
                       <div className="font-mono text-xs text-muted-foreground">{r.id}</div>
                       <div className="text-pretty">{r.statement}</div>
+                      {r.depends_on?.length ? (
+                        <div className="mt-0.5 text-xs text-muted-foreground">
+                          Unmeasured unless <span className="font-mono">{r.depends_on.join(", ")}</span> pass{r.depends_on.length === 1 ? "es" : ""}
+                        </div>
+                      ) : null}
                     </td>
+                    <td className="px-3 py-2 font-mono text-xs whitespace-nowrap">{contractLimitText(r.limit) ?? <span className="font-sans text-muted-foreground">judged by statement</span>}</td>
                     <td className="px-3 py-2"><Kind k={r.kind} /></td>
                     <td className="px-3 py-2"><Origin o={r.origin} /></td>
                     <td className="px-3 py-2 text-xs">
@@ -291,7 +304,7 @@ function Requirements({ p }: { p: Problem }) {
           </table>
         </div>
       ) : (
-        <Callout>Could not read <Code>REQUIREMENTS</Code> from <Code>tests/grade.py</Code>. Open the grader to see what it checks.</Callout>
+        <Callout>This problem has no readable <Code>tests/requirements.json</Code>. Open the grader to see what it checks.</Callout>
       )}
       {p.notMeasured.length ? (
         <div className="mt-3 text-sm">
@@ -403,8 +416,11 @@ function Runs({ runs, p }: { runs: Trial[]; p: Problem }) {
             </thead>
             <tbody>
               {runs.map((t) => (
-                <tr key={t.dir} className="border-t hover:bg-muted/30">
-                  <td className="px-3 py-2"><Link href={trialHref(t)} className="font-mono text-[13px] hover:underline">{t.job}</Link></td>
+                <tr key={`${t.dir}:${t.grading}`} className="border-t hover:bg-muted/30">
+                  <td className="px-3 py-2">
+                    <Link href={trialHref(t)} className="font-mono text-[13px] hover:underline">{t.job}</Link>
+                    {t.grading && t.grading !== "verifier" ? <div className="text-xs text-muted-foreground">re-graded · <span className="font-mono">{t.grading}</span></div> : null}
+                  </td>
                   <td className="px-3 py-2">{t.agent} <span className="text-muted-foreground">{t.model}</span></td>
                   <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">{fmtDate(t.startedAt)}</td>
                   <td className="px-3 py-2 text-right font-mono text-xs tabular-nums">{duration(t.agentSeconds)}</td>
