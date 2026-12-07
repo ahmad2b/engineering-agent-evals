@@ -1,0 +1,6 @@
+{
+  "truth": "cavity ceiling at z=8: the lid cuts through the components",
+  "base": "../../solution/reference",
+  "expect": {"geometry_measured": "pass", "no_interference": "fail"},
+  "others": "any"
+}
