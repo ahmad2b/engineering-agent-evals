@@ -2,6 +2,30 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-07 — Pass 8: corrected assignment and system review
+
+**`sensor-pod-enclosure-corrected`** (parent `sensor-pod-enclosure`):
+- **Instruction:** states the handoff formats (map columns, parameter and aperture keys, export structure).
+- **Geometry graded independently of handoffs:** the FreeCAD stages use a trusted KiCad export (the validated reference handoff).
+- **The FreeCAD stage is split** into separate requirements: geometry measured, U1 clearance, side clearance, no interference, apertures, and report consistency.
+- **Controls 7/8:**
+  - New `handoff-format-only`: a broken map fails only `kicad_handoffs`; geometry still passes. This proves the decoupling.
+  - New `low-u1-clearance` documents a **known gap**: clearance is measured on the submitted FreeCAD assembly STEP. A SCAD/STL change that violates clearance isn't detected while the assembly is unchanged, because nothing checks that deliverables agree with each other.
+
+**Re-grading Codex's existing deliverables** (run `codex-fast-sensor-pod-enclosure-01`; Codex saw the original instruction):
+- **All four engineering requirements pass**, as measured by the evaluator's own FreeCAD checker against trusted inputs:
+  - U1 lid clearance 7.1 mm (≥ 4.2)
+  - side clearances 4.0 mm (≥ 4)
+  - interference 0
+  - J1 13.0 × 6.0 and J2 18.0 × 4.0 mm through-apertures, bounded and centred
+- **Fail:**
+  - three format requirements Codex was never told (map, parameters, report keys);
+  - `blender_review` ("enclosure geometry bounds mismatch"), not yet investigated.
+- **Unmeasured:** process and release.
+- The original grader reported this same submission as failing at the handoff stage, with all engineering unmeasured.
+
+**System review:** see [ARCHITECTURE.md](ARCHITECTURE.md): demonstrated gaps, deferred needs, what to standardise, and next steps.
+
 ## 2026-12-07 — Pass 7: a complete multi-tool assignment
 
 **Problem:** `sensor-pod-enclosure` is EngiWorld cross-software task-01. Starting from a KiCad board, a requirements JSON and a connector CSV, it takes the design through KiCad → OpenSCAD → FreeCAD → Blender to 17 deliverables. It was selected because it has a full reference solution (a positive control), runs on open tools, and has a sibling task with free tool choice.
