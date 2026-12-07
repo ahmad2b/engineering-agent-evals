@@ -2,10 +2,10 @@ COMMANDS
   error item: `[features].multi_agent` is deprecated. It still controls the V1 fallback. `[agents].enabled = false` disables subagent tools even when the model selects a suba
   error item: `[features].multi_agent` is deprecated. It still controls the V1 fallback. `[agents].enabled = false` disables subagent tools even when the model selects a suba
 - exit=0 :: /usr/bin/zsh -lc 'ls -la && cat constraints.json && cat starter.scad && file baseline.stl'
-  file_change: ['/home/ahmad/.ee-codex-pilot-gYvB/work/starter.scad']
-  file_change: ['/home/ahmad/.ee-codex-pilot-gYvB/work/optimized.scad', '/home/ahmad/.ee-codex-pilot-gYvB/work/starter.scad']
-- exit=0 :: /usr/bin/zsh -lc '/home/ahmad/.ee-codex-pilot-gYvB/tools/openscad --export-format binstl -o optimized.stl optimized.scad'
-- exit=1 :: /usr/bin/zsh -lc "/home/ahmad/.ee-codex-pilot-gYvB/tools/py/bin/python3 - <<'PY'
+  file_change: ['<pilot-workspace>/work/starter.scad']
+  file_change: ['<pilot-workspace>/work/optimized.scad', '<pilot-workspace>/work/starter.scad']
+- exit=0 :: /usr/bin/zsh -lc '<pilot-workspace>/tools/openscad --export-format binstl -o optimized.stl optimized.scad'
+- exit=1 :: /usr/bin/zsh -lc "<pilot-workspace>/tools/py/bin/python3 - <<'PY'
 import json
 from math import isclose
 from pathlib import Path
@@ -14,13 +14,13 @@ import numpy as np
 import trimesh
 
 spec = json.loads(Path(\"constraints.json\").read_t
-- exit=0 :: /usr/bin/zsh -lc "/home/ahmad/.ee-codex-pilot-gYvB/tools/py/bin/python3 - <<'PY'
+- exit=0 :: /usr/bin/zsh -lc "<pilot-workspace>/tools/py/bin/python3 - <<'PY'
 import trimesh
 import numpy as np
 m = trimesh.load_mesh(\"optimized.stl\")
 print(m.bounds, m.volume, m.is_watertight, m.is_winding_consistent)
 print(
-- exit=0 :: /usr/bin/zsh -lc "/home/ahmad/.ee-codex-pilot-gYvB/tools/py/bin/python3 - <<'PY'
+- exit=0 :: /usr/bin/zsh -lc "<pilot-workspace>/tools/py/bin/python3 - <<'PY'
 from collections import defaultdict
 import json
 from pathlib import Path
