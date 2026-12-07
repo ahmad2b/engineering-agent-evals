@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { CornerDownRight } from "lucide-react";
-import { allProblems, allTrials, families } from "@/lib/repo";
+import { allGradings, allProblems, allTrials, families } from "@/lib/repo";
 import { controlsSummary, outcome, trialHref } from "@/lib/summary";
 import { OutcomeLabel, Verdict } from "@/components/evidence";
 
 export default function ProblemsPage() {
   const problems = allProblems();
-  const trials = allTrials();
+  // Gradings count under the problem they were graded against; ungraded launches under their own problem.
+  const trials = [...allGradings(), ...allTrials().filter((t) => !t.grader)];
   const fams = families(problems);
 
   if (!problems.length) {
