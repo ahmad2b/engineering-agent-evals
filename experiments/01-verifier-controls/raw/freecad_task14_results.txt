@@ -1,0 +1,13 @@
+case                         truly correct  verifier         IoU  outcome
+reference_ground_truth       True           True          1.0000  ok
+independent_correct          True           True          1.0000  ok
+hole_d10_not_12              False          True          0.9949  FALSE ACCEPT
+hole_d11_not_12              False          True          0.9973  FALSE ACCEPT
+hole_shifted_3mm             False          True          0.9895  FALSE ACCEPT
+hole_blind_15mm              False          True          0.9947  FALSE ACCEPT
+no_hole                      False          False         0.9836  ok
+fillet_not_chamfer           False          True          0.9943  FALSE ACCEPT
+chamfer_3mm_not_4            False          True          0.9957  FALSE ACCEPT
+chamfer_2_of_4_edges         False          True          0.9942  FALSE ACCEPT
+no_chamfer                   False          False         0.9899  ok
+extra_hole_d6_in_right       False          True          0.9958  FALSE ACCEPT
