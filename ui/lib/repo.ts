@@ -15,15 +15,26 @@ const RUNS = path.join(ROOT, "runs");
 
 export type Verdict = "pass" | "fail" | "unmeasured" | "measured" | string;
 
-export type Requirement = { id: string; kind: string; statement: string; origin?: string };
+/** Structured limit (result contract v1). Objectives carry a direction instead of a threshold. */
+export type ContractLimit =
+  | { op: "<=" | ">=" | "<" | ">"; value: number; unit?: string; quantity?: string }
+  | { op: "between"; low: number; high: number; unit?: string; quantity?: string }
+  | { op: "within"; reference: string; tolerance: number; tolerance_kind: "relative" | "absolute"; unit?: string; quantity?: string }
+  | { op?: undefined; direction: "maximize" | "minimize"; quantity: string; unit?: string };
+
+export type Requirement = { id: string; kind: string; statement: string; origin?: string; limit?: ContractLimit; depends_on?: string[] };
+
+export type Reference = { id: string; quantity?: string; value: number; unit?: string; kind?: string; source?: string };
 
 export type Measurement = {
   id: string;
-  value?: unknown;
+  quantity?: string;
+  value?: unknown; // null when unmeasured (contract v1)
   unit?: string;
   instrument?: string;
   note?: string;
   status?: string;
+  reason?: string;
   [k: string]: unknown;
 };
 
@@ -33,21 +44,42 @@ export type VerdictRecord = {
   value?: number;
   unit?: string;
   basis?: string;
-  evidence?: string[];
+  evidence?: string[] | string | Record<string, unknown>; // shape varies by grader
   conflict?: boolean;
+  measurements?: string[]; // ids of the measurements that decided it (contract v1)
+  references?: string[];
+  conflict_with?: unknown;
   [k: string]: unknown;
 };
 
+/**
+ * A grader's result.json. Contract v1 records ("engineering-evals/result@1") carry structured limits, measurement
+ * quantities and references. Records written before the contract have no `contract` field: they are shown as recorded
+ * (legacy), never upgraded.
+ */
 export type GraderRecord = {
-  problem: string;
+  contract?: string;
+  problem: string | { name: string; version?: string };
   version?: string;
-  grader?: string;
+  grader?: string | { files_sha256?: string; evalkit?: string };
   requirements: Requirement[];
   measurements: Measurement[];
+  references?: Reference[];
   verdicts: VerdictRecord[];
   not_measured?: string[];
+  diagnostics?: Record<string, unknown>;
   [k: string]: unknown;
 };
+
+export const isContract = (g: GraderRecord | null | undefined) => typeof g?.contract === "string" && g.contract.startsWith("engineering-evals/result@");
+
+/** Problem name and version a record was graded against. */
+export function gradedAs(g: GraderRecord): { name: string; version?: string } {
+  return typeof g.problem === "string" ? { name: g.problem, version: g.version } : { name: g.problem?.name, version: g.problem?.version };
+}
+
+/** One grading of a trial: the verifier's own record, or a later re-grade written next to it (regrade-<label>/). */
+export type Grading = { id: string; rel: string; record: GraderRecord; problem: string; version?: string };
 
 export type ControlCase = {
   case: string;
@@ -71,7 +103,7 @@ export type Problem = {
   version: string;
   parent?: string;
   changes: string[];
-  requirements: Requirement[] | null; // declared in tests/grade.py; null if it could not be read
+  requirements: Requirement[] | null; // declared in tests/requirements.json; null if absent or unreadable
   notMeasured: string[];
   controlsRun: ControlsRun;
   controls: ControlCase[];
@@ -85,7 +117,10 @@ export type Trial = {
   job: string;
   trial: string;
   dir: string; // relative to ROOT
-  problem: string;
+  problem: string; // the problem this view of the trial is graded against
+  taskProblem: string; // the problem the agent was given
+  grading: string; // id of the grading shown as `grader`
+  gradings: Grading[];
   agent: string;
   agentVersion?: string;
   model?: string;
@@ -139,34 +174,11 @@ export function splitChanges(text?: string): string[] {
   return parts.length ? parts : [text];
 }
 
-/** Requirements and NOT_MEASURED as declared in tests/grade.py (plain tuples / strings). Best effort. */
-function parseGrader(src: string): { requirements: Requirement[] | null; notMeasured: string[] } {
-  const block = (name: string) => {
-    // One-line list first ("X = [...]"), else a multi-line list closed by "]" at the start of a line.
-    const one = src.match(new RegExp(`^${name}\\s*=\\s*\\[(.*)\\]\\s*$`, "m"));
-    if (one) return one[1];
-    const m = src.match(new RegExp(`^${name}\\s*=\\s*\\[\\s*$([\\s\\S]*?)^\\]`, "m"));
-    return m ? m[1] : null;
-  };
-  const str = String.raw`"((?:[^"\\]|\\.)*)"`;
-  const reqBlock = block("REQUIREMENTS");
-  let requirements: Requirement[] | null = null;
-  if (reqBlock) {
-    const tuple = new RegExp(String.raw`\(\s*${str}\s*,\s*${str}\s*,\s*${str}(?:\s*,\s*${str})?`, "g");
-    // Graders record origin "original" unless a requirement is introduced by a named change.
-    requirements = [...reqBlock.matchAll(tuple)].map((m) => ({ id: m[1], kind: m[2], statement: m[3], origin: m[4] ?? "original" }));
-    const origins = src.match(/^ORIGIN\s*=\s*\{([^}]*)\}/m);
-    if (origins) {
-      for (const m of origins[1].matchAll(new RegExp(`${str}\\s*:\\s*${str}`, "g"))) {
-        const r = requirements.find((x) => x.id === m[1]);
-        if (r) r.origin = m[2];
-      }
-    }
-    if (!requirements.length) requirements = null;
-  }
-  const nmBlock = block("NOT_MEASURED");
-  const notMeasured = nmBlock ? [...nmBlock.matchAll(new RegExp(str, "g"))].map((m) => m[1]) : [];
-  return { requirements, notMeasured };
+/** Requirements as declared in tests/requirements.json (contract requirements@1). */
+function readRequirements(dir: string): { requirements: Requirement[] | null; notMeasured: string[] } {
+  const d = readJson<any>(path.join(dir, "tests", "requirements.json"));
+  const reqs = Array.isArray(d?.requirements) ? (d.requirements as Requirement[]) : null;
+  return { requirements: reqs?.length ? reqs : null, notMeasured: Array.isArray(d?.not_measured) ? d.not_measured : [] };
 }
 
 // ---------- problems ----------
@@ -192,10 +204,7 @@ export function getProblem(name: string): Problem | null {
   const md: Record<string, string> = Object.fromEntries(
     Object.entries(toml.metadata ?? {}).map(([k, v]) => [k, String(v)]),
   );
-  const graderPath = path.join(dir, "tests", "grade.py");
-  const grader = fs.existsSync(graderPath)
-    ? parseGrader(fs.readFileSync(graderPath, "utf8"))
-    : { requirements: null, notMeasured: [] };
+  const grader = readRequirements(dir);
 
   const controlsDir = path.join(dir, "controls");
   const results = readJson<any>(path.join(controlsDir, "results.json"));
@@ -311,8 +320,20 @@ function readTrial(job: string, trial: string, notes: ReturnType<typeof runNotes
   const r = readJson<any>(path.join(dir, "result.json"));
   if (!r) return null;
   const problem = path.basename(r.task_id?.path ?? r.task_name ?? "unknown");
-  const g = readJson<GraderRecord>(path.join(dir, "verifier", "result.json"));
-  const grader = g && Array.isArray(g.verdicts) ? g : null;
+  // The verifier's record first, then re-grades in folder order. Each is kept exactly as written.
+  const gradings: Grading[] = [];
+  const addGrading = (id: string, file: string) => {
+    const g = readJson<GraderRecord>(file);
+    if (!g || !Array.isArray(g.verdicts) || !Array.isArray(g.requirements)) return;
+    g.measurements ??= [];
+    const as = gradedAs(g);
+    gradings.push({ id, rel: path.relative(ROOT, file), record: g, problem: as.name ?? problem, version: as.version });
+  };
+  addGrading("verifier", path.join(dir, "verifier", "result.json"));
+  for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (e.isDirectory() && e.name.startsWith("regrade-")) addGrading(e.name, path.join(dir, e.name, "result.json"));
+  }
+  const own = gradings.find((x) => x.id === "verifier");
 
   const envDir = path.join(PROBLEMS, problem, "environment");
   const ws = path.join(dir, "artifacts", "workspace");
@@ -339,6 +360,9 @@ function readTrial(job: string, trial: string, notes: ReturnType<typeof runNotes
     trial,
     dir: path.relative(ROOT, dir),
     problem,
+    taskProblem: problem,
+    grading: own ? "verifier" : "",
+    gradings,
     agent: r.agent_info?.name ?? r.config?.agent?.name ?? "unknown",
     agentVersion: r.agent_info?.version,
     model: r.config?.agent?.model_name ?? undefined,
@@ -355,7 +379,7 @@ function readTrial(job: string, trial: string, notes: ReturnType<typeof runNotes
         }
       : undefined,
     exception: ex ? { type: ex.exception_type, message: ex.exception_message } : undefined,
-    grader,
+    grader: own?.record ?? null,
     deliverables,
     agentLogs: listFiles(path.join(dir, "agent"), (rel) => rel.includes(`${path.sep}sessions${path.sep}`)).concat(
       listFiles(dir).filter((f) => f.name === "trial.log" || f.name === "exception.txt"),
@@ -381,8 +405,24 @@ export function allTrials(): Trial[] {
   return out.sort((a, b) => (b.startedAt ?? "").localeCompare(a.startedAt ?? ""));
 }
 
-export function getTrial(job: string, trial: string): Trial | null {
-  return allTrials().find((t) => t.job === job && t.trial === trial) ?? null;
+export function getTrial(job: string, trial: string, grading?: string): Trial | null {
+  const t = allTrials().find((x) => x.job === job && x.trial === trial) ?? null;
+  if (!t || !grading || grading === t.grading) return t;
+  const g = t.gradings.find((x) => x.id === grading);
+  return g ? asGraded(t, g) : null;
+}
+
+const asGraded = (t: Trial, g: Grading): Trial => ({ ...t, problem: g.problem, grading: g.id, grader: g.record });
+
+/**
+ * Every graded view of every trial: the verifier's record under the trial's own problem, plus each re-grade under
+ * the problem it was graded against (a re-grade may judge an old run against a corrected version).
+ */
+export function allGradings(): Trial[] {
+  return allTrials().flatMap((t) => [
+    ...(t.grader ? [t] : []),
+    ...t.gradings.filter((g) => g.id !== "verifier").map((g) => asGraded(t, g)),
+  ]);
 }
 
 // ---------- files ----------
