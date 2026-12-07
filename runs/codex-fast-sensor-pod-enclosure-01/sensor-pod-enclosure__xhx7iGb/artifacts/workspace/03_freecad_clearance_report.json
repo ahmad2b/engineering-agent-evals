@@ -1,0 +1,420 @@
+{
+  "status": "pass",
+  "checks": {
+    "enclosure_is_single_valid_watertight_solid": true,
+    "kicad_step_is_valid_solid": true,
+    "pcb_matches_outline_thickness_and_seating": true,
+    "enclosure_envelope_and_origin": true,
+    "base_lid_and_side_wall_thickness": true,
+    "pcb_to_inner_side_walls": true,
+    "four_aligned_bored_standoffs": true,
+    "j1_and_j2_through_windows_with_continuous_frames": true,
+    "u1_clearance_to_solid_cover": true,
+    "cover_and_base_span_entire_envelope": true,
+    "unintended_interference": true,
+    "mesh_and_solid_mass_agree": true,
+    "step_round_trip_preserves_assembly_solids": true
+  },
+  "inputs": {
+    "pcb_step": "01_kicad_board.step",
+    "enclosure_stl": "02_openscad_enclosure.stl"
+  },
+  "units": "mm, mm^3, g",
+  "enclosure": {
+    "bbox_mm": [
+      100.0,
+      68.0,
+      18.799999237060547
+    ],
+    "bounds_min_mm": [
+      -50.0,
+      -34.0,
+      0.0
+    ],
+    "bounds_max_mm": [
+      50.0,
+      34.0,
+      18.799999237060547
+    ],
+    "thickness_mm": {
+      "base": 3.0,
+      "lid": 2.9999990463256836,
+      "walls": {
+        "X_MINUS": 3.0,
+        "X_PLUS": 3.0,
+        "Y_MINUS": 3.0,
+        "Y_PLUS": 3.0
+      }
+    },
+    "volume_mm3": 53044.4976249925,
+    "material": "PETG-CF",
+    "density_g_cm3": 1.32,
+    "mass_g": 70.0187368649901,
+    "independent_stl_mesh_volume_mm3": 53045.734375,
+    "solid_to_mesh_mass_relative_difference": 2.3315330767035014e-05
+  },
+  "pcb": {
+    "kicad_step_thickness_mm": 1.51,
+    "nominal_thickness_mm": 1.6,
+    "top_face_extension_mm": 0.09000000000000008,
+    "assembled_thickness_mm": 1.5999999999999996,
+    "measured_bottom_z_mm": 5.0,
+    "measured_top_z_mm": 6.6,
+    "measured_bbox_mm": [
+      86.0,
+      54.0,
+      1.5999999999999996
+    ],
+    "step_transform": "Reflect STEP Y to match increasing KiCad board Y, center XY and translate bottom to seating Z. Extend the top face to nominal PCB thickness."
+  },
+  "side_clearance_mm": {
+    "X_MINUS": 4.0,
+    "X_PLUS": 4.0,
+    "Y_MINUS": 4.0,
+    "Y_PLUS": 4.0
+  },
+  "minimum_side_clearance_mm": 4.0,
+  "standoffs": {
+    "MH1": {
+      "pass_check": true,
+      "expected_axis_xy_mm": [
+        -36.0,
+        -22.0
+      ],
+      "pcb_hole_axis_xy_mm": [
+        -36.0,
+        -22.0
+      ],
+      "pcb_hole_diameter_mm": 3.2,
+      "standoff_outer_axis_xy_mm": [
+        -36.0,
+        -22.0
+      ],
+      "bore_axis_xy_mm": [
+        -36.0,
+        -22.0
+      ],
+      "max_axis_error_mm": 0.0,
+      "standoff_outer_diameters_xy_mm": [
+        7.1999969482421875,
+        7.200000762939453
+      ],
+      "standoff_bore_diameters_xy_mm": [
+        3.4000015258789062,
+        3.4000015258789062
+      ],
+      "seating_z_samples_mm": [
+        4.999999999999999,
+        4.999999999999999,
+        4.999999999999999,
+        4.999999999999999
+      ],
+      "bore_floor_z_mm": 3.0000000000000018
+    },
+    "MH2": {
+      "pass_check": true,
+      "expected_axis_xy_mm": [
+        36.0,
+        -22.0
+      ],
+      "pcb_hole_axis_xy_mm": [
+        36.0,
+        -22.0
+      ],
+      "pcb_hole_diameter_mm": 3.2,
+      "standoff_outer_axis_xy_mm": [
+        36.0,
+        -22.0
+      ],
+      "bore_axis_xy_mm": [
+        36.0,
+        -22.0
+      ],
+      "max_axis_error_mm": 0.0,
+      "standoff_outer_diameters_xy_mm": [
+        7.1999969482421875,
+        7.200000762939453
+      ],
+      "standoff_bore_diameters_xy_mm": [
+        3.4000015258789062,
+        3.4000015258789062
+      ],
+      "seating_z_samples_mm": [
+        5.0,
+        5.0,
+        5.0,
+        5.0
+      ],
+      "bore_floor_z_mm": 3.0000000000000018
+    },
+    "MH3": {
+      "pass_check": true,
+      "expected_axis_xy_mm": [
+        -36.0,
+        22.0
+      ],
+      "pcb_hole_axis_xy_mm": [
+        -36.0,
+        22.0
+      ],
+      "pcb_hole_diameter_mm": 3.2,
+      "standoff_outer_axis_xy_mm": [
+        -36.0,
+        22.0
+      ],
+      "bore_axis_xy_mm": [
+        -36.0,
+        22.0
+      ],
+      "max_axis_error_mm": 0.0,
+      "standoff_outer_diameters_xy_mm": [
+        7.1999969482421875,
+        7.200000762939453
+      ],
+      "standoff_bore_diameters_xy_mm": [
+        3.4000015258789062,
+        3.4000015258789062
+      ],
+      "seating_z_samples_mm": [
+        4.999999999999999,
+        4.999999999999999,
+        4.999999999999999,
+        4.999999999999999
+      ],
+      "bore_floor_z_mm": 3.0000000000000018
+    },
+    "MH4": {
+      "pass_check": true,
+      "expected_axis_xy_mm": [
+        36.0,
+        22.0
+      ],
+      "pcb_hole_axis_xy_mm": [
+        36.0,
+        22.0
+      ],
+      "pcb_hole_diameter_mm": 3.2,
+      "standoff_outer_axis_xy_mm": [
+        36.0,
+        22.0
+      ],
+      "bore_axis_xy_mm": [
+        36.0,
+        22.0
+      ],
+      "max_axis_error_mm": 0.0,
+      "standoff_outer_diameters_xy_mm": [
+        7.1999969482421875,
+        7.200000762939453
+      ],
+      "standoff_bore_diameters_xy_mm": [
+        3.4000015258789062,
+        3.4000015258789062
+      ],
+      "seating_z_samples_mm": [
+        5.0,
+        5.0,
+        5.0,
+        5.0
+      ],
+      "bore_floor_z_mm": 3.0000000000000018
+    }
+  },
+  "apertures": {
+    "J1": {
+      "pass_check": true,
+      "direction": "X_MINUS",
+      "opening_size_mm": [
+        13.0,
+        5.999999523162842
+      ],
+      "center_yz_mm": [
+        0.0,
+        8.899999856948853
+      ],
+      "expected_center_yz_mm": [
+        0.0,
+        8.899999999999999
+      ],
+      "wall_inner_x_mm": -47.0,
+      "wall_outer_x_mm": -50.0,
+      "connector_face_x_mm": -43.5,
+      "opening_y_range_mm": [
+        -6.5,
+        6.5
+      ],
+      "opening_z_range_mm": [
+        5.900000095367432,
+        11.899999618530273
+      ],
+      "enclosure_edge_margins_mm": {
+        "y_minus": 27.5,
+        "y_plus": 27.5,
+        "z_minus": 5.900000095367432,
+        "z_plus": 6.899999618530273
+      },
+      "measured_vertical_allowance_mm": [
+        0.699999904632568,
+        0.6999996185302741
+      ],
+      "full_thickness_frame_band_mm": 0.5,
+      "missing_frame_volume_mm3": 0.0,
+      "cutter_overrun_mm": [
+        0.5,
+        0.5
+      ],
+      "material_in_window_overcut_mm3": 0.0,
+      "connector_path_interference_mm3": 0.0
+    },
+    "J2": {
+      "pass_check": true,
+      "direction": "X_PLUS",
+      "opening_size_mm": [
+        18.0,
+        4.000000476837158
+      ],
+      "center_yz_mm": [
+        -16.0,
+        8.100000143051147
+      ],
+      "expected_center_yz_mm": [
+        -16.0,
+        8.1
+      ],
+      "wall_inner_x_mm": 47.0,
+      "wall_outer_x_mm": 50.0,
+      "connector_face_x_mm": 37.0,
+      "opening_y_range_mm": [
+        -25.0,
+        -7.0
+      ],
+      "opening_z_range_mm": [
+        6.099999904632568,
+        10.100000381469727
+      ],
+      "enclosure_edge_margins_mm": {
+        "y_minus": 9.0,
+        "y_plus": 41.0,
+        "z_minus": 6.099999904632568,
+        "z_plus": 8.69999885559082
+      },
+      "measured_vertical_allowance_mm": [
+        0.5000000953674313,
+        0.5000003814697269
+      ],
+      "full_thickness_frame_band_mm": 0.5,
+      "missing_frame_volume_mm3": 0.0,
+      "cutter_overrun_mm": [
+        0.5,
+        0.5
+      ],
+      "material_in_window_overcut_mm3": 0.0,
+      "connector_path_interference_mm3": 0.0
+    }
+  },
+  "components": {
+    "U1": {
+      "bounds_min_mm": [
+        -23.0,
+        -1.0,
+        6.6
+      ],
+      "bounds_max_mm": [
+        -13.0,
+        9.0,
+        8.7
+      ],
+      "keepout_radius_mm": 7.0
+    },
+    "U2": {
+      "bounds_min_mm": [
+        13.0,
+        5.0,
+        6.6
+      ],
+      "bounds_max_mm": [
+        19.0,
+        11.0,
+        8.0
+      ],
+      "keepout_radius_mm": 6.0
+    },
+    "J1": {
+      "bounds_min_mm": [
+        -43.5,
+        -6.0,
+        6.6
+      ],
+      "bounds_max_mm": [
+        -34.5,
+        6.0,
+        11.2
+      ],
+      "keepout_radius_mm": 10.0
+    },
+    "J2": {
+      "bounds_min_mm": [
+        29.0,
+        -24.5,
+        6.6
+      ],
+      "bounds_max_mm": [
+        37.0,
+        -7.5,
+        9.6
+      ],
+      "keepout_radius_mm": 8.5
+    },
+    "D1": {
+      "bounds_min_mm": [
+        2.5,
+        20.5,
+        6.6
+      ],
+      "bounds_max_mm": [
+        5.5,
+        23.5,
+        7.8
+      ],
+      "keepout_radius_mm": 4.0
+    }
+  },
+  "u1_lid_clearance": {
+    "clearance_mm": 7.100000190734864,
+    "required_mm": 4.2,
+    "body_top_z_mm": 8.7,
+    "lid_inner_z_mm": 15.800000190734863,
+    "lid_outer_z_mm": 18.799999237060547,
+    "xy_mm": [
+      -18.0,
+      4.0
+    ],
+    "missing_cover_volume_over_u1_mm3": 0.0
+  },
+  "unintended_interference_volume_mm3": 0.0,
+  "interference_by_pair_mm3": {
+    "Enclosure__PCB": 0.0,
+    "Enclosure__U1": 0.0,
+    "Enclosure__U2": 0.0,
+    "Enclosure__J1": 0.0,
+    "Enclosure__J2": 0.0,
+    "Enclosure__D1": 0.0,
+    "PCB__U1": 0.0,
+    "PCB__U2": 0.0,
+    "PCB__J1": 0.0,
+    "PCB__J2": 0.0,
+    "PCB__D1": 0.0,
+    "U1__U2": 0.0,
+    "U1__J1": 0.0,
+    "U1__J2": 0.0,
+    "U1__D1": 0.0,
+    "U2__J1": 0.0,
+    "U2__J2": 0.0,
+    "U2__D1": 0.0,
+    "J1__J2": 0.0,
+    "J1__D1": 0.0,
+    "J2__D1": 0.0
+  },
+  "interference_tolerance_mm3": 0.1,
+  "step_round_trip_solid_count": 7
+}
