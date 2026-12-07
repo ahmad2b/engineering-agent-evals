@@ -23,7 +23,7 @@ export function RequirementStrip({ g, href }: { g: GraderRecord; href?: (id: str
         {rows.map((r) => {
           const cell = (
             <span
-              className={cn("block h-4 w-5 rounded-[3px]", CELL[r.verdict ?? "unmeasured"] ?? "border", r.kind !== "gate" && r.kind !== "reporting" && "opacity-70", r.conflict && "ring-2 ring-fail ring-offset-1 ring-offset-background")}
+              className={cn("block h-4 w-5 rounded-[3px]", CELL[r.verdict ?? "unmeasured"] ?? "border", r.kind === "objective" && "opacity-70", r.conflict && "ring-2 ring-fail ring-offset-1 ring-offset-background")}
             />
           );
           const label = `${r.id} (${r.kind}): ${r.verdict ?? "no verdict"}${r.conflict ? ", instruments conflict" : ""}`;
