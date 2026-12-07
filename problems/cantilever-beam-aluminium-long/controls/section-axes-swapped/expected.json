@@ -1,0 +1,1 @@
+{"truth":"section entered as 8x12 instead of 12x8 (bending about the wrong axis); deck consistent with its own wrong answer","expect":{"tip_deflection":"fail","deck_reproduces":"pass"},"others":"any"}
