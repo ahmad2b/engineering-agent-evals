@@ -1,0 +1,1 @@
+{"problem": "cantilever-beam-sizing-verified", "summary": {"gate": {"pass": 7}, "reporting": {"pass": 4}}}
