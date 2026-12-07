@@ -9,9 +9,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 IMG=${IMG:-sensor-pod-enclosure-env:local}
 REF=solution/reference/02_openscad_enclosure.scad
+ONLY=${1:-}
 
 make() {  # name sed-expression truth expect-json
   local name=$1 expr=$2 truth=$3 expect=$4 d=controls/$1
+  if [[ -n "$ONLY" && "$ONLY" != "$name" ]]; then return; fi
   mkdir -p "$d"
   sed "$expr" "$REF" > "$d/02_openscad_enclosure.scad"
   cmp -s "$REF" "$d/02_openscad_enclosure.scad" && { echo "$name: edit did not apply"; exit 1; }
@@ -44,9 +46,9 @@ make low-u1-consistent 's/cavity = \[94.000, 62.000, 12.800\];/cavity = [94.000,
 make narrow-cavity 's/cavity = \[94.000, 62.000, 12.800\];/cavity = [90.000, 58.000, 12.800];/' \
   "cavity 4 mm narrower in X and Y (5 mm walls): PCB side clearance 2 mm" \
   '{"geometry_measured": "pass", "deliverables_consistent": "pass", "side_clearance": "fail"}'
-make lid-interference 's/cavity = \[94.000, 62.000, 12.800\];/cavity = [94.000, 62.000, 5.000];/' \
-  "cavity ceiling at z=8: the lid cuts through the components" \
-  '{"geometry_measured": "pass", "no_interference": "fail"}'
+make lid-interference '/^    shell();$/a\    translate([-19, 3, 7.7]) cube([2, 2, 8.6]); // Boss beneath lid, inside U1' \
+  "A local 2 mm square lid boss penetrates U1 by 1 mm while preserving the hollow enclosure." \
+  '{"openscad_reproducible": "pass", "geometry_measured": "pass", "deliverables_consistent": "pass", "no_interference": "fail"}'
 make j1-window-too-small 's/    cube(\[4.000, 13.000, 6.000\]);/    cube([4.000, 13.000, 4.600]);/' \
   "J1 window 4.6 mm high (the connector body height) instead of 6.0 mm (body + 2 x 0.7 mm margin)" \
   '{"geometry_measured": "pass", "deliverables_consistent": "pass", "apertures": "fail"}'
