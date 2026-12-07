@@ -1,0 +1,6 @@
+mesh size 2.0 mm
+design             nodes    tets  FE deflection mm  FE stiffness N/mm
+reference          91945   52091            0.0483             2071.3
+webs_5mm           94053   53763            0.0422             2372.1
+thin_web_ibeam     99147   54205            0.0873             1146.0
+tapered_end16      85040   51261            0.0489             2045.7
