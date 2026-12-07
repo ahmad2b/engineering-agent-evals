@@ -1,0 +1,8 @@
+{
+  "truth": "fails the stated min-I rule at the shallow ends",
+  "expect": {
+    "min_I": "fail",
+    "proxy_deflection": "fail"
+  },
+  "others": "any"
+}
