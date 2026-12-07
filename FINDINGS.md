@@ -2,6 +2,15 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-08 — Verified sizing and a same-harness model pilot
+
+- **Observed:** the two verified sizing versions passed 15/15 and 16/16 controls. Wrong load/material with matching displacement, off-grid section, inadequate mesh and inaccurate reported values were rejected. A valid alternate mesh passed standalone grading. The earlier sizing instructions and grader implementations remain available.
+- **Observed:** GPT-6.1 Sol and GPT-6.2 Sol both passed the corrected analysis baseline and both sizing regimes, using identical task and runtime fingerprints within each pair. The first completed comparison used one trial per cell. Full outcomes, conditions and the G3/G4 designs live in [GENERATION.md](GENERATION.md).
+- **Observed:** repeated Docker builds can produce distinct image IDs with the same layers and runtime defaults. Harbor Compose builds also vary the project label. Results retain actual IDs and compare equivalent runtime fingerprints. A partial-rerun check retained two equivalent executed controls while leaving six legacy cases outside current coverage.
+- **Observed:** the corrected bridge rerun passed 14/14 without changing bridge requirements or versions. Its earlier local result is retained at `controls/results-before-identity.json`.
+- **Observed:** the sensor-pod suites closed at 10/10 and 16/16. Initial Docker contention produced unmeasured checks and failed launches. Isolated reruns cleared the instrumentation mismatches. The remaining corrected interference case had a 0.769 fill ratio and never reached the interference check (maximum 0.65). A local lid boss restored the hollow enclosure and triggered the intended failure, with reproducibility and deliverable consistency passing. An empty assembly independently exercises the geometry measurement gate. The initial failed runs and the pre-repair report are retained alongside the current results. An earlier uncommitted 10/10 original-sensor report was observed and superseded during the concurrent rerun.
+- **Observed:** the G3 load candidates and G4 stale design were checked using the stress pilot's verifier image. At 40 N and 60 N the verified grid minima are 8.7 mm and 10.7 mm under the documented criteria. The stale 9.7 mm design at 60 N exceeds both limits. [Generation investigation](GENERATION.md)
+
 ## 2026-12-07 — Pass 9: consolidated foundation
 
 **Built:**
