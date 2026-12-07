@@ -2,62 +2,79 @@
 
 ## The idea
 
-How do we measure, and then keep improving, the intelligence behind an AI-native engineering system?
+How well can an intelligent system perform real engineering work, and how can we use that evidence to improve it over time?
 
-Take real engineering tasks with actual project files, written requirements and independently verifiable outcomes. Use the same tasks to evaluate different models, agents and execution strategies.
+Build a collection of engineering problems with requirements, project files, relevant context, constraints and independently verifiable acceptance criteria. A problem may be a single task or a complete assignment spanning multiple files, applications and external resources.
 
-Over time, verified executions could provide data for improving the system, developing reusable engineering skills and potentially fine-tuning specialised models.
+Give the same problem to different systems: a model API, a general-purpose agent, a specialised engineering agent, an AI employee or a multi-agent system. Evaluate the work they produce, regardless of how they operate internally.
 
-Rather than manually creating thousands of tasks, explore generating meaningful variations of existing tasks while retaining independently verifiable acceptance criteria.
+The problem set is independent of the system solving it. The evaluation starts with how engineering work is judged in practice, then extends to the additional capabilities and risks introduced by AI.
 
-The aim is a data foundation that helps engineering AI systems measure what they can do today and improve tomorrow.
+Over time, verified executions and meaningful task variations could form a growing data foundation for model selection, regression testing, reusable skills and potential future training.
 
 ## What we want to explore
 
-- **Model evaluation:** engineering knowledge, reasoning, planning and instruction following.
-- **Agent evaluation:** context selection, tool use, decision-making and task completion.
-- **Runtime evaluation:** execution reliability, authority, recovery and truthful outcome reporting.
-- **Engineering outcomes:** whether the resulting artifacts satisfy the actual requirements.
-- **Task generation:** meaningful variations with independently verifiable acceptance criteria.
-- **Learning data:** verified executions and labelled failures as potential training candidates.
+- **Engineering problem sets:** meaningful tasks and complete assignments with independently verifiable outcomes.
+- **Evaluation:** measuring engineering work and the capabilities of the systems performing it.
+- **Diagnosis:** understanding where, why and under what conditions systems succeed or fail.
+- **Task generation:** exploring how meaningful, verifiable variations can expand the problem set without manually authoring every task.
+- **Learning data:** accumulating verified executions and labelled failures that could support system improvement, reusable skills and future training.
 
-These are evaluation dimensions, not a prescribed system architecture. The aim is to understand what works, where failures occur and what can be improved, rather than reduce intelligence to a single score.
+These are research directions, not predetermined components or implementation commitments.
+
+## What we want to measure
+
+Start with the engineering assignment and ask what a good result would mean to the people commissioning, performing and reviewing the work. Then determine which measurements can be supported by evidence.
+
+| Perspective | Candidate evaluation dimensions |
+| --- | --- |
+| Engineering outcomes | Correctness, completeness, functional requirements, units, tolerances, constraints, relevant standards and fitness for the intended purpose. |
+| Quality of work | Deliverable usability, editability, consistency across artifacts, traceability, assumptions, documentation and ease of review or handover. |
+| Engineering judgment | Understanding requirements, identifying missing or conflicting information, choosing appropriate methods, communicating uncertainty and knowing when human review is required. |
+| Work execution | Time, cost, rework, human intervention and whether the work is completed within the authorised scope. |
+| Model and agent behaviour | Engineering knowledge, reasoning, instruction following, context selection, planning, tool use, coordination and adaptation to changes. |
+| Runtime reliability | Authority, state consistency, recovery, side effects and truthful reporting of outcomes. |
+| System improvement | Repeatability, regression, generalisation across task variations and diagnostic value of retained execution records. |
+
+These are candidate dimensions, not a universal rubric. Derive acceptance criteria from the specific task and established engineering practice. Distinguish mandatory requirements from quality and efficiency trade-offs. A critical failure must not be hidden by a high aggregate score. Where evidence is unavailable, report the dimension as unmeasured rather than inferring performance.
 
 ## Conceptual direction
 
 ```mermaid
 flowchart TD
-    A[Engineering workflows and source data] --> B[Reference tasks and requirements]
-    B --> C[Validated ground truth and independent checks]
+    A[Real engineering work and source data] --> B[Independent engineering problem set]
+    B --> C[Requirements, ground truth and validated checks]
     B --> D[Controlled task variations]
     C --> D
-    D --> E[Versioned evaluation cases]
-    E --> F[Model, agent and runtime experiments]
-    F --> G[Outputs, artifacts and execution traces]
-    C --> H[Independent evaluation]
+    B --> E[Versioned evaluation cases]
+    D --> E
+    E --> F[Model APIs, general agents, specialised agents and other systems]
+    F --> G[Deliverables, outcome reports and available execution evidence]
+    C --> H[Independent multidimensional evaluation]
     E --> H
     G --> H
     H --> I[Results, evidence and failure analysis]
     I --> J[Model selection, regression tests and system improvements]
     I --> K[Reviewed, permissioned learning candidates]
     K -.-> L[Potential reusable skills and future model training]
-    J --> M[Updated system]
+    J -.-> M[Improved systems, by their owners]
     L -.-> M
-    M --> F
+    M -.-> F
 ```
 
-This is an illustrative future direction, not a component list or implementation plan. Ground truth and grading criteria remain independent of the system being evaluated. Development tasks and held-out evaluations must be separated; held-out tasks, their derivatives and traces must not enter training or tuning. Evaluation should be repeated on genuinely unseen cases.
+This is an illustrative future direction, not a component list or implementation plan. The project produces evaluation evidence; system owners may use that evidence to improve their systems. Development tasks and held-out evaluations must be separated; held-out tasks, their derivatives and traces must not enter training or tuning. Improvements should be evaluated on genuinely unseen cases.
 
 ## Design principles
 
 1. **Ground truth before scale.** Start from engineering workflows, artifacts and documented requirements. One trustworthy task is worth more than thousands of questionable ones.
 2. **Verify independently and test the verifiers.** Inspect actual outcomes where possible. Demonstrate that checks accept valid results and reject meaningful invalid ones, including edge cases.
-3. **Measure requirements, not imitation.** Accept different solutions that satisfy the constraints. Distinguish artifact correctness from engineering acceptance or certification.
+3. **Measure requirements, not imitation.** Accept different solutions that satisfy the constraints. Ground the criteria in engineering practice and distinguish artifact correctness from engineering acceptance or certification. Record the basis of expert judgments or published reference rules when used.
 4. **Make failures informative.** Retain unsuccessful runs and distinguish model, context, agent, runtime and engineering failures where the evidence allows. Do not force attribution when causes are unclear.
-5. **Keep the approach portable.** Avoid unnecessary coupling to a model provider, agent framework or engineering application. Introduce abstractions only when a demonstrated need arises.
-6. **Preserve evidence and provenance.** Record sources, permissions, evaluation conditions, observed outcomes and limitations so results can be reproduced and interpreted.
+5. **Keep problems independent and comparisons fair.** Avoid unnecessary coupling to a model provider, agent framework or engineering application. Record available tools, context, permissions, budgets and human assistance. Compare like-for-like capability where possible, and distinguish controlled comparisons from end-to-end system performance.
+6. **Preserve evidence and provenance.** Record sources, permissions, evaluation conditions, observed outcomes and limitations so results can be reproduced and interpreted. Use repeated trials where appropriate and report variability rather than overinterpreting a single run.
 7. **Keep evaluation and learning separate.** Use only appropriate, permissioned records for potential training. Prevent leakage across task families and splits; do not assume synthetic data represents production engineering work.
-8. **Prefer demonstrated capability over theoretical coverage.** Distinguish what has been tested from what is hypothesised. Let experiments inform the architecture.
+8. **Extend rather than reinvent.** Investigate what existing benchmarks, datasets and evaluators already provide. Reuse them where appropriate and focus new work on demonstrated gaps.
+9. **Prefer demonstrated capability over theoretical coverage.** Distinguish what has been tested from what is hypothesised. Let experiments inform the architecture.
 
 ## Starting point
 
@@ -83,9 +100,10 @@ Naval engineering is a candidate, not a predetermined choice. Investigate existi
 
 Complete one small, reproducible engineering evaluation experiment end to end:
 
-- Establish a meaningful task and defensible ground truth.
-- Develop and validate independent evaluation methods.
-- Run controlled experiments and investigate task variations.
+- Establish a meaningful engineering problem, expected deliverables and defensible ground truth.
+- Identify the relevant engineering acceptance criteria and validate independent checks.
+- Run controlled experiments and compare observable performance across appropriate systems or configurations.
+- Investigate meaningful task variations where justified.
 - Retain actual outcomes, execution records, failures and limitations.
 
 The experiment should be useful on its own and provide evidence about whether and how to expand the approach. Do not build a general-purpose evaluation platform before establishing the value of the first experiment.
