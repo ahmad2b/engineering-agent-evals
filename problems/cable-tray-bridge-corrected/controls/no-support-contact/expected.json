@@ -1,0 +1,7 @@
+{
+  "truth": "base removed over the support zones",
+  "expect": {
+    "support_contact": "fail"
+  },
+  "others": "any"
+}
