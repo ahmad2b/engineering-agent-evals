@@ -1,0 +1,96 @@
+{
+  "contract": "engineering-evals/requirements@1",
+  "problem": {
+    "name": "sensor-pod-enclosure",
+    "version": "original"
+  },
+  "requirements": [
+    {
+      "id": "deliverables_present",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "All 17 required artifacts exist with plausible sizes",
+      "depends_on": []
+    },
+    {
+      "id": "board_preserved",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "01_kicad_board.kicad_pcb matches the trusted input board",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "kicad_handoffs",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "KiCad export JSON and mechanical map CSV are consistent with the board, requirements and connector CSV",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "openscad_parameters",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "OpenSCAD parameters (envelope, walls, seating, standoffs, apertures) derived correctly",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "kicad_reexport",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "KiCad re-exports the submitted board to STEP",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "openscad_reproducible",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Submitted SCAD re-renders to the submitted STL (same mesh metrics, expected envelope)",
+      "depends_on": [
+        "deliverables_present"
+      ]
+    },
+    {
+      "id": "freecad_geometry",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "FreeCAD geometry checks: walls, lid, standoffs, apertures, clearances (U1 >= 4.2 mm, side >= 4 mm), no interference; report matches geometry",
+      "depends_on": [
+        "kicad_handoffs",
+        "kicad_reexport",
+        "openscad_reproducible"
+      ]
+    },
+    {
+      "id": "blender_review",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Blender scene keeps real objects, marks apertures and U1 clearance with the warning material, and its render reproduces (similarity >= 0.95)",
+      "depends_on": [
+        "freecad_geometry"
+      ]
+    },
+    {
+      "id": "process_and_release",
+      "kind": "process",
+      "origin": "original",
+      "statement": "Prescribed process: KiCad->OpenSCAD->FreeCAD->Blender order, exact tool versions, logged commands with input/output hashes; release package lists all artifacts and reports pass only when checks pass",
+      "depends_on": [
+        "freecad_geometry",
+        "blender_review"
+      ]
+    }
+  ],
+  "not_measured": [
+    "structural or thermal adequacy of the enclosure (the task specifies geometry and clearances only)",
+    "manufacturability (draft angles, wall uniformity, printability)",
+    "whether the review render is useful to a human reviewer beyond the scripted scene checks"
+  ]
+}
