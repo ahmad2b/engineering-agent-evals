@@ -1,6 +1,6 @@
 // Pure helpers that summarise grader records for display. No aggregation into a single score:
 // a run's outcome is described by its gates, and an unmeasured gate is never counted as a pass.
-import type { GraderRecord, Problem, Requirement, Trial } from "./repo";
+import type { ContractLimit, GraderRecord, Problem, Requirement, Trial } from "./repo";
 
 export type Outcome =
   | { kind: "launch-failed"; label: string }
@@ -81,7 +81,9 @@ export function tokens(n?: number) {
   return String(n);
 }
 
-export const trialHref = (t: { job: string; trial: string }) => `/runs/${t.job}/${t.trial}`;
+/** A run page; a re-grade is addressed by its folder, e.g. ?grading=regrade-contract-v1. */
+export const trialHref = (t: { job: string; trial: string; grading?: string }) =>
+  `/runs/${t.job}/${t.trial}` + (t.grading && t.grading !== "verifier" ? `?grading=${encodeURIComponent(t.grading)}` : "");
 export const fileHref = (rel: string) => `/file?path=${encodeURIComponent(rel)}`;
 export const rawHref = (rel: string) => `/api/file?path=${encodeURIComponent(rel)}`;
 
@@ -96,4 +98,20 @@ export function controlsSummary(p: Problem) {
 export function fmtDate(iso?: string) {
   if (!iso) return "—";
   return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(iso)) + " UTC";
+}
+
+/** A declared limit as text: "≤ 0.03 mm", "52000–98000 mm^3", "within 2% of tip_reference", "maximize". */
+export function contractLimitText(l?: ContractLimit): string | null {
+  if (!l) return null;
+  const u = l.unit ? ` ${l.unit}` : "";
+  switch (l.op) {
+    case "<=": return `≤ ${l.value}${u}`;
+    case ">=": return `≥ ${l.value}${u}`;
+    case "<": return `< ${l.value}${u}`;
+    case ">": return `> ${l.value}${u}`;
+    case "between": return `${l.low}–${l.high}${u}`;
+    case "within":
+      return l.tolerance_kind === "relative" ? `within ${+(l.tolerance * 100).toPrecision(6)}% of ${l.reference}` : `within ± ${l.tolerance}${u} of ${l.reference}`;
+    default: return l.direction === "minimize" ? "minimize" : "maximize";
+  }
 }
