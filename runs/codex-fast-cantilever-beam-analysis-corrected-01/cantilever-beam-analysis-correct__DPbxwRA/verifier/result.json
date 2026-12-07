@@ -1,0 +1,103 @@
+{
+  "problem": "cantilever-beam-analysis-corrected",
+  "version": "corrected-1",
+  "grader": "tests/grade.py v1",
+  "requirements": [
+    {
+      "id": "deliverables",
+      "kind": "gate",
+      "statement": "beam.inp and summary.txt exist and are non-empty",
+      "origin": "original"
+    },
+    {
+      "id": "summary_format",
+      "kind": "reporting",
+      "statement": "summary.txt holds two numbers: tip_uy, max_stress",
+      "origin": "original"
+    },
+    {
+      "id": "tip_deflection",
+      "kind": "gate",
+      "statement": "Reported tip deflection within 2% of the physical cantilever's (-0.1910 mm)",
+      "origin": "correction-1"
+    },
+    {
+      "id": "root_stress",
+      "kind": "gate",
+      "statement": "Reported root extreme-fibre bending stress within 5% of 60 MPa",
+      "origin": "correction-2"
+    },
+    {
+      "id": "deck_reproduces",
+      "kind": "gate",
+      "statement": "Re-solving the submitted beam.inp gives the reported tip deflection within 1%",
+      "origin": "correction-3"
+    }
+  ],
+  "measurements": [
+    {
+      "id": "reported_tip_uy_mm",
+      "value": -0.190502,
+      "unit": "mm",
+      "instrument": "summary.txt"
+    },
+    {
+      "id": "reported_max_stress_mpa",
+      "value": 60.10081,
+      "unit": "MPa",
+      "instrument": "summary.txt"
+    },
+    {
+      "id": "deck_rerun",
+      "status": "measured",
+      "tip_node": 2,
+      "tip_uy_mm": -0.190502,
+      "max_abs_s11_mpa": 46.57492,
+      "instrument": "CalculiX re-solve of submitted beam.inp"
+    },
+    {
+      "id": "tip_reference_mm",
+      "value": -0.191,
+      "unit": "mm",
+      "instrument": "converged 40xB32 model; agrees with beam theory within 0.8%"
+    },
+    {
+      "id": "stress_reference_mpa",
+      "value": 60.0,
+      "unit": "MPa",
+      "instrument": "beam theory M*c/I"
+    }
+  ],
+  "verdicts": [
+    {
+      "requirement": "deliverables",
+      "verdict": "pass"
+    },
+    {
+      "requirement": "summary_format",
+      "verdict": "pass"
+    },
+    {
+      "requirement": "tip_deflection",
+      "verdict": "pass",
+      "relative_error": 0.002607329842931929
+    },
+    {
+      "requirement": "root_stress",
+      "verdict": "pass",
+      "relative_error": 0.0016801666666667122
+    },
+    {
+      "requirement": "deck_reproduces",
+      "verdict": "pass",
+      "relative_error": 0.0,
+      "deck_tip_error_vs_reference": 0.002607329842931929
+    }
+  ],
+  "not_measured": [
+    "whether beam.inp's inputs (geometry, material, loads) match the problem, beyond what its solution shows"
+  ],
+  "diagnostics": {
+    "original_checker_valid": false
+  }
+}
