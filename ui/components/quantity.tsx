@@ -16,17 +16,20 @@ const nf = (v: number, unit?: string) => {
 
 export function limitText(l: Limit | undefined, unit: string) {
   if (!l) return null;
-  if (l.kind === "max") return `≤ ${nf(l.value, unit)}`;
-  if (l.kind === "min") return `≥ ${nf(l.value, unit)}`;
+  if (l.kind === "max") return `${l.strict ? "<" : "≤"} ${nf(l.value, unit)}`;
+  if (l.kind === "min") return `${l.strict ? ">" : "≥"} ${nf(l.value, unit)}`;
   if (l.kind === "range") return `${nf(l.low)}–${nf(l.high, unit)}`;
-  return `${nf(l.target, unit)} ± ${nf(l.tolerance * 100)}%`;
+  return `${nf(l.target, unit)} ± ${l.absolute ? nf(l.tolerance, unit) : `${nf(l.tolerance * 100)}%`}`;
 }
+
+/** Half-width of a target's tolerance band, in the quantity's unit. */
+const halfBand = (l: Extract<Limit, { kind: "target" }>) => (l.absolute ? l.tolerance : Math.abs(l.target) * l.tolerance);
 
 /** Limits recorded with a run are shown plainly; limits read from the problem's current files say so. */
 export function LimitLabel({ l, unit }: { l: Limit; unit: string }) {
   const recorded = l.source === "recorded with the run";
   return (
-    <span className="font-mono text-xs text-muted-foreground" title={recorded ? "Limit as recorded with the run" : `Limit read from the current ${l.source}; not recorded with the run`}>
+    <span className="font-mono text-xs text-muted-foreground" title={recorded ? `Limit as recorded with the run${l.kind === "target" && l.reference ? ` (reference ${l.reference})` : ""}` : `Limit read from the current ${l.source}; not recorded with the run`}>
       {limitText(l, unit)}
       {recorded ? null : <span className="font-sans"> · from current files</span>}
     </span>
@@ -41,7 +44,7 @@ export function domainOf(qs: Quantity[]): Domain {
   const values = qs.flatMap((x) => x.readings.map((r) => r.value)).filter((v): v is number => v !== undefined);
   const l = q.limit;
   if (l?.kind === "target") {
-    const tol = Math.abs(l.target) * l.tolerance;
+    const tol = halfBand(l);
     const dev = Math.max(0, ...values.map((v) => Math.abs(v - l.target)));
     const w = Math.max(tol * 3, dev * 1.25, Math.abs(l.target) * 1e-6);
     return [l.target - w, l.target + w];
@@ -61,22 +64,23 @@ export function QuantityGauge({ q, domain, showHeader = true, axis = true, rowLa
         <div className="mb-1.5 flex flex-wrap items-baseline gap-x-3">
           <span className="text-sm font-medium">{q.label}</span>
           {l ? <LimitLabel l={l} unit={q.unit} /> : null}
-          {q.role === "objective" ? <span className="text-xs text-muted-foreground">objective · higher is better</span> : null}
+          {q.role === "objective" ? <span className="text-xs text-muted-foreground">objective · {q.direction === "minimize" ? "lower" : "higher"} is better</span> : null}
+          {q.note ? <span className="text-xs text-unmeasured">{q.note}</span> : null}
           {q.reference ? <span className="text-xs text-muted-foreground">· {q.reference.label} {nf(q.reference.value)} ({q.reference.instrument.toLowerCase()} only)</span> : null}
         </div>
       ) : null}
       <div className="space-y-1">
         {q.readings.map((r, i) => (
           <div key={i} className="grid grid-cols-[minmax(0,5rem)_minmax(0,1fr)_9.5rem] sm:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_13rem] items-center gap-x-3">
-            <span className="truncate text-xs text-muted-foreground" title={r.instrument}>
-              {rowLabel ? rowLabel(r) : r.instrument}
+            <span className="truncate text-xs text-muted-foreground" title={r.label ? `${r.label} · ${r.instrument}` : r.instrument}>
+              {rowLabel ? rowLabel(r) : (r.label ?? r.instrument)}
             </span>
             <Track q={q} r={r} pct={pct} />
             <span className="flex min-w-0 items-center justify-end gap-2">
               {r.value !== undefined ? (
                 <span className={cn("font-mono text-xs whitespace-nowrap tabular-nums", r.requirement ? "text-foreground" : "text-muted-foreground")}>
                   {nf(r.value)}
-                  {l?.kind === "target" ? <span className="hidden text-muted-foreground sm:inline"> ({signedPct(r.value / l.target - 1)})</span> : null}
+                  {l?.kind === "target" && !l.absolute && l.target !== 0 ? <span className="hidden text-muted-foreground sm:inline"> ({signedPct(r.value / l.target - 1)})</span> : null}
                   {q.role === "objective" && q.reference?.instrument === r.instrument ? <span className="hidden text-muted-foreground sm:inline"> ({nf(r.value / q.reference.value)}×)</span> : null}
                 </span>
               ) : null}
@@ -113,7 +117,7 @@ function Track({ q, r, pct }: { q: Quantity; r: Reading; pct: (v: number) => num
     <div className="relative h-5 rounded-sm bg-muted/70">
       {l?.kind === "range" ? <div className="absolute inset-y-0 bg-pass/10" style={{ left: `${pct(l.low)}%`, width: `${pct(l.high) - pct(l.low)}%` }} /> : null}
       {l?.kind === "target" ? (
-        <div className="absolute inset-y-0 bg-pass/10" style={{ left: `${pct(l.target - Math.abs(l.target) * l.tolerance)}%`, width: `${pct(l.target + Math.abs(l.target) * l.tolerance) - pct(l.target - Math.abs(l.target) * l.tolerance)}%` }} />
+        <div className="absolute inset-y-0 bg-pass/10" style={{ left: `${pct(l.target - halfBand(l))}%`, width: `${pct(l.target + halfBand(l)) - pct(l.target - halfBand(l))}%` }} />
       ) : null}
       {l?.kind === "target" ? (
         <div className={cn("absolute top-0.5 bottom-0.5 w-1 -translate-x-1/2 rounded-full", tone)} style={{ left: `${pct(r.value)}%` }} />
