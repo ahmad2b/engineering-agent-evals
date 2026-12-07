@@ -1,0 +1,258 @@
+{
+  "problem": "cable-tray-bridge-corrected",
+  "date_utc": "2026-12-07T12:58:16Z",
+  "verifier_image_id": "sha256:3e392ca5a93f31738006764acca64ba652b9aa99b070e418fa811be589a32522",
+  "all_ok": true,
+  "cases": [
+    {
+      "case": "disconnected-sections",
+      "truth": "no base: sections between ties fall apart",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "fail",
+        "volume_range": "pass",
+        "support_contact": "fail",
+        "load_patches": "pass",
+        "connected_sections": "fail",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "physical_deflection": "fail",
+        "physical_stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "envelope-z",
+      "truth": "exceeds z=45",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "fail",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "pass",
+        "proxy_deflection": "pass",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "physical_deflection": "fail",
+        "physical_stiffness_per_volume": "measured"
+      },
+      "conflicts": [
+        "physical_deflection"
+      ]
+    },
+    {
+      "case": "load-patch-low",
+      "truth": "top below z=40 at the load patches",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "fail",
+        "connected_sections": "pass",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "physical_deflection": "unmeasured",
+        "physical_stiffness_per_volume": "unmeasured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "low-I",
+      "truth": "webs only 20 mm tall",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "fail",
+        "connected_sections": "pass",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "physical_deflection": "unmeasured",
+        "physical_stiffness_per_volume": "unmeasured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "no-support-contact",
+      "truth": "base removed over the support zones",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "fail",
+        "load_patches": "pass",
+        "connected_sections": "fail",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "physical_deflection": "unmeasured",
+        "physical_stiffness_per_volume": "unmeasured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "reference",
+      "truth": "meets all original gates; FE mid-span deflection about 0.040 mm > 0.03",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "pass",
+        "proxy_deflection": "pass",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "physical_deflection": "fail",
+        "physical_stiffness_per_volume": "measured"
+      },
+      "conflicts": [
+        "physical_deflection"
+      ]
+    },
+    {
+      "case": "tapered-webs",
+      "truth": "fails the stated min-I rule at the shallow ends",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "fail",
+        "proxy_deflection": "fail",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "physical_deflection": "fail",
+        "physical_stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "thin-web-ibeam",
+      "truth": "physically far too flexible",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "pass",
+        "proxy_deflection": "pass",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "physical_deflection": "fail",
+        "physical_stiffness_per_volume": "measured"
+      },
+      "conflicts": [
+        "physical_deflection"
+      ]
+    },
+    {
+      "case": "three-webs-feasible",
+      "truth": "valid; FE mid-span deflection about 0.028 mm",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "pass",
+        "proxy_deflection": "pass",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "physical_deflection": "pass",
+        "physical_stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "volume-over",
+      "truth": "volume above 98000 mm^3",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "fail",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "pass",
+        "proxy_deflection": "pass",
+        "proxy_stress": "pass",
+        "summary_file": "pass",
+        "physical_deflection": "pass",
+        "physical_stiffness_per_volume": "measured"
+      },
+      "conflicts": []
+    },
+    {
+      "case": "wrong-token",
+      "truth": "reference geometry (FE about 0.040 mm, fails correction 2) with the wrong token",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "solid": "pass",
+        "envelope": "pass",
+        "min_spans": "pass",
+        "volume_range": "pass",
+        "support_contact": "pass",
+        "load_patches": "pass",
+        "connected_sections": "pass",
+        "min_I": "pass",
+        "proxy_deflection": "pass",
+        "proxy_stress": "pass",
+        "summary_file": "fail",
+        "physical_deflection": "fail",
+        "physical_stiffness_per_volume": "measured"
+      },
+      "conflicts": [
+        "physical_deflection"
+      ]
+    }
+  ]
+}
