@@ -1,0 +1,8 @@
+{
+  "truth": "SCAD cavity enlarged to 95 x 63 mm (2.5 mm walls) but the STL is still the 3 mm reference: the STL wasn't rendered from the submitted source",
+  "base": "../../solution/reference",
+  "expect": {
+    "openscad_reproducible": "fail"
+  },
+  "others": "any"
+}
