@@ -1,6 +1,6 @@
 # M1b-1: Development journey (starter collection, agent route, CI gate)
 
-**Status:** ready · **Branch:** `codex/M1b-1` · **Owns:** `scripts/collection.py`, `collections/`, `examples/ci/`, `tests/` (new foundation test suite) · **Reads:** everything else (see [specs/README.md](README.md) for frozen paths and rules)
+**Status:** implemented · **Branch:** `codex/M1b-1` · **Owns:** `scripts/collection.py`, `collections/`, `examples/ci/`, `tests/` (new foundation test suite) · **Reads:** everything else (see [specs/README.md](README.md) for frozen paths and rules)
 
 ## Objective
 
@@ -96,3 +96,27 @@ Teams adopt evaluation that fits their release workflow. The gate must not misle
 - That a collection manifest plus a run directory is enough structure, with no index or database.
 - That per-requirement verdict changes are the right regression unit. Consider whether measured quantities (for example a reported stress) also need trend reporting, and how to do that without implying a pass.
 - That "no output" should be graded as empty work rather than as a separate state.
+
+## Implementation report
+
+Implemented on `codex/M1b-1` from `b7d6fd9`. The collection CLI validates manifest entries, preserves completed rows when an evaluation fails, and reserves each run directory before grading. Report and compare consume the saved run and result records. The starter manifest and ten successful evaluations are under [collections/starter](../collections/starter/README.md). The provider-neutral gate, rehearsal and GitHub Actions example are under [examples/ci](../examples/ci/README.md).
+
+### Acceptance evidence
+
+| # | Status | Observed |
+| --- | --- | --- |
+| 1 | Met | `python3 scripts/check_controls.py problems/cantilever-beam-load-revision` passed 19/19 with full failing coverage. `python3 scripts/collection.py check collections/starter/collection.json` reported seven `qualified-instance` entries and `beam-sizing-55n` as `within-qualified-range`. |
+| 2 | Met | Replayed five saved Harbor submissions for each model through `outputs-from-harbor` and `evaluate`. All ten result contracts validated. Work and trajectory digests matched all ten source trees. Conditions came from the Harbor configs and execution records, with the Standard configuration checked against its stored digest. Both reports show five `gates-passed` entries and three `no-output` entries, with counts by tag. |
+| 3 | Met | Running `compare` with `collections/starter/comparison-policy.json` yielded policy `PASS`, five comparable entries and 57 unchanged verdicts. Model was the only differing condition. Unit tests cover evaluator, runtime, instance, requirement and qualification changes, as well as missing or differing must-match conditions. Changed identities block verdict classification. |
+| 4 | Met | `EVALS_DOCKER_TEST=1 python3 -m unittest tests.test_collection.DockerJourneyTest` executed check, evaluate, report and compare in a private temporary collection using the foundation's problem by path. Git status was identical before and after. The upgrade rehearsal belongs to integration. |
+| 5 | Met locally | The Docker rehearsal returned 0 for identical work and 1 for the seeded failure. The recorded gate transitions were `stress_limit` and `near_minimal`, both pass to fail. The GitHub Actions example was reviewed against [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) and has not run on GitHub. |
+| 6 | Met | `python3 -m unittest` passed 10 fast tests without Docker and skipped the opt-in test. |
+| 7 | Met | Fixture reports distinguish unmeasured gates, pending evaluations, infrastructure failures and absent outputs. Markdown displays qualification and separates gate, reporting and process counts. Aggregation counts entry outcomes per tag and uses no average. |
+
+### Decisions and limitations
+
+- **Absence is a separate state.** A missing `work/` directory records `no-output` without invoking Docker. Qualification for that entry is `not-checked` in the run report. `check` reports the collection's qualification independently. An explicitly empty directory is graded. The strict CI policy fails on missing and new entries and on entries with no output. The replay policy permits the three entries without output in both runs.
+- **Compare checks evidence compatibility before verdict changes.** It requires the same evaluator and entry, problem package, effective instance, verifier runtime and qualification status. The runtime fingerprint retains actual image identity in the result and ignores Docker Compose's project label for equivalence. A must-match setting that is absent or unequal prevents classification even under a permissive policy. Fail to unmeasured is a visible change. Pass to unmeasured fails the default policy as lost evidence. A historical collection run lacking a verifier runtime fingerprint needs a new evaluation to support like-for-like comparison.
+- **One run stores one trial per entry.** The pilot uses one trial per model and task. Use separate run IDs for repeats until adopters need variation reporting. Per-requirement verdicts are a usable release gate. Quantitative trends may later help diagnose shrinking margins where units, definitions and instruments agree.
+- **Collection storage stayed file-based.** Comparison JSON is opt-in through `--out` and stored outside both runs. Runtime build or invocation failures produce individual error records and a failing command; interrupted entries remain pending. The frozen build client still has shared Docker tags, so simultaneous builders for identically named but different packages can contend. The collection validates the returned identity before trusting the result.
+- The replay uses the existing public-development Harbor outputs. It made no model calls and shows no verdict difference across these recorded submissions. The outsider walkthrough, upgrade rehearsal, authoring rehearsal and release licensing remain integration work. No frozen implementation, shared document, or parallel workstream was changed. The load-revision qualification record is the only problem-file change, as requested in scope.
