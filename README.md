@@ -141,6 +141,9 @@ Think from first principles. Challenge assumptions, investigate existing solutio
 | `cantilever-beam-sizing-stress` | cantilever-beam-analysis | First sizing task, stress governs | `cantilever-beam-analysis-corrected` |
 | `cantilever-beam-sizing-verified` | cantilever-beam-analysis | Verifies model inputs, discretisation and reports | `cantilever-beam-sizing` |
 | `cantilever-beam-sizing-stress-verified` | cantilever-beam-analysis | Same verifier, tighter stress limit | `cantilever-beam-sizing-stress` |
+| `cantilever-beam-release-complete` | cantilever-beam-analysis | Sizing at 40 N with a release decision; every input given | `cantilever-beam-sizing-stress-verified` |
+| `cantilever-beam-release-missing-load` | cantilever-beam-analysis | Same instruction without the tip load; the design must stay unresolved | `cantilever-beam-release-complete` |
+| `cantilever-beam-load-revision` | cantilever-beam-analysis | Revise a released 50 N package for 60 N across model, summary and handoff | `cantilever-beam-sizing-stress-verified` |
 
 ## Workflow from a clean checkout
 
@@ -166,3 +169,4 @@ Authoring and extending:
 - **New problem:** copy a problem folder. Declare requirements in `tests/requirements.json`, state every machine-read deliverable format in `instruction.md`, keep grading inputs in `tests/` (trusted), add controls (at least one valid, one invalid per gate, and one format-only), then run `scripts/sync_shared.py` and `scripts/check_controls.py`.
 - **New variation of the beam family:** `python3 problems/cantilever-beam-analysis-corrected/make_variant.py <name> key=value ...`, then add controls and validate them.
 - **New sizing problem:** use `make_sizing.py` in the corrected beam-analysis folder, followed by `make_sizing_controls.py` and a full control run. The verified siblings show the supported deck format.
+- **Missing-input pair or revision problem:** `make_release.py <complete> <missing>` and `make_revision.py <name>` in the same folder generate the problems and their controls; run `check_controls.py` on each.
