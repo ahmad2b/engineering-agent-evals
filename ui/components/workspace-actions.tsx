@@ -41,8 +41,8 @@ export function stageOf(job: Job, log: string) {
   return "running";
 }
 
-export function JobLog({ log }: { log: string }) {
-  return <details className="mt-3 rounded-md border" open>
+export function JobLog({ log, open = true }: { log: string; open?: boolean }) {
+  return <details className="mt-3 rounded-md border" open={open}>
     <summary className="cursor-pointer px-3 py-2 text-sm text-muted-foreground">Log</summary>
     <pre className="max-h-96 overflow-auto border-t px-3 py-2 font-mono text-xs whitespace-pre-wrap break-all">{log || "No output yet."}</pre>
   </details>;

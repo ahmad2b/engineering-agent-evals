@@ -4,7 +4,7 @@ import { ResultEvidence, reviewLink } from "@/components/workspace-evidence";
 import { gradedAs } from "@/lib/repo";
 import { queryValue, resultFromRef, workspaceHref, type WorkspaceParams } from "@/lib/workspace";
 
-export const metadata = { title: "Evaluation Result" };
+export const metadata = { title: "Evaluation result" };
 
 export default async function ResultPage({ searchParams }: { searchParams: WorkspaceParams }) {
   const query = await searchParams;

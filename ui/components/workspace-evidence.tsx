@@ -4,7 +4,8 @@ import { QuantityGauge } from "@/components/quantity";
 import { RequirementStrip } from "@/components/requirement-strip";
 import { contractQuantities } from "@/lib/engineering";
 import { isContract, type GraderRecord } from "@/lib/repo";
-import { fileHref, fmt, fmtDate } from "@/lib/summary";
+import { contractLimitText, fileHref, fmt, fmtDate } from "@/lib/summary";
+import { QUALIFICATION_HELP, qualificationWords } from "@/lib/words";
 import { evaluationOf, type ControlRecord, type Evaluation } from "@/lib/workspace";
 
 export const reviewLink = "text-sm underline decoration-border underline-offset-4 hover:decoration-current";
@@ -39,7 +40,7 @@ export function EvidenceFields({ values }: { values: Record<string, unknown> }) 
 export function QualificationRecord({ record }: { record: ControlRecord | null }) {
   const instances = Array.isArray(record?.instances) ? record.instances : [];
   return <>
-    <SectionTitle id="qualification" count={instances.length}>Tested Instances</SectionTitle>
+    <SectionTitle id="qualification" count={instances.length}>Tested instances</SectionTitle>
     {instances.length ? <>
       <p className="mb-3 max-w-[90ch] text-sm text-muted-foreground">Each instance is one set of inputs the evaluator was qualified on · recorded {fmtDate(record?.date_utc)}. Other inputs may fall within the tested range without an exact control suite.</p>
       <EvidenceTable headers={["Instance", "Inputs", "Control cases", "Outcome"]}>
@@ -77,7 +78,8 @@ function EvaluationTrust({ evaluation, result }: { evaluation: Evaluation; resul
       </div>
       <div className="min-w-0">
         <h3 className="text-sm font-medium">Qualification</h3>
-        <p className="mt-1 font-mono text-sm">{q?.status ?? "Not recorded"}</p>
+        <p className="mt-1 text-sm" title={q?.status}>{qualificationWords(q?.status)}</p>
+        {q?.status && QUALIFICATION_HELP[q.status] ? <p className="mt-0.5 text-xs text-muted-foreground">{QUALIFICATION_HELP[q.status]}</p> : null}
         {q?.basis ? <p className="mt-1 text-sm text-muted-foreground">{q.basis}</p> : null}
         {q?.record ? <p className="mt-2 text-xs text-muted-foreground">{q.record.qualified_instances ?? "—"} qualified instances · {q.record.cases ?? "—"} controls · {fmtDate(q.record.record_date_utc)}</p> : null}
         {ranges.length ? <div className="mt-3">
@@ -89,7 +91,7 @@ function EvaluationTrust({ evaluation, result }: { evaluation: Evaluation; resul
     <SectionTitle id="identities">Work and Evidence Identity</SectionTitle>
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="min-w-0">
-        <h3 className="text-sm font-medium">Submitted Work</h3>
+        <h3 className="text-sm font-medium">Submitted work</h3>
         <EvidenceFields values={{ "Work SHA-256": evaluation.work?.sha256, Files: evaluation.work?.files, Bytes: evaluation.work?.bytes }} />
       </div>
       <div className="min-w-0">
@@ -115,9 +117,56 @@ function EvaluationTrust({ evaluation, result }: { evaluation: Evaluation; resul
 export function headline(g: GraderRecord) {
   const kinds = new Map(g.requirements.map((r) => [r.id, r.kind]));
   const gates = g.verdicts.filter((v) => kinds.get(v.requirement) === "gate");
-  if (gates.some((v) => v.verdict === "fail")) return "Does not meet the stated requirements: at least one gate failed.";
-  if (gates.some((v) => v.verdict === "unmeasured")) return "Not established: no gate failed, but at least one gate could not be measured.";
-  return "Meets every stated gate requirement that this evaluator checks.";
+  if (gates.some((v) => v.verdict === "fail")) return "Does not meet its requirements: a must-pass check failed.";
+  if (gates.some((v) => v.verdict === "unmeasured")) return "Not established: no must-pass check failed, but at least one could not be measured.";
+  return "Meets every must-pass requirement this evaluator checks.";
+}
+
+/**
+ * The overall reading, then what failed, by how much: each failed or unmeasured must-pass check with its measured value,
+ * limit and instrument, all from the record. Nothing is computed beyond counting verdicts.
+ */
+export function ResultSummary({ g }: { g: GraderRecord }) {
+  const kinds = new Map(g.requirements.map((r) => [r.id, r]));
+  const gates = g.verdicts.filter((v) => kinds.get(v.requirement)?.kind === "gate");
+  const failed = gates.filter((v) => v.verdict === "fail");
+  const unmeasured = gates.filter((v) => v.verdict !== "fail" && v.verdict !== "pass");
+  const passed = gates.length - failed.length - unmeasured.length;
+  const quantities = isContract(g) ? contractQuantities(g) : [];
+  const line = (requirement: string) => {
+    const r = kinds.get(requirement);
+    const q = quantities.find((x) => x.id.split("|")[0] === requirement);
+    const reading = q?.readings.find((x) => x.requirement === requirement && x.value !== undefined);
+    return { label: q?.label ?? r?.statement ?? requirement, statement: r?.statement, value: reading?.value !== undefined ? `${fmt(reading.value)} ${q?.unit ?? ""}`.trim() : null,
+      limit: contractLimitText(r?.limit), instrument: reading?.instrument };
+  };
+  const tone = failed.length ? "border-l-fail" : unmeasured.length ? "border-l-unmeasured" : "border-l-pass";
+  return (
+    <section aria-label="Summary" className={`rounded-md border border-l-4 ${tone} p-4`}>
+      <p className="text-base font-semibold">{headline(g)}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{passed} of {gates.length} must-pass checks pass{failed.length ? ` · ${failed.length} fail` : ""}{unmeasured.length ? ` · ${unmeasured.length} could not be measured` : ""}.</p>
+      {failed.length || unmeasured.length ? (
+        <ul className="mt-3 space-y-2">
+          {[...failed, ...unmeasured].map((v) => {
+            const x = line(v.requirement);
+            return (
+              <li key={v.requirement} className="grid gap-x-3 gap-y-0.5 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
+                <Verdict v={v.verdict} className="justify-self-start" />
+                <div className="min-w-0">
+                  <span className="font-medium">{x.label}</span>
+                  {x.value ? <span className="font-mono tabular-nums"> {x.value}</span> : null}
+                  {x.limit ? <span className="text-muted-foreground"> · limit <span className="font-mono">{x.limit}</span></span> : null}
+                  {x.instrument ? <span className="text-muted-foreground"> · {x.instrument}</span> : null}
+                  {x.statement && x.statement !== x.label ? <div className="text-xs text-muted-foreground">{x.statement}</div> : null}
+                  {!x.value && v.basis ? <div className="text-xs text-muted-foreground">{v.basis}</div> : null}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </section>
+  );
 }
 
 export function ResultEvidence({ result: g, file }: { result: GraderRecord; file: string }) {
@@ -125,14 +174,14 @@ export function ResultEvidence({ result: g, file }: { result: GraderRecord; file
   const quantities = isContract(g) ? contractQuantities(g) : [];
   const verdicts = new Map(g.verdicts.map((v) => [v.requirement, v]));
   return <>
-    <div className="mt-4 grid gap-6 lg:grid-cols-2">
+    <div className="mt-4"><ResultSummary g={g} /></div>
+    <div className="mt-6 grid gap-6 lg:grid-cols-2">
       <div className="min-w-0">
-        <p className="mb-3 text-sm font-medium">{headline(g)}</p>
-        <h2 className="mb-2 text-sm font-medium">Requirement Verdicts</h2>
+        <h2 className="mb-2 text-sm font-medium">All requirement verdicts</h2>
         <RequirementStrip g={g} href={(id) => `#requirement-${id}`} />
         {evaluation?.statement ? <p className="mt-4 text-sm text-muted-foreground">{evaluation.statement}</p>
           : <p className="mt-4 text-sm text-muted-foreground">This record has no evaluation metadata. Verdicts and measurements are shown as saved.</p>}
-        <Link href={fileHref(file)} className={`${reviewLink} mt-3 inline-block`}>Open Result JSON</Link>
+        <Link href={fileHref(file)} className={`${reviewLink} mt-3 inline-block`}>Open the result record (JSON)</Link>
       </div>
       {quantities.length ? <div className="min-w-0 space-y-5">{quantities.map((q) => <QuantityGauge key={q.id} q={q} />)}</div> : null}
     </div>
@@ -151,7 +200,7 @@ export function ResultEvidence({ result: g, file }: { result: GraderRecord; file
         </tr>;
       })}
     </EvidenceTable>
-    <SectionTitle id="measurements">Measurements by Instrument</SectionTitle>
+    <SectionTitle id="measurements">Measurements by instrument</SectionTitle>
     {g.measurements.length ? <EvidenceTable headers={["Reading", "Instrument", "Value", "Notes"]}>
       {g.measurements.map((m, index) => <tr key={`${m.id}-${index}`}>
         <td className="font-mono text-xs">{m.id}</td><td>{m.instrument ?? "Instrument not recorded"}</td>
@@ -167,7 +216,7 @@ export function ResultEvidence({ result: g, file }: { result: GraderRecord; file
       </tr>)}</EvidenceTable>
     </> : null}
     {g.not_measured?.length ? <div className="mt-4"><Callout tone="info">
-      <p className="font-medium">Outside This Evaluation</p>
+      <p className="font-medium">Outside this evaluation</p>
       <ul className="mt-1 list-disc space-y-1 pl-5">{g.not_measured.map((n) => <li key={n}>{n}</li>)}</ul>
     </Callout></div> : null}
     {evaluation ? <EvaluationTrust evaluation={evaluation} result={g} /> : null}

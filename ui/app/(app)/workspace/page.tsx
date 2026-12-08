@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import path from "node:path";
-import { Callout, Kind, SectionTitle } from "@/components/evidence";
+import { Callout, Kind, SectionTitle, Verdict } from "@/components/evidence";
 import { ActionForm, EntrySource } from "@/components/action-form";
 import { ExampleTag, ReadOnlyNote } from "@/components/workspace-actions";
 import { activeJob, catalogue, examplesIn, isExampleCollection, problemKey } from "@/lib/project";
+import { gateCounts } from "@/lib/results";
 import { actionsEnabled } from "@/lib/trust";
 import { presentation } from "@/lib/presentation";
 import { PageHeader } from "@/components/labels";
@@ -15,6 +16,83 @@ import { collectionRuns, controlRecord, entryResult, loadCollection, problemFile
   workspaceHref, type WorkspaceParams } from "@/lib/workspace";
 
 export const metadata = { title: "Collections" };
+
+const OUTCOME_WORDS: Record<string, string> = { "no-output": "No output delivered", "not-evaluated": "Not evaluated (error)", pending: "Pending" };
+
+/**
+ * The collection as engineers think of it: problems down the side, versions across the top, each cell that version's
+ * recorded outcome on that problem. A column's comparison verdict is shown only when the foundation saved one.
+ */
+function VersionGrid({ id, collection, runs, comparisons }: {
+  id: string; collection: NonNullable<ReturnType<typeof loadCollection>>; runs: ReturnType<typeof collectionRuns>;
+  comparisons: ReturnType<typeof savedComparisons>;
+}) {
+  if (!runs.length) return <div className="mt-8 rounded-md border border-dashed px-6 py-8 text-center text-sm">
+    <p className="font-medium">No versions evaluated yet</p>
+    <p className="mt-1 text-muted-foreground">Evaluate a version below: supply each problem’s output from that version of your system.</p>
+  </div>;
+  const columns = [...runs].reverse(); // oldest on the left, newest on the right
+  return (
+    <section aria-labelledby="grid" className="mt-8">
+      <h2 id="grid" className="text-base font-semibold">Versions by problem</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">Oldest version on the left. Open a cell for the full result, or a version for its run.</p>
+      <div className="mt-3 max-h-[75vh] overflow-auto rounded-md border">
+        <table className="border-separate border-spacing-0 text-sm [&_td]:border-t">
+          <thead>
+            <tr>
+              <th className="sticky top-0 left-0 z-30 min-w-[18rem] border-b bg-background px-4 py-3 text-left text-xs font-medium text-muted-foreground">Problem</th>
+              {columns.map((run, i) => {
+                const vsPrevious = i ? comparisons.find((m) => m.candidate.id === run.id && m.baseline.id === columns[i - 1].id) : undefined;
+                return (
+                  <th key={run.id} className="sticky top-0 z-20 min-w-[13rem] border-b border-l bg-background px-4 py-3 text-left align-top font-normal">
+                    <Link href={workspaceHref({ collection: id, run: run.id }, "/run")} className="font-medium hover:underline" title={`Run ${run.data.run_id}`}>
+                      {run.data.system.name} <span className="font-mono text-xs">{run.data.system.version}</span>
+                    </Link>
+                    <div className="text-xs text-muted-foreground">{fmtDate(run.data.date_utc)}</div>
+                    {vsPrevious ? <Link className="mt-1 inline-flex items-center gap-1.5 text-xs hover:underline"
+                      href={workspaceHref({ collection: id, baseline: vsPrevious.baseline.id, candidate: vsPrevious.candidate.id, artifact: vsPrevious.ref }, "/compare")}>
+                      <Verdict v={vsPrevious.data.verdict === "pass" ? "pass" : "fail"} /> vs previous
+                    </Link> : null}
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {collection.entries.map((e) => {
+              const name = path.basename(e.dir);
+              const foundation = path.dirname(e.dir) === path.join(ROOT, "problems");
+              return (
+                <tr key={e.entryId} className="align-top">
+                  <th scope="row" className="sticky left-0 z-10 bg-background px-4 py-3 text-left font-normal">
+                    <Link className="font-medium hover:underline" href={foundation ? `/problems/${name}` : workspaceHref({ collection: id, entry: e.entryId })}>{presentation(name, {}).title}</Link>
+                    <div className="mt-0.5 text-xs text-muted-foreground">{e.inputs ? `Your inputs${e.inputs_source ? ` · ${e.inputs_source}` : ""}` : "Problem’s own instance"}</div>
+                  </th>
+                  {columns.map((run) => {
+                    const row = run.data.entries.find((r) => r.id === e.entryId);
+                    const found = row ? entryResult(run, row) : null;
+                    if (!found) return <td key={run.id} className="border-l px-4 py-3 text-xs text-muted-foreground">{row ? OUTCOME_WORDS[row.outcome] ?? row.outcome : "Not in this run"}</td>;
+                    const c = gateCounts(found.result);
+                    const kinds = new Map(found.result.requirements.map((r) => [r.id, r.kind]));
+                    const failing = found.result.verdicts.filter((v) => v.verdict === "fail" && kinds.get(v.requirement) === "gate").map((v) => v.requirement.replace(/_/g, " "));
+                    return (
+                      <td key={run.id} className="relative border-l px-4 py-3 hover:bg-muted/40">
+                        <Link href={workspaceHref({ file: found.ref, collection: id, run: run.id }, "/result")} className="after:absolute after:inset-0">
+                          {c.fail ? <span className="text-fail">{c.fail} of {c.total} must-pass fail</span> : c.unmeasured ? <span className="text-unmeasured">{c.unmeasured} unmeasured</span> : <span className="text-pass">All {c.total} pass</span>}
+                        </Link>
+                        {failing.length ? <div className="mt-0.5 text-xs text-muted-foreground">{failing.join(", ")}</div> : null}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
 
 const fieldStyle = "min-w-0 rounded-md border bg-background px-2 py-1.5 text-sm";
 
@@ -37,7 +115,7 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
         </tr>;
       })}
     </EvidenceTable>
-    <SectionTitle id="new">New Collection</SectionTitle>
+    <SectionTitle id="new">New collection</SectionTitle>
     {actionsEnabled() ? <ActionForm action="/api/collections" submit="Create collection" note={`Writes collection.json in ${PROJECT}/collections/`}>
       <label className="grid gap-1 text-sm sm:max-w-md">Name
         <input className={fieldStyle} name="name" required maxLength={80} placeholder="Design agent regression suite" />
@@ -48,7 +126,7 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
         </label>)}</div>
       </fieldset>
     </ActionForm> : <ReadOnlyNote />}
-    <SectionTitle id="results">Standalone Results</SectionTitle>
+    <SectionTitle id="results">Standalone results</SectionTitle>
     <form action="/workspace/result" className="mb-4 flex flex-wrap items-end gap-2">
       <label className="grid min-w-0 flex-1 gap-1 text-sm sm:max-w-md">Result File
         <input className={fieldClass} name="file" placeholder="@orders/order-1055/evaluation.json" required />
@@ -85,7 +163,7 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
       <Link href={workspaceHref({ collection: id })} className={reviewLink}>{collection.name}</Link>
       <h1 className="mt-2 text-xl font-semibold tracking-tight break-words">{entry.entryId}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{entry.tags?.join(" · ")}</p>
-      <SectionTitle id="inputs">Collection Entry</SectionTitle>
+      <SectionTitle id="inputs">Collection entry</SectionTitle>
       <p className="mb-2 text-sm">{entry.inputs ? "Caller instance" : "Problem’s own instance"}{entry.inputs_source ? ` · ${entry.inputs_source}` : ""}</p>
       {entry.inputsValue ? <EvidenceFields values={entry.inputsValue} /> : null}
       {entry.inputs && !entry.inputsValue ? <Callout>Configured instance inputs are unavailable.</Callout> : null}
@@ -97,7 +175,7 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
           : "not available: no saved run evaluated this entry. Run collection.py check for its current status."}
       </p>
       <QualificationRecord record={controlRecord(entry.dir)} />
-      <SectionTitle id="declared">Current Requirements</SectionTitle>
+      <SectionTitle id="declared">Current requirements</SectionTitle>
       {files.requirements?.requirements?.length ? <EvidenceTable headers={["Requirement", "Kind"]}>
         {files.requirements.requirements.map((r) => <tr key={r.id}><td><span className="font-mono text-xs">{r.id}</span><br />{r.statement}</td><td><Kind k={r.kind} /></td></tr>)}
       </EvidenceTable> : <p className="text-sm text-muted-foreground">Requirements unavailable. Check the configured problem path.</p>}
@@ -112,20 +190,9 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
       {isExampleCollection(id) ? <ExampleTag title="Recorded runs of real agents, shipped with the foundation" /> : null}</h1>
     {isExampleCollection(id) ? <p className="mt-1 max-w-[75ch] text-sm text-muted-foreground">Example: recorded runs of real agents over the starter problems, with a saved comparison. Read-only; create your own collection to evaluate your system.</p> : null}
     {running ? <p className="mt-3 text-sm">A job is running: <Link className={reviewLink} href={`/jobs/${running.id}`}>{running.title}</Link>.</p> : null}
-    <SectionTitle id="runs">System Runs</SectionTitle>
-    {runs.length ? <>
-      <EvidenceTable headers={["System", "Version", "Run", "Recorded"]}>
-        {runs.map((run) => <tr key={run.id}>
-          <td>{run.data.system.name}</td><td className="font-mono text-xs">{run.data.system.version}</td>
-          <td><Link href={workspaceHref({ collection: id, run: run.id }, "/run")} className={reviewLink}
-            aria-label={`Open ${run.data.system.name} ${run.data.system.version} run ${run.data.run_id}`}>{run.data.run_id}</Link></td>
-          <td className="text-muted-foreground">{fmtDate(run.data.date_utc)}</td>
-        </tr>)}
-      </EvidenceTable>
-      {runs.length > 1 ? <Link className={`${reviewLink} mt-3 inline-block`} href={workspaceHref({ collection: id }, "/compare")}>Compare System Runs</Link> : null}
-    </> : <p className="text-sm text-muted-foreground">No runs yet.</p>}
+    <VersionGrid id={id} collection={collection} runs={runs} comparisons={comparisons} />
     {own ? <>
-      <SectionTitle id="evaluate">Evaluate a Version</SectionTitle>
+      <SectionTitle id="evaluate">Evaluate a version</SectionTitle>
       <p className="mb-3 max-w-[75ch] text-sm text-muted-foreground">Supply each entry’s output from this version of your system (or example work); every entry is then evaluated by its own evaluator. The run is recorded under the system and version.</p>
       <ActionForm action={`/api/collections/${id}/runs`} submit="Evaluate version" note="Writes a new run in your project">
         <div className="grid gap-3 sm:max-w-2xl sm:grid-cols-2">
@@ -138,44 +205,29 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
         <div className="mt-4 rounded-md border px-3">{collection.entries.map((e) => <EntrySource key={e.entryId} entry={e.entryId} examples={examplesIn(e.dir)} />)}</div>
       </ActionForm>
       {runs.length > 1 ? <>
-        <SectionTitle id="compare">Compare Two Runs</SectionTitle>
-        <p className="mb-3 max-w-[75ch] text-sm text-muted-foreground">Compares requirement by requirement under the default like-for-like policy: a gate regression, a missing entry, or a change of evaluator or conditions fails it.</p>
+        <SectionTitle id="compare">Compare two runs</SectionTitle>
+        <p className="mb-3 max-w-[75ch] text-sm text-muted-foreground">Compares problem by problem and requirement by requirement. The comparison fails if a must-pass check regresses, a problem is missing, or the evaluator or run conditions changed.</p>
         <ActionForm action={`/api/collections/${id}/compare`} submit="Compare" note="Writes a new comparison in your project">
           <div className="grid gap-3 sm:max-w-2xl sm:grid-cols-2">
             {(["baseline", "candidate"] as const).map((side, i) => <label key={side} className="grid gap-1 text-sm capitalize">{side}
               <select className={fieldStyle} name={side} defaultValue={runs[Math.min(runs.length - 1, 1 - i)]?.id}>
-                {runs.map((r) => <option key={r.id} value={r.id}>{r.data.system.name} {r.data.system.version} · {r.data.run_id}</option>)}
+                {runs.map((r) => <option key={r.id} value={r.id}>{r.data.system.name} {r.data.system.version} · {fmtDate(r.data.date_utc)}</option>)}
               </select></label>)}
           </div>
         </ActionForm>
       </> : null}
     </> : null}
     {comparisons.length ? <>
-      <SectionTitle id="comparisons">Saved Comparisons</SectionTitle>
-      <EvidenceTable headers={["Baseline", "Candidate", "Policy Verdict", "Evidence"]}>
+      <SectionTitle id="comparisons">Saved comparisons</SectionTitle>
+      <EvidenceTable headers={["Baseline", "Candidate", "Policy verdict", ""]}>
         {comparisons.map((m) => <tr key={m.ref}>
           <td>{m.baseline.data.system.name} {m.baseline.data.system.version}</td>
           <td>{m.candidate.data.system.name} {m.candidate.data.system.version}</td>
-          <td className="font-mono text-xs">{m.data.verdict}</td>
+          <td><Verdict v={m.data.verdict === "pass" ? "pass" : "fail"} /></td>
           <td><Link className={reviewLink}
-            href={workspaceHref({ collection: id, baseline: m.baseline.id, candidate: m.candidate.id, artifact: m.ref }, "/compare")}>Review Comparison</Link></td>
+            href={workspaceHref({ collection: id, baseline: m.baseline.id, candidate: m.candidate.id, artifact: m.ref }, "/compare")}>Open comparison</Link></td>
         </tr>)}
       </EvidenceTable>
     </> : null}
-    <SectionTitle id="entries">Collection Entries</SectionTitle>
-    <EvidenceTable headers={["Entry", "Tags", "Latest Saved Qualification"]}>
-      {collection.entries.map((e) => {
-        const last = recent(e.entryId);
-        return <tr key={e.entryId}>
-          <td><Link className={reviewLink} href={workspaceHref({ collection: id, entry: e.entryId })}>{presentation(path.basename(e.dir), {}).title}</Link>
-            <div className="mt-0.5 font-mono text-xs text-muted-foreground">{e.entryId}{path.dirname(e.dir) === path.join(ROOT, "problems") ? <> · <Link className="hover:underline" href={`/problems/${path.basename(e.dir)}?tab=results`}>all results for this problem</Link></> : null}</div>
-            {e.inputs ? <div className="mt-1 text-xs text-muted-foreground">Caller instance</div> : null}</td>
-          <td>{e.tags?.join(" · ") || "—"}</td>
-          <td>{last ? <Link className={reviewLink} href={workspaceHref({ collection: id, run: last.run.id }, "/run")}>{last.row.qualification}
-              <span className="pl-2 text-xs text-muted-foreground">{last.run.data.system.version}</span></Link>
-            : <span className="text-muted-foreground">No evaluated run</span>}</td>
-        </tr>;
-      })}
-    </EvidenceTable>
   </>;
 }

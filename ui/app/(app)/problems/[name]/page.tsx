@@ -4,7 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marked } from "marked";
 import { ArrowRight, GitBranchPlus, GitCompareArrows } from "lucide-react";
-import { AutoSubmitSelect } from "@/components/action-form";
+import { ActionForm, AutoSubmitSelect } from "@/components/action-form";
+import { actionsEnabled } from "@/lib/trust";
+import { qualificationWords } from "@/lib/words";
 import { Callout, Code, FileList, SectionTitle, Verdict } from "@/components/evidence";
 import { KindTag, OriginTag, Tag } from "@/components/labels";
 import { QuantityGauge, formatValue } from "@/components/quantity";
@@ -141,6 +143,7 @@ function Overview({ p, view, results, record, href }: {
         <Deliverables p={p} />
       </div>
       <aside className="min-w-0 space-y-4">
+        <TryIt p={p} />
         <section aria-labelledby="checked" className="rounded-md border p-4">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="checked" className="text-sm font-semibold">What is checked</h2>
@@ -176,6 +179,33 @@ function Overview({ p, view, results, record, href }: {
         </section>
       </aside>
     </div>
+  );
+}
+
+/** One click to first value: evaluate the problem's own valid design, or one built to fail a must-pass check. */
+function TryIt({ p }: { p: Problem }) {
+  if (!actionsEnabled() || !findProblem(p.name)) return null;
+  const gates = new Set((p.requirements ?? []).filter((r) => r.kind === "gate").map((r) => r.id));
+  const valid = p.controls.find((c) => c.others === "pass" && Object.values(c.expect).every((v) => v === "pass"));
+  const flawed = p.controls
+    .map((c) => ({ c, fails: Object.entries(c.expect).filter(([k, v]) => v === "fail" && gates.has(k)).map(([k]) => k) }))
+    .filter((x) => x.fails.length === 1)[0];
+  if (!valid && !flawed) return null;
+  const statement = (id: string) => p.requirements?.find((r) => r.id === id)?.statement ?? id;
+  return (
+    <section aria-labelledby="try" className="rounded-md border p-4">
+      <h2 id="try" className="text-sm font-semibold">Try it</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Run the evaluator on a prepared design and see every requirement checked. Results are labelled Example.</p>
+      <div className="mt-3 grid gap-2">
+        {valid ? <ActionForm action="/api/evaluations" submit="Evaluate a valid design" compact>
+          <input type="hidden" name="problem" value={p.name} /><input type="hidden" name="source" value="example" /><input type="hidden" name="case" value={valid.case} />
+        </ActionForm> : null}
+        {flawed ? <ActionForm action="/api/evaluations" submit="Evaluate a flawed design" compact note={`Built to fail: ${statement(flawed.fails[0])}`}>
+          <input type="hidden" name="problem" value={p.name} /><input type="hidden" name="source" value="example" /><input type="hidden" name="case" value={flawed.c.case} />
+        </ActionForm> : null}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Needs Docker. The first evaluation of a problem prepares its evaluator, which can take a few minutes.</p>
+    </section>
   );
 }
 
@@ -378,7 +408,7 @@ async function Results({ p, view, results, a, b, queryHasOrder }: { p: Problem; 
                       <div className="mt-0.5 text-xs text-muted-foreground">{r.source}{r.note ? ` · ${r.note}` : ""}</div></td>
                     <td className="px-3 py-2.5 whitespace-nowrap text-muted-foreground">{fmtDate(r.date)}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap">{c.pass} pass{c.fail ? <span className="text-fail"> · {c.fail} fail</span> : null}{c.unmeasured ? <span className="text-unmeasured"> · {c.unmeasured} unmeasured</span> : null}<span className="text-muted-foreground"> of {c.total}</span></td>
-                    <td className="px-3 py-2.5 text-xs">{qualificationOf(r.record) ?? <span className="text-muted-foreground">not recorded</span>}</td>
+                    <td className="px-3 py-2.5 text-xs" title={qualificationOf(r.record)}>{qualificationOf(r.record) ? qualificationWords(qualificationOf(r.record)) : <span className="text-muted-foreground">Not recorded</span>}</td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
                       <Link className="text-xs underline underline-offset-4" href={`/problems/${p.name}?${new URLSearchParams({ tab: "results", a: r.id })}`}>View</Link>
                       {r.id !== first.id ? <Link className="ml-3 text-xs underline underline-offset-4" href={`/problems/${p.name}?${new URLSearchParams({ tab: "results", a: first.id, b: r.id })}`}>Compare with A</Link> : null}
@@ -522,23 +552,24 @@ function Controls({ p }: { p: Problem }) {
         <div className="mb-3"><Callout>Controls have not been run, so this grader is unvalidated. Run <Code>python3 scripts/check_controls.py problems/{p.name}</Code>.</Callout></div>
       ) : null}
       {ctl.total ? (
-        <div className="overflow-x-auto rounded-md border">
-          <table className="text-sm">
+        /* Its own scroll area, so the requirement names stay pinned on top and the case names on the left. */
+        <div className="max-h-[70vh] overflow-auto rounded-md border" tabIndex={0} aria-label="Controls by requirement">
+          <table className="border-separate border-spacing-0 text-sm [&_td]:border-t">
             <thead className="text-xs text-muted-foreground">
-              <tr className="border-b">
-                <th className="sticky left-0 bg-background px-3 py-2 text-left align-bottom font-medium">Case</th>
+              <tr>
+                <th className="sticky top-0 left-0 z-30 border-b bg-background px-3 py-2 text-left align-bottom font-medium">Case</th>
                 {reqIds.map((id) => (
-                  <th key={id} className="px-1 py-2 align-bottom font-mono font-normal">
+                  <th key={id} className="sticky top-0 z-20 border-b bg-background px-1 py-2 align-bottom font-mono font-normal">
                     <span className="block max-h-40 rotate-180 whitespace-nowrap [writing-mode:vertical-rl]">{id}</span>
                   </th>
                 ))}
-                <th className="px-3 py-2 text-left align-bottom font-medium">Result</th>
+                <th className="sticky top-0 z-20 border-b bg-background px-3 py-2 text-left align-bottom font-medium">Result</th>
               </tr>
             </thead>
             <tbody>
               {p.controls.map((c) => (
-                <tr key={c.case} className="border-t">
-                  <td className="sticky left-0 max-w-[300px] bg-background px-3 py-1.5">
+                <tr key={c.case} className="group">
+                  <td className="sticky left-0 z-10 max-w-[300px] bg-background px-3 py-1.5 group-hover:bg-muted">
                     {c.files.length ? (
                       <Link href={fileHref(c.files[0].rel)} className="font-mono text-[13px] hover:underline">{c.case}</Link>
                     ) : (

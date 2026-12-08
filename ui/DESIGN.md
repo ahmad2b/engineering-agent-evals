@@ -210,6 +210,18 @@ A header (human title, discipline, kind, objective, the ID as secondary text; Ev
 
 **Names.** Problems are shown by a human title, discipline and kind from `@lib/presentation.ts`, written from each problem's statement and kept outside the problem folders (problem identity hashes `task.toml`, so titles there would change every record). A problem without an entry falls back to its folder name and description.
 
+## Collections
+
+A collection page is a grid: problems down the side (pinned), versions across the top (pinned, oldest on the left), each cell that version's recorded outcome on that problem in words ("All 7 pass", "2 of 7 must-pass fail" with the failing checks named), linking to the full result. A column shows "vs previous" with the policy verdict only when the foundation saved that comparison. Run IDs are kept in titles, not shown.
+
+## Result Summary
+
+Every result opens with `ResultSummary`: the gate-only reading (as `summary()`), the count of must-pass checks passed, then each failed or unmeasured must-pass check with its measured value, limit and instrument, from the record. A coloured left edge carries the same state (fail, unmeasured, pass). Recorded codes (`qualified-instance`, `invalid-request`) are shown in words (`@lib/words.ts`), with the code in the title.
+
+## Large Tables
+
+Matrices longer than the screen (controls by requirement, versions by problem) scroll inside their own bordered area (at most ~70–75% of the viewport) with the header row and first column pinned, so a verdict is never read without its requirement or case.
+
 ## Results and Comparison
 
 - **Origin is always labelled** (`OriginTag`): *Your work* (evaluations and your collection runs), *Example work* (control cases), *Recorded agent run* (Harbor trials and the starter collection's re-evaluated agent outputs).

@@ -6,7 +6,7 @@ import { fileHref, fmtDate } from "@/lib/summary";
 import { collectionRuns, entryResult, loadCollection, queryValue, savedComparisons, workspaceHref,
   type RunRef, type WorkspaceParams } from "@/lib/workspace";
 
-export const metadata = { title: "Compare System Runs" };
+export const metadata = { title: "Compare versions" };
 
 function runLabel(run: RunRef) {
   return `${run.data.system.name} · ${run.data.system.version} · ${run.data.run_id} · ${fmtDate(run.data.date_utc)}`;
@@ -39,7 +39,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Work
   const comparison = saved?.data;
   return <>
     <Link href={workspaceHref({ collection: id })} className={reviewLink}>{collection.name}</Link>
-    <h1 className="mt-2 text-xl font-semibold tracking-tight">Compare System Runs</h1>
+    <h1 className="mt-2 text-xl font-semibold tracking-tight">Compare versions</h1>
     <form action="/workspace/compare" className="mt-4 flex flex-wrap items-end gap-3">
       <input type="hidden" name="collection" value={id} />
       {(["baseline", "candidate"] as const).map((side) => <label key={side} className="grid min-w-0 basis-full gap-1 text-sm sm:basis-auto sm:flex-1">
@@ -58,25 +58,25 @@ export default async function ComparePage({ searchParams }: { searchParams: Work
         {saved ? <Link className={reviewLink} href={fileHref(saved.ref)}>Open Comparison JSON</Link> : null}
       </div>
       {matches.length > 1 ? <div className="mt-4 text-sm">
-        <p className="font-medium">Saved Comparisons</p>
+        <p className="font-medium">Saved comparisons</p>
         <ul className="mt-1 space-y-1">{matches.map((m) => <li key={m.ref}>
           <Link className={reviewLink} aria-current={m.ref === saved?.ref ? "page" : undefined}
             href={workspaceHref({ collection: id, baseline: baseline.id, candidate: candidate.id, artifact: m.ref }, "/compare")}>{m.ref}</Link>
         </li>)}</ul>
       </div> : null}
       {comparison ? <>
-        <SectionTitle id="policy">Recorded Policy Verdict</SectionTitle>
+        <SectionTitle id="policy">Policy verdict</SectionTitle>
         <Verdict v={comparison.verdict} />
         {comparison.violations?.length ? <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
           {comparison.violations.map((message, i) => <li key={i}>{message}</li>)}
         </ul> : null}
-        <SectionTitle id="conditions">Differing Conditions</SectionTitle>
+        <SectionTitle id="conditions">Conditions that differ</SectionTitle>
         {comparison.differing_conditions?.length ? <EvidenceTable headers={["Condition", "Baseline", "Candidate"]}>
           {comparison.differing_conditions.map((key) => <tr key={key}><td className="font-mono text-xs">{key}</td>
             {[comparison.baseline, comparison.candidate].map((side, i) => <td key={i} className="max-w-md break-all font-mono text-xs">{JSON.stringify(side.conditions[key]) ?? "Not recorded"}</td>)}
           </tr>)}
         </EvidenceTable> : <p className="text-sm text-muted-foreground">No differing conditions recorded.</p>}
-        <SectionTitle id="entries">Recorded Entry Comparisons</SectionTitle>
+        <SectionTitle id="entries">Problem by problem</SectionTitle>
         {comparison.entries.map((entry) => <section className="mt-4" key={entry.id}>
           <h3 className="font-mono text-sm font-medium">{entry.id}</h3>
           <div className="mt-1 mb-2">
@@ -103,7 +103,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Work
               <EvidenceFields values={run.data.conditions} /></div>)}
           </div>
         </details>
-        <SectionTitle id="entries">Recorded Verdicts</SectionTitle>
+        <SectionTitle id="entries">Verdicts side by side</SectionTitle>
         {sideBySide(baseline, candidate).map((entry) => <section className="mt-4" key={entry.id}>
           <h3 className="mb-1 font-mono text-sm font-medium">{entry.id}</h3>
           <p className="mb-2 text-sm text-muted-foreground">Baseline {entry.sides[0].outcome} · Candidate {entry.sides[1].outcome}</p>

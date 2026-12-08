@@ -130,7 +130,7 @@ export function AppShell({ children, project }: { children: React.ReactNode; pro
 
       <div className="min-w-0 flex-1">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:ring-2 focus:ring-ring">Skip to content</a>
-        <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pt-6 pb-20 sm:px-8 lg:pt-8">{children}</main>
+        <main id="main" className="w-full max-w-[1480px] px-4 pt-6 pb-20 sm:px-8 lg:px-12 lg:pt-8">{children}</main>
       </div>
     </div>
     </TooltipProvider>

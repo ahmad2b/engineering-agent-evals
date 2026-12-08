@@ -59,7 +59,8 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
       {" "}· {fmtDate(s.created_utc)}
     </p>
 
-    {e.job ? <div className="mt-4 grid gap-2">
+    {/* While it runs, the job is the news; once finished, the result is, and how it was run moves below. */}
+    {e.job && (running || (!result && !e.error)) ? <div className="mt-4 grid gap-2">
       <JobState job={e.job} stage={stageOf(e.job, log)} />
       <CommandLine command={e.job.command} />
     </div> : null}
@@ -76,15 +77,19 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
     {!running && (!result || e.error) && problem ? <p className="mt-4"><Link className={reviewLink} href={`/evaluate/new?problem=${encodeURIComponent(problemKey(problem))}`}>Evaluate again</Link></p> : null}
 
     {e.inputs ? <>
-      <SectionTitle id="inputs">Instance Inputs Sent</SectionTitle>
+      <SectionTitle id="inputs">Instance inputs sent</SectionTitle>
       <p className="mb-2 text-sm text-muted-foreground">{s.inputs_source}</p>
       <EvidenceFields values={e.inputs} />
     </> : null}
-    <SectionTitle id="work" count={files.length}>Submitted Work</SectionTitle>
+    <SectionTitle id="work" count={files.length}>Submitted work</SectionTitle>
     {files.length ? <ul className="grid gap-1 text-sm">{files.map((f) => <li key={f.ref}><Link className={reviewLink} href={fileHref(f.ref)}><span className="font-mono text-xs">{f.name}</span></Link></li>)}</ul>
       : <p className="text-sm text-muted-foreground">No files.</p>}
     {fs.existsSync(path.join(e.dir, "evidence")) ? <p className="mt-2 text-xs text-muted-foreground">Execution evidence was sent separately from the work.</p> : null}
     <p className="mt-2 font-mono text-xs break-all text-muted-foreground">{e.dir}</p>
-    {e.job ? <JobLog log={log} /> : null}
+    {e.job && !(running || (!result && !e.error)) ? <details className="mt-8 rounded-md border">
+      <summary className="cursor-pointer px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground">How this was run · <JobState job={e.job} /></summary>
+      <div className="grid gap-2 border-t p-4"><CommandLine command={e.job.command} /><p className="text-xs text-muted-foreground">Repeat it from a terminal in the foundation checkout.</p></div>
+    </details> : null}
+    {e.job ? <JobLog log={log} open={running || (!result && !e.error)} /> : null}
   </>;
 }

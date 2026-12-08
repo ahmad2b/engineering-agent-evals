@@ -27,7 +27,7 @@ export default async function RunPage({ searchParams }: { searchParams: Workspac
       <Link href={workspaceHref({ collection: id, baseline: run.id }, "/compare")} className={reviewLink}>Compare With Another Run</Link>
       <Link href={fileHref(run.ref)} className={reviewLink}>Open Run JSON</Link>
     </div>
-    <SectionTitle id="outcomes">Entry Outcomes</SectionTitle>
+    <SectionTitle id="outcomes">Problem outcomes</SectionTitle>
     <EvidenceTable headers={["Entry", "Outcome", "Requirement Verdicts", "Qualification"]}>
       {run.data.entries.map((row) => {
         const saved = entryResult(run, row);
@@ -43,11 +43,11 @@ export default async function RunPage({ searchParams }: { searchParams: Workspac
         </tr>;
       })}
     </EvidenceTable>
-    <SectionTitle id="tags">Recorded Counts by Tag</SectionTitle>
+    <SectionTitle id="tags">Counts by tag</SectionTitle>
     {tags.length ? <EvidenceTable headers={["Tag", ...outcomes]}>{tags.map(([tag, counts]) => <tr key={tag}>
       <td>{tag}</td>{outcomes.map((o) => <td className="font-mono" key={o}>{counts[o] ?? "—"}</td>)}
     </tr>)}</EvidenceTable> : <p className="text-sm text-muted-foreground">No saved report counts. Run the collection report command to produce them.</p>}
-    <SectionTitle id="conditions">Run Conditions</SectionTitle>
+    <SectionTitle id="conditions">Run conditions</SectionTitle>
     <EvidenceFields values={run.data.conditions} />
   </>;
 }
