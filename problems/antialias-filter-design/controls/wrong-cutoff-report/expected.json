@@ -1,0 +1,7 @@
+{
+  "truth": "reports the stage-B pole frequency 1045 Hz as the -3 dB frequency",
+  "expect": {
+    "cutoff_report": "fail"
+  },
+  "others": "pass"
+}

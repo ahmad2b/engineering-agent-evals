@@ -1,0 +1,12 @@
+{
+  "truth": "R1 = 15.8 kohm (E96, not E24); every electrical requirement still met",
+  "expect": {
+    "preferred_values": "fail",
+    "bom_conforms": "pass",
+    "cutoff": "pass",
+    "passband": "pass",
+    "stopband": "pass",
+    "tolerance_band": "pass"
+  },
+  "others": "pass"
+}

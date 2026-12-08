@@ -1,0 +1,9 @@
+{
+  "truth": "bom.csv names parts RA/RB instead of R1/R2; netlist and summary unchanged",
+  "expect": {
+    "bom_conforms": "fail",
+    "netlist_consistent": "unmeasured",
+    "deliverables": "pass"
+  },
+  "others": "any"
+}

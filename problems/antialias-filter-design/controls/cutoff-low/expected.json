@@ -1,0 +1,8 @@
+{
+  "truth": "all capacitors one E12 step up: -3 dB at 833 Hz",
+  "expect": {
+    "cutoff": "fail",
+    "preferred_values": "pass"
+  },
+  "others": "any"
+}

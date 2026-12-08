@@ -1,0 +1,7 @@
+{
+  "truth": "reports the +/-3% nominal window instead of the extreme-value band",
+  "expect": {
+    "tolerance_report": "fail"
+  },
+  "others": "pass"
+}

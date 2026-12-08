@@ -1,0 +1,7 @@
+{
+  "truth": "stage B moved to a high, low-Q corner: 4 kHz gain about -24 dB",
+  "expect": {
+    "stopband": "fail"
+  },
+  "others": "any"
+}

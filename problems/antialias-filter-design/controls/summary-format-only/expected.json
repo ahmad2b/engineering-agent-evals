@@ -1,0 +1,18 @@
+{
+  "truth": "summary.json uses key f3db_hz instead of f_3db_hz; engineering and consistency pass",
+  "expect": {
+    "summary_format": "fail",
+    "cutoff_report": "unmeasured",
+    "gain_report": "unmeasured",
+    "tolerance_report": "unmeasured",
+    "bom_conforms": "pass",
+    "preferred_values": "pass",
+    "cutoff": "pass",
+    "passband": "pass",
+    "stopband": "pass",
+    "tolerance_band": "pass",
+    "netlist_consistent": "pass",
+    "response_reproducible": "pass"
+  },
+  "others": "pass"
+}

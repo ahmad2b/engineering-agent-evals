@@ -1,0 +1,14 @@
+{
+  "truth": "filter.cir uses R3 = 6.8 kohm while bom.csv says 6.2 kohm; response.csv follows the netlist",
+  "expect": {
+    "netlist_consistent": "fail",
+    "response_reproducible": "unmeasured",
+    "bom_conforms": "pass",
+    "preferred_values": "pass",
+    "cutoff": "pass",
+    "passband": "pass",
+    "stopband": "pass",
+    "tolerance_band": "pass"
+  },
+  "others": "any"
+}
