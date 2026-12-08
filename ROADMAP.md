@@ -2,7 +2,7 @@
 
 ## Current objective
 
-Establish a reproducible internal comparison between models on the same engineering problems under one harness. Keep the problem packages usable by external teams. Complete-system comparisons, public release and learning-data exports follow separate milestones.
+Show that an independent engineering AI team can adopt, extend, integrate, operate and get value from this foundation without depending on us or modifying its core. The two journeys are development-time and product-integrated evaluation. Engineering research continues in parallel through the same public interfaces. Direction and acceptance: [ADOPTION.md](ADOPTION.md).
 
 ## Active work and acceptance
 
@@ -13,7 +13,9 @@ Establish a reproducible internal comparison between models on the same engineer
 | 3 | Outstanding controls verified | Both sensor-pod suites and the corrected bridge have complete successful current runs. The repaired interference fixture reaches the intended check without grader changes. |
 | 4 | Model pilot complete | Two models, three problems, one trial per pair. All passed. Trials for variability belong after a task shows a useful difference or a measured stability question. |
 | 5 | G3 and G4 qualified and piloted | Missing-load pair 18/18 and 11/11; revision 19/19; oracles pass. Both models passed all three tasks once. Missing-load passes reflect protocol compliance. Revision propagation was instructed. No discrimination observed. |
-| 6 | Next milestone: proposed, not started | Choose between less-cued probes and a second family. The first should discriminate between the configurations on an engineering requirement before any repetition. See the handover. |
+| 6 | **M1a, in progress:** core `evaluate` and a complete product-integrated evaluation | Criteria A2, A3, A5 (evaluate), A8, A11, A12 in [ADOPTION.md](ADOPTION.md#10-agreed-mvp-revision-3-both-journeys-one-core) |
+| 7 | M1b: development journey, workspace, extension, readiness | Criteria A1, A4–A7, A9. Licence review and a clean-machine walkthrough come before the starter collection is called externally ready. |
+| Parallel | Research: a substantially different engineering family, using only adopter interfaces | Qualified with controls. Nested multi-deliverable work where the discipline needs it. |
 
 ## Decisions and open questions
 
