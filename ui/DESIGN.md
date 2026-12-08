@@ -110,6 +110,7 @@ Reuse these before creating new ones. Extract a component only when the same pat
 | Page header, kind and origin tags | Neutral outlined tags; title, description and actions | `@components/labels.tsx` |
 | Two results compared | Aligned requirement rows, foundation change labels | `@components/result-comparison.tsx` |
 | Application shell | Sidebar groups, theme switch, project path | `@components/app-shell.tsx` |
+| Tooltip | shadcn Tooltip (Base UI), only where a visible label is hidden: the collapsed sidebar rail and icon-only buttons. Shows on hover and keyboard focus. Not a substitute for visible labels | `@components/ui/tooltip.tsx` |
 | Icons | lucide, `aria-hidden`, with text beside them | — |
 
 **Visualisation rules:**

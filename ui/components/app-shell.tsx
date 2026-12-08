@@ -10,6 +10,18 @@ import {
 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+
+/** A tooltip only where the visible label is hidden (the collapsed rail, icon-only buttons). It also shows on keyboard focus. */
+function Tip({ label, show, side = "right", children }: { label: string; show: boolean; side?: "right" | "top"; children: React.ReactElement }) {
+  if (!show) return children;
+  return (
+    <Tooltip>
+      <TooltipTrigger render={children} />
+      <TooltipContent side={side} sideOffset={8}>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 type Item = { href: string; label: string; icon: React.ComponentType<{ className?: string }>; match: (p: string) => boolean };
 
@@ -52,13 +64,15 @@ export function AppShell({ children, project }: { children: React.ReactNode; pro
               const active = match(path);
               return (
                 <li key={href}>
-                  <Link href={href} aria-current={active ? "page" : undefined} title={compact ? label : undefined}
+                  <Tip label={label} show={compact}>
+                  <Link href={href} aria-current={active ? "page" : undefined}
                     className={cn("flex h-8 items-center gap-2.5 rounded-md px-2 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                       active ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                       g.muted && !active && "text-muted-foreground/80", compact && "justify-center px-0")}>
                     <Icon className="size-4 shrink-0" aria-hidden="true" />
                     {compact ? <span className="sr-only">{label}</span> : <span className="truncate">{label}</span>}
                   </Link>
+                  </Tip>
                 </li>
               );
             })}
@@ -76,6 +90,7 @@ export function AppShell({ children, project }: { children: React.ReactNode; pro
   );
 
   return (
+    <TooltipProvider delay={300}>
     <div className="min-h-dvh lg:flex">
       {/* Desktop sidebar */}
       <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-background lg:flex", collapsed ? "w-14" : "w-60")}>
@@ -83,10 +98,12 @@ export function AppShell({ children, project }: { children: React.ReactNode; pro
         {nav(collapsed)}
         <div className={cn("flex shrink-0 items-center gap-2 border-t p-2", collapsed ? "flex-col" : "justify-between")}>
           <ThemeSwitch compact={collapsed} />
-          <button type="button" onClick={toggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          <Tip label={collapsed ? "Expand sidebar" : "Collapse sidebar"} show side={collapsed ? "right" : "top"}>
+          <button type="button" onClick={toggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             {collapsed ? <ChevronsRight className="size-4" aria-hidden="true" /> : <ChevronsLeft className="size-4" aria-hidden="true" />}
           </button>
+          </Tip>
         </div>
         {project && !collapsed ? <p className="truncate border-t px-4 py-2 font-mono text-[11px] text-muted-foreground" title={`Your project: ${project}`}>{project}</p> : null}
       </aside>
@@ -116,6 +133,7 @@ export function AppShell({ children, project }: { children: React.ReactNode; pro
         <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pt-6 pb-20 sm:px-8 lg:pt-8">{children}</main>
       </div>
     </div>
+    </TooltipProvider>
   );
 }
 
@@ -134,12 +152,14 @@ export function ThemeSwitch({ compact }: { compact: boolean }) {
         const active = mounted && theme === value;
         const next = compact ? options[(options.findIndex((o) => o.value === value) + 1) % options.length].value : value;
         return (
-          <button key={value} type="button" role="radio" aria-checked={active} aria-label={label} title={compact ? `${label} (click to change)` : label}
+          <Tip key={value} label={compact ? `${label}: click to change` : label} show side={compact ? "right" : "top"}>
+          <button type="button" role="radio" aria-checked={active} aria-label={label}
             onClick={() => setTheme(next)}
             className={cn("grid size-6 place-items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               active && !compact && "bg-muted text-foreground")}>
             <Icon className="size-3.5" aria-hidden="true" />
           </button>
+          </Tip>
         );
       })}
     </div>

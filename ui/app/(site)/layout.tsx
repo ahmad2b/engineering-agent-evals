@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ThemeSwitch } from "@/components/app-shell";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 // The homepage is an introduction, not a working screen: full width, a plain header, direct links into the workspace.
 const LINKS = [
@@ -22,7 +23,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             {LINKS.map((l) => <Link key={l.href} href={l.href} className="rounded-md px-2.5 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">{l.label}</Link>)}
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            <div className="hidden sm:block"><ThemeSwitch compact={false} /></div>
+            <div className="hidden sm:block"><TooltipProvider delay={300}><ThemeSwitch compact={false} /></TooltipProvider></div>
             <Link href="/problems" className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground hover:bg-primary/90">Open workspace</Link>
           </div>
         </div>

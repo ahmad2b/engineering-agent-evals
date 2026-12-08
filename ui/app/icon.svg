@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .box { fill: #ffffff; stroke: #d4d4d4; }
+    .ee { fill: #171717; }
+    @media (prefers-color-scheme: dark) { .box { fill: #0a0a0a; stroke: #404040; } .ee { fill: #fafafa; } }
+  </style>
+  <rect class="box" x="1" y="1" width="30" height="30" rx="7" stroke-width="2"/>
+  <text class="ee" x="16" y="21" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="0.5">EE</text>
+</svg>
