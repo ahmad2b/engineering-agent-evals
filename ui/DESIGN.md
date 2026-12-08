@@ -121,6 +121,7 @@ Reuse these before creating new ones. Extract a component only when the same pat
 - **Unmeasured is an empty, hatched track with words, never a zero-length bar.** A requirement with no verdict reads "no verdict".
 - **Differently defined quantities are not compared.** On Compare, they get separate blocks. A quantity defined the same way but with a different reference per version shows each row's own reference.
 - **Rows on a shared scale must have identical track geometry,** so the value column has a fixed width.
+- **Scales follow the quantity.** `≤`/`≥` limits are drawn zero-based in whichever direction the values lie (gains in dB are negative; bars run from zero). A between-limit band and a target are drawn on a window around the band, with the reading as a marker, because zero-based they collapse to a sliver. Axis labels that would collide move to a second line.
 - **"Not required" is not a pass.** Show it when a requirement does not exist in that version.
 - **Keep tables and text where they read better:** requirement statements, evaluation basis, provenance. Do not turn qualitative judgements into charts.
 

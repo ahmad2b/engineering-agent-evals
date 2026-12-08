@@ -1,6 +1,7 @@
 // Presentation for actions and jobs (DESIGN.md: Actions and Jobs; Example and Own Data). Neutral tones only:
 // job states and the Example tag never use verdict colours.
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import type { Job } from "@/lib/project";
 import { reviewLink } from "@/components/workspace-evidence";
 
@@ -39,6 +40,36 @@ export function stageOf(job: Job, log: string) {
   if (job.kind === "collection-run") return /\n {2}\S/.test(log) ? "evaluating entries" : "preparing evaluators and evaluating";
   if (job.kind === "evaluate") return "preparing evaluator, then evaluating (first time can take several minutes)";
   return "running";
+}
+
+/**
+ * Where an evaluation stands, from facts only: whether the evaluator image existed at the start, whether it exists now,
+ * and whether the job has ended. No percentage is shown, because image builds report no progress.
+ */
+export function JobStages({ job, preparedNow }: { job: Job; preparedNow?: boolean }) {
+  const ended = job.status !== "running";
+  const prepareDone = ended || job.prepared || preparedNow;
+  const steps = job.kind === "prepare"
+    ? [{ label: "Prepare the evaluator", note: "Builds its isolated image; first time usually a few minutes", state: ended ? "done" : "current" }]
+    : [
+      { label: "Prepare the evaluator", note: job.prepared ? "Already prepared" : "First time for this problem; usually a few minutes", state: prepareDone ? "done" : "current" },
+      { label: "Evaluate the work", note: "Runs every check in an isolated container", state: ended ? "done" : prepareDone ? "current" : "waiting" },
+      { label: "Result", note: "", state: ended ? "done" : "waiting" },
+    ];
+  return (
+    <ol className="flex flex-wrap items-start gap-x-6 gap-y-3" aria-label="Progress">
+      {steps.map((s, i) => (
+        <li key={s.label} className="flex min-w-[12rem] items-start gap-2.5" aria-current={s.state === "current" ? "step" : undefined}>
+          <span aria-hidden="true" className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border text-[11px] font-medium",
+            s.state === "done" && "border-foreground bg-foreground text-background",
+            s.state === "current" && "border-foreground text-foreground motion-safe:animate-pulse",
+            s.state === "waiting" && "text-muted-foreground")}>{s.state === "done" ? "✓" : i + 1}</span>
+          <span><span className={cn("block text-sm", s.state === "waiting" ? "text-muted-foreground" : "font-medium")}>{s.label}</span>
+            {s.note ? <span className="block text-xs text-muted-foreground">{s.note}</span> : null}</span>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 export function JobLog({ log, open = true }: { log: string; open?: boolean }) {

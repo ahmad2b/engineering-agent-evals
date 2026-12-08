@@ -1,23 +1,34 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/labels";
 import { JobState, ReadOnlyNote } from "@/components/workspace-actions";
-import { EvidenceTable, reviewLink } from "@/components/workspace-evidence";
 import { listJobs } from "@/lib/project";
 import { fmtDate } from "@/lib/summary";
 import { actionsEnabled } from "@/lib/trust";
 
 export const metadata = { title: "Jobs" };
 
+const KIND: Record<string, string> = { evaluate: "Evaluation", prepare: "Evaluator preparation", "collection-run": "Version evaluation", compare: "Version comparison" };
+
 export default function JobsPage() {
   const jobs = listJobs();
   return <>
-    <h1 className="text-xl font-semibold tracking-tight">Jobs</h1>
-    <p className="mt-2 mb-4 max-w-[75ch] text-sm text-muted-foreground">Every command the workspace ran for you, newest first. Each can be repeated from a terminal in the foundation checkout.</p>
-    {!actionsEnabled() ? <ReadOnlyNote /> : jobs.length ? <EvidenceTable headers={["Started", "Job", "State"]}>
-      {jobs.map((j) => <tr key={j.id}>
-        <td className="whitespace-nowrap text-muted-foreground">{fmtDate(j.started_utc)}</td>
-        <td><Link className={reviewLink} href={`/jobs/${j.id}`}>{j.title}</Link></td>
-        <td><JobState job={j} /></td>
-      </tr>)}
-    </EvidenceTable> : <p className="text-sm text-muted-foreground">No jobs yet.</p>}
+    <nav aria-label="Breadcrumb" className="mb-2 text-sm text-muted-foreground"><Link href="/evaluate" className="hover:text-foreground hover:underline">Evaluations</Link></nav>
+    <PageHeader title="Jobs">Everything the workspace ran for you, newest first. Each job shows the command, so it can be repeated from a terminal.</PageHeader>
+    <div className="mt-6">
+      {!actionsEnabled() ? <ReadOnlyNote /> : jobs.length ? (
+        <div className="overflow-x-auto rounded-md border">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead className="text-left text-xs text-muted-foreground"><tr className="border-b"><th className="px-4 py-2.5 font-medium">Job</th><th className="px-4 py-2.5 font-medium">State</th><th className="px-4 py-2.5 font-medium">Started</th></tr></thead>
+            <tbody>{jobs.map((j) => (
+              <tr key={j.id} className="relative border-t hover:bg-muted/40">
+                <td className="px-4 py-3"><Link href={`/jobs/${j.id}`} className="font-medium after:absolute after:inset-0">{j.title}</Link>
+                  <div className="text-xs text-muted-foreground">{KIND[j.kind] ?? j.kind}</div></td>
+                <td className="px-4 py-3"><JobState job={j} /></td>
+                <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{fmtDate(j.started_utc)}</td>
+              </tr>))}</tbody>
+          </table>
+        </div>
+      ) : <p className="text-sm text-muted-foreground">No jobs yet.</p>}
+    </div>
   </>;
 }

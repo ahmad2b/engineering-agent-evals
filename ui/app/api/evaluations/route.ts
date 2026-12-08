@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { NextRequest } from "next/server";
 import { act, discard, formInputs, foundation, Refused, script, uploads, writeUpload } from "@/lib/actions";
-import { activeJob, Busy, docker, evaluationsDir, findProblem, newId, startJob, type Submission } from "@/lib/project";
+import { activeJob, Busy, docker, evaluationsDir, evaluatorStatus, findProblem, newId, startJob, type Submission } from "@/lib/project";
 
 // Evaluate example work (a control case) or uploaded work against one catalogue problem, with `evaluate.py run`.
 export async function POST(request: NextRequest) {
@@ -46,7 +46,8 @@ export async function POST(request: NextRequest) {
       const argv = [script("evaluate.py"), "run", problem.dir, path.join(dir, "work"), "--out", path.join(dir, "result"),
         ...(fs.existsSync(path.join(dir, "inputs.json")) ? ["--inputs", path.join(dir, "inputs.json"), "--inputs-source", inputsSource] : []),
         ...(fs.existsSync(path.join(dir, "evidence")) ? ["--evidence", path.join(dir, "evidence")] : [])];
-      startJob({ kind: "evaluate", title: `Evaluate ${problem.name}`, argv, outcome: { evaluation: id, problem: problem.name } }, id);
+      const prepared = (await evaluatorStatus(problem)).prepared;
+      startJob({ kind: "evaluate", title: `Evaluate ${problem.name}`, argv, outcome: { evaluation: id, problem: problem.name }, prepared }, id);
     } catch (error) {
       if (!fs.existsSync(path.join(dir, "result"))) discard(dir);
       throw error;

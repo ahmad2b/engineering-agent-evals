@@ -49,9 +49,23 @@ export function domainOf(qs: Quantity[]): Domain {
     const w = Math.max(tol * 3, dev * 1.25, Math.abs(l.target) * 1e-6);
     return [l.target - w, l.target + w];
   }
-  const anchors = [...values, l?.kind === "max" || l?.kind === "min" ? l.value : 0, l?.kind === "range" ? l.high : 0, q.reference?.value ?? 0];
-  return [0, Math.max(...anchors) * 1.18 || 1];
+  if (l?.kind === "range") {
+    // A band is read against its own width: zero-based, a 970–1030 Hz band would be a sliver at the edge.
+    const span = l.high - l.low || Math.abs(l.high) * 0.1 || 1;
+    const low = Math.min(l.low - span, ...values);
+    const high = Math.max(l.high + span, ...values);
+    return [low, high];
+  }
+  // Zero-based, in whichever direction the values and limit lie (gains in dB are negative).
+  const anchors = [...values, l?.kind === "max" || l?.kind === "min" ? l.value : 0, q.reference?.value ?? 0, 0];
+  const min = Math.min(...anchors);
+  const max = Math.max(...anchors);
+  const pad = (max - min) * 0.18 || 1;
+  return [min < 0 ? min - pad : 0, max > 0 ? max + pad : 0];
 }
+
+/** Where the bar starts: zero when it is on the scale, else the scale's near edge. */
+const origin = (lo: number, hi: number) => Math.min(Math.max(0, lo), hi);
 
 export function QuantityGauge({ q, domain, showHeader = true, axis = true, rowLabel }: { q: Quantity; domain?: Domain; showHeader?: boolean; axis?: boolean; rowLabel?: (r: Reading) => React.ReactNode }) {
   const [lo, hi] = domain ?? domainOf([q]);
@@ -75,7 +89,7 @@ export function QuantityGauge({ q, domain, showHeader = true, axis = true, rowLa
             <span className="truncate text-xs text-muted-foreground" title={r.label ? `${r.label} · ${r.instrument}` : r.instrument}>
               {rowLabel ? rowLabel(r) : (r.label ?? r.instrument)}
             </span>
-            <Track q={q} r={r} pct={pct} />
+            <Track q={q} r={r} pct={pct} zero={pct(origin(lo, hi))} />
             <span className="flex min-w-0 items-center justify-end gap-2">
               {r.value !== undefined ? (
                 <span className={cn("font-mono text-xs whitespace-nowrap tabular-nums", r.requirement ? "text-foreground" : "text-muted-foreground")}>
@@ -95,7 +109,7 @@ export function QuantityGauge({ q, domain, showHeader = true, axis = true, rowLa
   );
 }
 
-function Track({ q, r, pct }: { q: Quantity; r: Reading; pct: (v: number) => number }) {
+function Track({ q, r, pct, zero }: { q: Quantity; r: Reading; pct: (v: number) => number; zero: number }) {
   const l = q.limit;
   if (r.value === undefined) {
     return (
@@ -119,10 +133,11 @@ function Track({ q, r, pct }: { q: Quantity; r: Reading; pct: (v: number) => num
       {l?.kind === "target" ? (
         <div className="absolute inset-y-0 bg-pass/10" style={{ left: `${pct(l.target - halfBand(l))}%`, width: `${pct(l.target + halfBand(l)) - pct(l.target - halfBand(l))}%` }} />
       ) : null}
-      {l?.kind === "target" ? (
+      {l?.kind === "target" || l?.kind === "range" ? (
         <div className={cn("absolute top-0.5 bottom-0.5 w-1 -translate-x-1/2 rounded-full", tone)} style={{ left: `${pct(r.value)}%` }} />
       ) : (
-        <div className={cn("absolute inset-y-1 left-0 rounded-r-sm", tone)} style={{ width: `${pct(r.value)}%` }} />
+        <div className={cn("absolute inset-y-1 rounded-sm", tone)}
+          style={{ left: `${Math.min(zero, pct(r.value))}%`, width: `${Math.abs(pct(r.value) - zero)}%` }} />
       )}
       <Lines q={q} pct={pct} showRef={q.reference?.instrument === r.instrument} />
     </div>
@@ -149,17 +164,28 @@ function Lines({ q, pct, showRef }: { q: Quantity; pct: (v: number) => number; s
 function Axis({ q, lo, hi, pct }: { q: Quantity; lo: number; hi: number; pct: (v: number) => number }) {
   const l = q.limit;
   const marks: { v: number; label: string; strong?: boolean }[] = [];
+  if (l?.kind !== "target" && l?.kind !== "range" && lo <= 0 && hi >= 0) marks.push({ v: 0, label: "0" });
   if (l?.kind === "max" || l?.kind === "min") marks.push({ v: l.value, label: `${l.kind === "max" ? "limit" : "minimum"} ${nf(l.value)}`, strong: true });
-  if (l?.kind === "range") marks.push({ v: l.low, label: nf(l.low) }, { v: l.high, label: nf(l.high), strong: true });
+  if (l?.kind === "range") marks.push({ v: l.low, label: nf(l.low), strong: true }, { v: l.high, label: nf(l.high), strong: true });
   if (l?.kind === "target") marks.push({ v: l.target, label: `ref ${nf(l.target)}`, strong: true });
   if (q.reference) marks.push({ v: q.reference.value, label: `ref ${nf(q.reference.value)}` });
+  // Labels that would collide drop to a second line instead of overlapping (about 7 characters per 10% of the track).
+  const placed = marks.map((m) => ({ ...m, at: pct(m.v), row: 0 })).sort((a, b) => a.at - b.at);
+  const ends: number[] = [];
+  for (const m of placed) {
+    const half = Math.max(3, m.label.length * 0.75);
+    const row = ends.findIndex((end) => end <= m.at - half);
+    m.row = row === -1 ? ends.length : row;
+    ends[m.row] = m.at + half;
+  }
+  const rows = Math.max(1, ends.length);
   return (
     <div className="grid grid-cols-[minmax(0,5rem)_minmax(0,1fr)_9.5rem] sm:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_13rem] gap-x-3" aria-hidden="true">
       <span />
-      <div className="relative h-4 font-mono text-[10.5px] text-muted-foreground">
-        {l?.kind === "target" ? null : <span className="absolute left-0">0</span>}
-        {marks.map((m, i) => (
-          <span key={i} className={cn("absolute -translate-x-1/2 whitespace-nowrap", m.strong && "text-foreground")} style={{ left: `${pct(m.v)}%` }}>
+      <div className="relative font-mono text-[10.5px] text-muted-foreground" style={{ height: `${rows}rem` }}>
+        {placed.map((m, i) => (
+          <span key={i} className={cn("absolute whitespace-nowrap", m.at < 4 ? "" : m.at > 96 ? "-translate-x-full" : "-translate-x-1/2", m.strong && "text-foreground")}
+            style={{ left: `${m.at}%`, top: `${m.row}rem` }}>
             {m.label}
           </span>
         ))}

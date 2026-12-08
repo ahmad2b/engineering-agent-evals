@@ -151,6 +151,8 @@ export type Job = {
   ended_utc?: string;
   exit_code?: number | null;
   pid?: number;
+  /** For evaluations: whether the evaluator image already existed when the job started (so no preparation was needed). */
+  prepared?: boolean;
   /** Where the outcome is reviewed: an evaluation id, a collection slug and run, or a comparison file. */
   outcome: { evaluation?: string; collection?: string; run?: string; comparison?: string; problem?: string };
 };
@@ -210,7 +212,7 @@ const quote = (a: string) => /^[A-Za-z0-9_./:=@+-]+$/.test(a) ? a : `'${a.replac
  * Run one of the foundation's commands as a job. One job at a time: a lock file is created exclusively.
  * `prepare` runs first, synchronously, for staging that must exist before the job (it may throw).
  */
-export function startJob(spec: { kind: JobKind; title: string; argv: string[]; outcome: Job["outcome"] }, id = newId()): Job {
+export function startJob(spec: { kind: JobKind; title: string; argv: string[]; outcome: Job["outcome"]; prepared?: boolean }, id = newId()): Job {
   fs.mkdirSync(jobsDir(), { recursive: true });
   activeJob();  // clears a stale lock
   try {
@@ -223,7 +225,7 @@ export function startJob(spec: { kind: JobKind; title: string; argv: string[]; o
   fs.mkdirSync(dir);
   const display = spec.argv.map((a) => a.startsWith(ROOT + path.sep) ? path.relative(ROOT, a) : a);
   const job: Job = { id, kind: spec.kind, title: spec.title, argv: spec.argv, command: ["python3", ...display].map(quote).join(" "),
-    status: "running", started_utc: new Date().toISOString(), outcome: spec.outcome };
+    status: "running", started_utc: new Date().toISOString(), outcome: spec.outcome, ...(spec.prepared !== undefined ? { prepared: spec.prepared } : {}) };
   const out = fs.openSync(path.join(dir, "log.txt"), "a");
   fs.writeSync(out, `$ ${job.command}\n(run from ${ROOT})\n\n`);
   const child = spawn(/* turbopackIgnore: true */ PYTHON, spec.argv, { cwd: /* turbopackIgnore: true */ ROOT, stdio: ["ignore", out, out], env: { ...process.env, PYTHONUNBUFFERED: "1" } });

@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { AutoRefresh } from "@/components/action-form";
 import { Callout } from "@/components/evidence";
-import { CommandLine, JobLog, JobState, stageOf } from "@/components/workspace-actions";
-import { reviewLink } from "@/components/workspace-evidence";
-import { getJob, jobLog } from "@/lib/project";
+import { CommandLine, JobLog, JobStages, JobState, stageOf } from "@/components/workspace-actions";
+import { buttonVariants } from "@/components/ui/button";
+import { evaluatorStatus, findProblem, getJob, jobLog } from "@/lib/project";
 import { fileRef } from "@/lib/sources";
 import { workspaceHref } from "@/lib/workspace";
 
 export const metadata = { title: "Job" };
+
+const KIND: Record<string, string> = { evaluate: "Evaluation", prepare: "Evaluator preparation", "collection-run": "Version evaluation", compare: "Version comparison" };
 
 export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -23,26 +26,39 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
     return i >= 0 ? [job.argv[i + 1], job.argv[i + 2]] : [];
   })();
   const runId = (dir?: string) => dir?.split("/").slice(-3).join("/") ?? "";
-  const outcome = o.evaluation ? <Link className={reviewLink} href={`/evaluate/${o.evaluation}`}>Open the evaluation</Link>
-    : job.kind === "collection-run" && o.collection && o.run ? <Link className={reviewLink} href={workspaceHref({ collection: o.collection, run: o.run }, "/run")}>Open the run</Link>
-      : job.kind === "compare" && o.collection && comparisonRef ? <Link className={reviewLink}
-        href={workspaceHref({ collection: o.collection, baseline: runId(baseline), candidate: runId(candidate), artifact: comparisonRef }, "/compare")}>Open the comparison</Link>
-        : job.kind === "prepare" && o.problem ? <Link className={reviewLink} href={`/evaluate/new?problem=${encodeURIComponent(o.problem)}`}>Back to the problem</Link> : null;
+  const next = o.evaluation ? { href: `/evaluate/${o.evaluation}`, label: "Open the evaluation" }
+    : job.kind === "collection-run" && o.collection && o.run ? { href: workspaceHref({ collection: o.collection, run: o.run }, "/run"), label: "Open the version’s results" }
+      : job.kind === "compare" && o.collection && comparisonRef ? { href: workspaceHref({ collection: o.collection, baseline: runId(baseline), candidate: runId(candidate), artifact: comparisonRef }, "/compare"), label: "Open the comparison" }
+        : job.kind === "prepare" && o.problem ? { href: `/evaluate/new?problem=${encodeURIComponent(o.problem)}`, label: "Evaluate work for this problem" } : null;
+  const problem = job.kind === "prepare" && o.problem ? findProblem(o.problem) : null;
+  const preparedNow = running && problem ? (await evaluatorStatus(problem)).prepared : undefined;
   return <>
     <AutoRefresh active={running} />
-    <Link className={reviewLink} href="/jobs">Jobs</Link>
-    <h1 className="mt-2 text-xl font-semibold tracking-tight">{job.title}</h1>
-    <div className="mt-3 grid gap-2">
-      <JobState job={job} stage={stageOf(job, log)} />
-      <CommandLine command={job.command} />
+    <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+      <Link href="/evaluate" className="hover:text-foreground hover:underline">Evaluations</Link><span className="px-1.5">/</span>
+      <Link href="/jobs" className="hover:text-foreground hover:underline">Jobs</Link>
+    </nav>
+    <p className="mt-2 text-sm text-muted-foreground">{KIND[job.kind] ?? job.kind}</p>
+    <h1 className="text-2xl font-semibold tracking-tight">{job.title}</h1>
+
+    <div className="mt-6 grid gap-4 rounded-md border p-4">
+      {job.kind === "evaluate" || job.kind === "prepare" ? <JobStages job={job} preparedNow={preparedNow} />
+        : <p className="text-sm font-medium">{running ? stageOf(job, log) : "Finished"}</p>}
+      <p className="text-xs text-muted-foreground"><JobState job={job} />{running ? " · this page updates by itself" : ""}</p>
     </div>
-    {!running ? <div className="mt-4">
-      {job.status === "interrupted" ? <Callout>The workspace stopped while this job ran, so it did not finish. Start it again from where you began.</Callout>
-        : job.status === "failed" ? <Callout>The command could not be started. See the log.</Callout>
-          : job.kind === "compare" && job.exit_code === 1 ? <p className="text-sm">The policy was violated; the comparison records why.</p>
-            : job.exit_code ? <Callout>The command exited with code {job.exit_code}. See the log for the reason.</Callout> : null}
-      {outcome ? <p className="mt-3">{outcome}</p> : null}
+
+    {!running ? <div className="mt-4 grid gap-3">
+      {job.status === "interrupted" ? <Callout>The workspace stopped while this ran, so it did not finish. Start it again from where you began.</Callout>
+        : job.status === "failed" ? <Callout>The command could not be started. The log below says why.</Callout>
+          : job.kind === "compare" && job.exit_code === 1 ? <p className="text-sm">The comparison policy was violated. The comparison records which checks and problems caused it.</p>
+            : job.exit_code ? <Callout>The command ended with code {job.exit_code}. The log below says why.</Callout> : null}
+      {next ? <Link href={next.href} className={buttonVariants({ variant: "default" }) + " w-fit"}>{next.label} <ArrowRight aria-hidden="true" /></Link> : null}
     </div> : null}
-    <JobLog log={log} />
+
+    <details className="mt-8 rounded-md border">
+      <summary className="cursor-pointer px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground">Command</summary>
+      <div className="grid gap-2 border-t p-4"><CommandLine command={job.command} /><p className="text-xs text-muted-foreground">Repeat it from a terminal in the foundation checkout.</p></div>
+    </details>
+    <JobLog log={log} open={running || job.status !== "finished" || !!job.exit_code} />
   </>;
 }

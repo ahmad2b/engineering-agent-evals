@@ -4,9 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AutoRefresh } from "@/components/action-form";
 import { Callout, SectionTitle } from "@/components/evidence";
-import { CommandLine, ExampleTag, JobLog, JobState, stageOf } from "@/components/workspace-actions";
+import { CommandLine, ExampleTag, JobLog, JobStages, JobState } from "@/components/workspace-actions";
 import { EvidenceFields, ResultEvidence, reviewLink } from "@/components/workspace-evidence";
-import { findProblem, getEvaluation, jobLog, problemKey } from "@/lib/project";
+import { evaluatorStatus, findProblem, getEvaluation, jobLog, problemKey } from "@/lib/project";
 import { fileHref, fmtDate } from "@/lib/summary";
 import { fileRef, listDirectory } from "@/lib/sources";
 import { resultFromRef } from "@/lib/workspace";
@@ -60,8 +60,11 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
     </p>
 
     {/* While it runs, the job is the news; once finished, the result is, and how it was run moves below. */}
-    {e.job && (running || (!result && !e.error)) ? <div className="mt-4 grid gap-2">
-      <JobState job={e.job} stage={stageOf(e.job, log)} />
+    {e.job && running ? <div className="mt-6 grid gap-4 rounded-md border p-4">
+      <JobStages job={e.job} preparedNow={e.job.prepared || (problem ? (await evaluatorStatus(problem)).prepared : false)} />
+      <p className="text-xs text-muted-foreground"><JobState job={e.job} /> · this page updates by itself</p>
+    </div> : e.job && !result && !e.error ? <div className="mt-4 grid gap-2">
+      <JobState job={e.job} />
       <CommandLine command={e.job.command} />
     </div> : null}
 
