@@ -166,6 +166,13 @@ python3 scripts/evaluate.py export problems/cantilever-beam-sizing-parametric ev
 ```
 The evaluator image takes a request on stdin and returns the result on stdout. Products can call it directly with `docker run --rm -i --network none <image>`. [`examples/product-integration/bracket-studio`](examples/product-integration/bracket-studio) is an independent product doing this from outside the repository. Results carry a qualification status (`qualified-instance`, `within-qualified-range`, `outside-qualified-range`, `unqualified`): evidence over tested cases, not proof.
 
+Development journey: evaluate a system's outputs on a collection, report, and compare versions like for like ([starter collection](collections/starter/README.md), [CI gate](examples/ci/README.md)):
+```bash
+python3 scripts/collection.py check collections/starter/collection.json
+python3 scripts/collection.py evaluate <collection.json> --system <name> --version <v> --outputs <dir> --conditions <file>
+python3 scripts/collection.py compare <baseline run> <candidate run> --policy <policy.json>
+```
+
 Running an agent (Harbor 0.28.0 in a local virtualenv; Codex uses your existing `~/.codex` login):
 ```bash
 uv venv .venv && VIRTUAL_ENV=.venv uv pip install harbor==0.28.0
