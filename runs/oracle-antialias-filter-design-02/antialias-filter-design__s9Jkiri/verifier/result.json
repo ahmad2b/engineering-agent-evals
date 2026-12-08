@@ -1,0 +1,466 @@
+{
+  "contract": "engineering-evals/result@1",
+  "problem": {
+    "name": "antialias-filter-design",
+    "version": "original-1"
+  },
+  "grader": {
+    "files_sha256": "1bae2d1d27695460e0a870a9d9a49cf0bf7450ba80b4230104d2042bf5fa9f8e",
+    "evalkit": "1",
+    "inputs_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
+  },
+  "submission_sha256": "7d17ee8aa5a530b563d5c2435eacbcf77899cb8794ce82b6720898593ad9756c",
+  "requirements": [
+    {
+      "id": "deliverables",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [],
+      "statement": "Nonempty design/bom.csv, sim/filter.cir, sim/response.csv and report/summary.json"
+    },
+    {
+      "id": "bom_conforms",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [],
+      "statement": "bom.csv lists exactly R1-R4 and C1-C4 with positive SI values under the header designator,value"
+    },
+    {
+      "id": "preferred_values",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [
+        "bom_conforms"
+      ],
+      "statement": "Resistors are E24 values within 1 kohm-100 kohm; capacitors are E12 values within 1 nF-1 uF"
+    },
+    {
+      "id": "cutoff",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [
+        "bom_conforms"
+      ],
+      "statement": "Nominal -3 dB frequency of the BOM design within 1000 Hz +/- 3%",
+      "limit": {
+        "op": "between",
+        "quantity": "f3db",
+        "low": 970.0,
+        "high": 1030.0,
+        "unit": "Hz"
+      }
+    },
+    {
+      "id": "passband",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [
+        "bom_conforms"
+      ],
+      "statement": "Gain >= -1 dB at every frequency up to 600 Hz and peaking <= +1 dB anywhere (1 Hz-100 kHz)"
+    },
+    {
+      "id": "stopband",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [
+        "bom_conforms"
+      ],
+      "statement": "Gain at 4 kHz <= -45 dB",
+      "limit": {
+        "op": "<=",
+        "quantity": "gain_at_4khz",
+        "value": -45.0,
+        "unit": "dB"
+      }
+    },
+    {
+      "id": "tolerance_band",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [
+        "bom_conforms"
+      ],
+      "statement": "Worst-case -3 dB frequency over all component tolerance corners (R +/-1%, C +/-5%) within 925-1075 Hz",
+      "limit": {
+        "op": "between",
+        "quantity": "worst_case_f3db",
+        "low": 925.0,
+        "high": 1075.0,
+        "unit": "Hz"
+      }
+    },
+    {
+      "id": "netlist_consistent",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [
+        "bom_conforms"
+      ],
+      "statement": "filter.cir simulates in ngspice batch mode, uses the BOM values (0.1%) and reproduces the BOM design's response within 0.05 dB from 10 Hz to 100 kHz"
+    },
+    {
+      "id": "response_reproducible",
+      "kind": "gate",
+      "origin": "original",
+      "depends_on": [
+        "netlist_consistent"
+      ],
+      "statement": "response.csv (frequency_hz,gain_db, 10 Hz-100 kHz, >= 20 points per decade) matches a re-run of filter.cir within 0.1 dB",
+      "limit": {
+        "op": "<=",
+        "quantity": "response_max_deviation",
+        "value": 0.1,
+        "unit": "dB"
+      }
+    },
+    {
+      "id": "summary_format",
+      "kind": "reporting",
+      "origin": "original",
+      "depends_on": [
+        "deliverables"
+      ],
+      "statement": "summary.json has exactly f_3db_hz, peak_gain_db, gain_at_4khz_db (numbers) and worst_case_f_3db_hz ([low, high])"
+    },
+    {
+      "id": "cutoff_report",
+      "kind": "reporting",
+      "origin": "original",
+      "depends_on": [
+        "summary_format",
+        "bom_conforms"
+      ],
+      "statement": "Reported -3 dB frequency within 1% of the verified simulation",
+      "limit": {
+        "op": "within",
+        "reference": "simulated_f3db",
+        "tolerance": 0.01,
+        "tolerance_kind": "relative",
+        "unit": "Hz"
+      }
+    },
+    {
+      "id": "gain_report",
+      "kind": "reporting",
+      "origin": "original",
+      "depends_on": [
+        "summary_format",
+        "bom_conforms"
+      ],
+      "statement": "Reported peak gain and gain at 4 kHz each within 0.2 dB of the verified simulation"
+    },
+    {
+      "id": "tolerance_report",
+      "kind": "reporting",
+      "origin": "original",
+      "depends_on": [
+        "summary_format",
+        "bom_conforms"
+      ],
+      "statement": "Reported worst-case -3 dB band ends each within 1% of the verified extreme-value analysis"
+    }
+  ],
+  "measurements": [
+    {
+      "id": "sim_f3db",
+      "quantity": "f3db",
+      "value": 999.9523135906712,
+      "unit": "Hz",
+      "instrument": "ngspice trusted testbench from bom.csv",
+      "status": "measured"
+    },
+    {
+      "id": "analytic_f3db",
+      "quantity": "f3db",
+      "value": 1000.0005696228571,
+      "unit": "Hz",
+      "instrument": "analytical cascade transfer function",
+      "status": "measured"
+    },
+    {
+      "id": "sim_peak_gain",
+      "quantity": "peak_gain",
+      "value": -0.0001744294871593912,
+      "unit": "dB",
+      "instrument": "ngspice trusted testbench, 1 Hz-100 kHz",
+      "status": "measured"
+    },
+    {
+      "id": "sim_passband_min",
+      "quantity": "passband_min_gain",
+      "value": -0.15335300610907493,
+      "unit": "dB",
+      "instrument": "ngspice trusted testbench, up to the passband edge",
+      "status": "measured"
+    },
+    {
+      "id": "sim_gain_4k",
+      "quantity": "gain_at_4khz",
+      "value": -48.09083431602998,
+      "unit": "dB",
+      "instrument": "ngspice trusted testbench",
+      "status": "measured"
+    },
+    {
+      "id": "worst_case_low",
+      "quantity": "worst_case_f3db",
+      "value": 936.7079010570178,
+      "unit": "Hz",
+      "instrument": "extreme-value analysis, 256 corners",
+      "status": "measured"
+    },
+    {
+      "id": "worst_case_high",
+      "quantity": "worst_case_f3db",
+      "value": 1063.264823447273,
+      "unit": "Hz",
+      "instrument": "extreme-value analysis, 256 corners",
+      "status": "measured"
+    },
+    {
+      "id": "response_deviation",
+      "quantity": "response_max_deviation",
+      "value": 0.00012860416636328864,
+      "unit": "dB",
+      "instrument": "response.csv vs ngspice re-run of filter.cir",
+      "status": "measured"
+    },
+    {
+      "id": "reported_f3db",
+      "quantity": "f3db",
+      "value": 999.952,
+      "unit": "Hz",
+      "instrument": "summary.json",
+      "status": "measured"
+    },
+    {
+      "id": "reported_peak_gain",
+      "quantity": "peak_gain",
+      "value": -0.0002,
+      "unit": "dB",
+      "instrument": "summary.json",
+      "status": "measured"
+    },
+    {
+      "id": "reported_gain_4k",
+      "quantity": "gain_at_4khz",
+      "value": -48.091,
+      "unit": "dB",
+      "instrument": "summary.json",
+      "status": "measured"
+    },
+    {
+      "id": "reported_worst_low",
+      "quantity": "worst_case_f3db",
+      "value": 936.71,
+      "unit": "Hz",
+      "instrument": "summary.json",
+      "status": "measured"
+    },
+    {
+      "id": "reported_worst_high",
+      "quantity": "worst_case_f3db",
+      "value": 1063.26,
+      "unit": "Hz",
+      "instrument": "summary.json",
+      "status": "measured"
+    }
+  ],
+  "references": [
+    {
+      "id": "simulated_f3db",
+      "quantity": "f3db",
+      "value": 999.9523135906712,
+      "unit": "Hz",
+      "kind": "tool-reproduction",
+      "source": "ngspice testbench from bom.csv"
+    },
+    {
+      "id": "simulated_gain_4k",
+      "quantity": "gain_at_4khz",
+      "value": -48.09083431602998,
+      "unit": "dB",
+      "kind": "tool-reproduction",
+      "source": "ngspice testbench from bom.csv"
+    },
+    {
+      "id": "analytical_f3db",
+      "quantity": "f3db",
+      "value": 1000.0005696228571,
+      "unit": "Hz",
+      "kind": "analytical",
+      "source": "ideal op-amp Sallen-Key cascade"
+    },
+    {
+      "id": "worst_case_band",
+      "quantity": "worst_case_f3db",
+      "value": [
+        936.7079010570178,
+        1063.264823447273
+      ],
+      "unit": "Hz",
+      "kind": "analytical",
+      "source": "extreme-value corners, R 1%, C 5%"
+    }
+  ],
+  "verdicts": [
+    {
+      "requirement": "deliverables",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "bom_conforms",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "preferred_values",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "cutoff",
+      "verdict": "pass",
+      "basis": "ngspice testbench from bom.csv, cross-checked analytically",
+      "measurements": [
+        "sim_f3db",
+        "analytic_f3db"
+      ],
+      "references": [
+        "analytical_f3db"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "passband",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "sim_passband_min",
+        "sim_peak_gain"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "stopband",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "sim_gain_4k"
+      ],
+      "references": [
+        "simulated_gain_4k"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "tolerance_band",
+      "verdict": "pass",
+      "basis": "extreme-value analysis of the BOM design",
+      "measurements": [
+        "worst_case_low",
+        "worst_case_high"
+      ],
+      "references": [
+        "worst_case_band"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "netlist_consistent",
+      "verdict": "pass",
+      "basis": "values parsed and ngspice re-run of filter.cir",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "response_reproducible",
+      "verdict": "pass",
+      "basis": "response.csv vs re-run of filter.cir",
+      "measurements": [
+        "response_deviation"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "summary_format",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "cutoff_report",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "reported_f3db",
+        "sim_f3db"
+      ],
+      "references": [
+        "simulated_f3db"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "gain_report",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "reported_peak_gain",
+        "sim_peak_gain",
+        "reported_gain_4k",
+        "sim_gain_4k"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "tolerance_report",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "reported_worst_low",
+        "reported_worst_high"
+      ],
+      "references": [
+        "worst_case_band"
+      ],
+      "conflict": false
+    }
+  ],
+  "not_measured": [
+    "op-amp selection, supply rails, slew rate, noise and output swing",
+    "statistical (Monte Carlo) yield; only extreme-value corners are judged",
+    "PCB layout, parasitics and temperature drift",
+    "ADC sampling rate and aliasing budget beyond the stated limits"
+  ],
+  "diagnostics": {
+    "stages": {
+      "A": {
+        "f0_hz": 1001.152705186351,
+        "q": 0.5325684944519304
+      },
+      "B": {
+        "f0_hz": 1004.3770378662234,
+        "q": 1.3205112646244257
+      }
+    },
+    "netlist_max_deviation_db": 7.105427357601002e-14
+  }
+}

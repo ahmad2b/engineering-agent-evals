@@ -1,0 +1,25 @@
+{
+  "problem": {
+    "name": "antialias-filter-design",
+    "files": {
+      "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+      "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
+      "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
+      "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+      "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
+    }
+  },
+  "codex_config_sha256": null,
+  "images": {
+    "verifier/main": "sha256:4c758a075bdc4df88232d5e5e1b159ba7b75ff60c1d490d7449b6191ab143f9d",
+    "verifier/harbor-docker-egress-control-sidecar": "sha256:0dec5a3fe0da1880f2ade7fb504859409f7821ca56128007ac09111ade2e5440",
+    "agent/main": "sha256:a056e670c4275fae3817c6544d18d63b7556f757719590a89687cb2df1b1b1bd",
+    "agent/harbor-docker-egress-control-sidecar": "sha256:0dec5a3fe0da1880f2ade7fb504859409f7821ca56128007ac09111ade2e5440"
+  },
+  "image_runtime_sha256": {
+    "verifier/main": "6eba65fda6a8f3175d8ffb7e31179b83dd3e96bd0571e65bc8eaeb74f8451422",
+    "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+    "agent/main": "47b7fc84b49e0b6134e87234bd5127270c9e85ccdf7f03700b48ed186377f8c4",
+    "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+  }
+}
