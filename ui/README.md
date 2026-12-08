@@ -1,6 +1,6 @@
 # UI
 
-A local, read-only engineering workspace for the problems in `problems/` and the run records in `runs/`.
+A local, read-only engineering workspace for the problem library, system runs, collections and standalone evaluation records.
 
 **Before changing the interface, read [DESIGN.md](DESIGN.md).** It records the design principles, visual identity and visualisation rules.
 
@@ -8,7 +8,7 @@ A local, read-only engineering workspace for the problems in `problems/` and the
 cd ui && npm install && npm run dev      # http://localhost:3000
 ```
 
-It reads the repository one level up. To point it at another checkout, set `EVALS_ROOT=/path/to/engineering-agent-evals`. Requires Node.js 20 or later.
+It reads the repository one level up. To point it at another checkout, set `EVALS_ROOT=/path/to/engineering-agent-evals`. Requires Node.js 20.19 or later.
 
 ## Workflows
 
@@ -100,3 +100,33 @@ node ui/scripts/derive.mjs cable-tray-bridge-corrected cable-tray-bridge-heavy \
 - Running controls or agents from the UI (needs Docker and credentials; stays in scripts).
 - A shared table primitive: the same table classes repeat across pages.
 - The 3D preview needs WebGL. Without it, the viewer reports dimensions only.
+
+## Use the Workspace With Your Own Data
+
+Open **Workspace** for the starter collection, configured collections and standalone product results. **Problems**, **Runs** and **Compare** still open the library and Harbor history. Start on loopback when reviewing private data.
+
+```sh
+npm ci
+npm run build
+EVALS_CONFIG=/path/to/workspace.json npm run start -- --hostname 127.0.0.1
+```
+
+Use Node.js 20.19 or later for the build and lint toolchain. The workspace needs filesystem access to the configured paths when it serves a request. Keep the application source and mount your data separately.
+
+```json
+{
+  "roots": { "team": "./private-evals", "orders": "./product-records" },
+  "collections": { "team": "./private-evals/collection.json" },
+  "results": { "orders": "./product-records" },
+  "comparisons": { "team": ["./private-evals/reviews/release-gate.json"] }
+}
+```
+
+Paths in this file are relative to the configuration file. Absolute paths work too. The built-in roots are the checkout's `problems/`, `runs/` and `collections/`. Manifest entries and records can reference files in these or the other explicit roots. Add a separate named root for problems or records stored elsewhere. URLs use logical references such as `@orders/SO-1055/evaluation.json`. Absolute URL paths, parent traversal and links that resolve outside their root are refused. Trust the operator configuration and use narrowly scoped roots. Any web client with access to the workspace can read files from these roots.
+
+1. **Review a collection.** Open its latest saved qualification, current requirements and the tested instances in its controls. Entries without a saved evaluation show that qualification has yet to be recorded here. Use the collection check command for a fresh qualification status.
+2. **Review a run.** Open its recorded conditions, per-tag report counts and the result for each evaluated entry. Absent outcomes and incomplete evaluations are displayed as recorded.
+3. **Compare two runs.** Open a saved comparison or select a baseline and candidate. The workspace discovers `comparison.json` beside the manifest, the candidate's `<run-id>.compare.json` sidecar, and any explicitly configured comparison. It checks that both run identities and conditions match the file. Without a matching file, review the recorded verdicts side by side.
+4. **Review a product result.** Choose it from a configured result folder or enter its logical file reference. Result filenames can vary. The generic view renders limits, instruments, qualification scope, inputs and identities without reading the product's code or contacting its server. The list skips JSON above 16 MiB. Open a larger result by logical reference.
+
+The standalone renderer is a reference view. To embed it in a product, reuse the result components, evidence tokens and contract data with the product's own record access and authorisation. This local workspace exposes a shared set of configured roots and has no per-order access control.
