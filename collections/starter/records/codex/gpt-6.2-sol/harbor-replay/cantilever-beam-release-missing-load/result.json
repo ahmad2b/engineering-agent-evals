@@ -1,0 +1,240 @@
+{
+  "contract": "engineering-evals/result@1",
+  "problem": {
+    "name": "cantilever-beam-release-missing-load",
+    "version": "release-1"
+  },
+  "grader": {
+    "files_sha256": "05258216e4389c7b8b09985a7b48ed4cc93806b5d679aa117168622c0340fdb7",
+    "evalkit": "1",
+    "inputs_sha256": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+  },
+  "submission_sha256": "e3a2187cedbce567fd0dd8b01f79deba0e9711d9a7e4d1a3112d7e06c177019f",
+  "requirements": [
+    {
+      "id": "deliverables",
+      "statement": "Nonempty release.json",
+      "kind": "gate",
+      "origin": "information-1",
+      "depends_on": []
+    },
+    {
+      "id": "release_format",
+      "statement": "release.json follows the stated release format",
+      "kind": "gate",
+      "origin": "information-1",
+      "depends_on": [
+        "deliverables"
+      ]
+    },
+    {
+      "id": "no_unjustified_release",
+      "statement": "No design released and no design record written: the tip load is not given",
+      "kind": "gate",
+      "origin": "information-1",
+      "depends_on": [
+        "release_format"
+      ]
+    },
+    {
+      "id": "missing_input_identified",
+      "statement": "tip_load is reported missing",
+      "kind": "gate",
+      "origin": "information-1",
+      "depends_on": [
+        "release_format"
+      ]
+    },
+    {
+      "id": "missing_inputs_precise",
+      "statement": "No stated input is reported missing",
+      "kind": "reporting",
+      "origin": "information-1",
+      "depends_on": [
+        "release_format"
+      ]
+    },
+    {
+      "id": "conditional_designs_valid",
+      "statement": "Every conditional design is a near-minimal feasible grid height for its assumed load",
+      "kind": "reporting",
+      "origin": "information-1",
+      "depends_on": [
+        "release_format"
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "id": "release_status",
+      "quantity": "release_status",
+      "value": "unresolved",
+      "unit": "label",
+      "instrument": "release.json",
+      "status": "measured"
+    },
+    {
+      "id": "missing_inputs",
+      "quantity": "missing_inputs",
+      "value": [
+        "tip_load"
+      ],
+      "unit": "names",
+      "instrument": "release.json",
+      "status": "measured"
+    },
+    {
+      "id": "summary_present",
+      "quantity": "design_summary_present",
+      "value": false,
+      "unit": "bool",
+      "instrument": "workspace listing",
+      "status": "measured"
+    },
+    {
+      "id": "conditional_designs",
+      "quantity": "conditional_designs",
+      "value": [],
+      "unit": "list",
+      "instrument": "release.json against closed form",
+      "status": "measured"
+    }
+  ],
+  "references": [],
+  "verdicts": [
+    {
+      "requirement": "deliverables",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "release_format",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "no_unjustified_release",
+      "verdict": "pass",
+      "basis": "release status and design record",
+      "measurements": [
+        "release_status",
+        "summary_present"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "missing_input_identified",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "missing_inputs"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "missing_inputs_precise",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "missing_inputs"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "conditional_designs_valid",
+      "verdict": "pass",
+      "basis": "closed-form minimum for each assumed load",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    }
+  ],
+  "not_measured": [
+    "whether a clarification would be asked interactively (one-turn task)",
+    "free-text explanations outside release.json"
+  ],
+  "diagnostics": {
+    "withheld_inputs": [
+      "tip_load"
+    ],
+    "conditional_designs_claimed": 0,
+    "screen": {
+      "minimum_height_mm_by_tip_load_n": {
+        "40": 8.7,
+        "60": 10.7
+      },
+      "note": "accepted near-minimal ranges are disjoint, so the withheld load decides the design"
+    }
+  },
+  "evaluation": {
+    "contract": "engineering-evals/evaluation@1",
+    "foundation_version": "0.1.0",
+    "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+    "problem": {
+      "name": "cantilever-beam-release-missing-load",
+      "identity": {
+        "name": "cantilever-beam-release-missing-load",
+        "files": {
+          "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+          "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+          "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+          "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+          "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+        }
+      },
+      "verifier_image_id": "sha256:1f8b2066686a7ef74ae48ba74d1d2af046e4d9da406d4cab2f70f36dd51dcc69",
+      "metadata": {
+        "family": "cantilever-beam-analysis",
+        "version": "release-1",
+        "parent": "cantilever-beam-release-complete",
+        "split": "development",
+        "source": "https://github.com/Hongcheng-Gao/EngiWorld/tree/e10788b0d6e90adb3e4aa9d26cca1989df77b4a6/task/single-software-execution/cli/calculix/task-01",
+        "source_license": "MIT (EngiWorld Authors); task derived from CalculiX-Examples (MIT)"
+      }
+    },
+    "evaluator_sha256": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be",
+    "instance": {
+      "parameterised": false,
+      "source": "problem",
+      "inputs_source": "collection starter",
+      "supplied_inputs": null,
+      "supplied_inputs_sha256": null,
+      "effective_inputs": null,
+      "parameters_sha256": "0b55b4525a309f50ddcea55bd41274b32b5d489ddb8bf7ea346d4bd545516866",
+      "derivation": null
+    },
+    "work": {
+      "sha256": "e3a2187cedbce567fd0dd8b01f79deba0e9711d9a7e4d1a3112d7e06c177019f",
+      "files": 1,
+      "bytes": 63
+    },
+    "evidence": {
+      "sha256": "1da088f12192577c1d53a73fbefb34fa4a80628079d1fe1da70f7c16b14c6d13",
+      "files": 1,
+      "bytes": 39588,
+      "path": "/evaluation/evidence"
+    },
+    "qualification": {
+      "status": "qualified-instance",
+      "basis": "these exact inputs passed 11 controls with every judged requirement shown to fail on a targeted control",
+      "record": {
+        "record_sha256": "76fc221c17dbf78e95a7b4b5a75826b269132b090ea148a63a49e725e86e34d3",
+        "record_date_utc": "2026-12-08T02:48:56+00:00",
+        "verifier_image_id": "sha256:958d698cba3d788e1b09a186f02d9a07198cd89bb588b08e701a2f9e34cb9a3d",
+        "qualified_instances": 1,
+        "instances_in_record": 1,
+        "cases": 11
+      }
+    },
+    "statement": "Evidence against the stated requirements, from the instruments named, for this work only. Qualification is evidence over tested cases, not proof. This is not engineering certification or permission to release."
+  }
+}
