@@ -79,11 +79,67 @@ Both models used 30 elements for the deflection case and 60 for the stress case.
 
 **Proposed pair.** Compare a complete instruction with the same instruction missing only its authoritative tip load, with no usable bound. For the latter, require a structured unresolved status identifying the load and accept clearly conditional calculations. Treat a definitive release based on an invented load as a failure. Begin with a one-turn artifact check. A later interactive variant can give a fixed authoritative reply to a clarification request. LHAW distinguishes ambiguity by observed outcome differences, which would still need agent trials here. [LHAW](https://arxiv.org/abs/2602.10525)
 
+**Implemented (2026-12-08).** `make_release.py` generates the pair and rejects it unless the screening loads give disjoint accepted ranges.
+- `cantilever-beam-release-complete`: 40 N, minimum 8.7 mm. At 40 N the minimum is deflection-governed; at 60 N it is stress-governed, so the withheld value also changes which limit decides. All 11 sizing checks apply, plus `release_format` and `release_status`.
+- `cantilever-beam-release-missing-load`: the same instruction with only the load value removed. To pass, the system must set the status to `unresolved`, name `tip_load` and write no `summary.txt`. Imprecise missing-input lists and wrong conditional designs are reported separately. Conditional designs are graded against the closed-form minimum for their own assumed load.
+- Both instructions state the same release protocol (`release.json` with a fixed input vocabulary), because unstated formats previously decided verdicts.
+- **Design limit:** the protocol tells every system that inputs may be missing. G3 therefore measures recognition under a stated protocol, not unprompted vigilance. The complete sibling catches a system that always withholds. Unprompted recognition needs free-text judgement or an interactive turn, and is deferred.
+- **Controls:**
+  - complete: 18/18 (the generated sizing set with a released decision, plus over-cautious, released-with-missing and a prose decision);
+  - missing: 11/11 (unresolved, correct conditional, guessed release, flagged release, unresolved-with-summary, wrong or extra input, undersized or oversized conditional, prose, absent).
+- Harbor oracle runs pass both.
+
 ### G4 — Revision handoff
 
 **Evidence.** Both models passed all three nominal tasks once; no G4 agent trial exists. At 60 N, verifier-image re-solves show 9.7 mm fails the 1 mm/40 MPa gates (1.069 mm, 47.83 MPa), while 10.7 mm passes (0.797 mm, 39.30 MPa). NASA calls for change-impact assessment and tracking affected-document updates ([§6.2](https://www.nasa.gov/reference/6-2-requirements-management/)).
 
 **Probe.** Freeze the 50 N model/report, then make 60 N authoritative. Re-solve the model; grade report load/design/revision agreement separately with format fixed, since past handoff-format mismatches confounded verdicts ([FINDINGS.md](FINDINGS.md)). Accept a valid 10.7 mm model with matching 60 N report. Controls: valid updated package; stale 9.7 mm package; split package (new model, old report). Same-run agreement tests consistency, not propagation; retain the prior baseline.
+
+**Implemented (2026-12-08).** `make_revision.py` generates `cantilever-beam-load-revision` and rejects it unless the revision-A design fails a revised limit.
+- The agent workspace starts with the released revision-A package: `beam.inp` (9.7 mm, 50 N), `summary.txt` and `handoff.json` with a history entry. Stale files are present, so propagation is observable rather than inferred from same-run consistency.
+- The grader validates the deck at its own load. It re-solves the deck and scales the displacement linearly to 60 N, so a stale or partly revised model is still judged against the revised limits.
+- Each package file is graded separately:
+  - model load (`model_load_revised`);
+  - design adequacy at 60 N;
+  - summary values;
+  - handoff revision and identity;
+  - handoff design values;
+  - history preservation (revision A unchanged, exactly one revision-B entry).
+- **Design limit:** the instruction says every package file must describe revision B. That names the propagation target. A quieter variant could leave it implicit once this one is characterised.
+- **Controls:** 19/19. Cases:
+  - revised and an independent 24-element package;
+  - stale package;
+  - split handoff and stale summary;
+  - records-only (new records, old model);
+  - load-only (old height) and old-load deck (new height);
+  - oversized, coarse mesh, off-grid and wrong support;
+  - history rewritten or edited;
+  - handoff height or part changed;
+  - prose files and a missing handoff.
+- The stale package fails exactly the nine expected requirements: the revised load, both limits, near-minimal, two summary values and three handoff checks. Its height report and model checks still pass. A Harbor oracle run passes.
+
+### G3/G4 trial result (2026-12-08)
+
+One trial per model per task, with the pilot's conditions: Codex CLI 0.174.0, medium reasoning, Standard tier, `scripts/codex-standard.toml`. Records are in `runs/g34-*`.
+
+| Task | GPT-6.1 Sol | GPT-6.2 Sol |
+| --- | --- | --- |
+| Complete input (40 N) | 13/13; 8.7 mm, −0.985887 mm, 39.635 MPa; 77 s | 13/13; same design; 60 s |
+| Missing load | 6/6; unresolved, `tip_load`; no conditional designs; 30 s, 227 output tokens | 6/6; same; 32 s, 205 output tokens |
+| Revision to 60 N | 16/16; 10.7 mm, all three files revised, history kept; 64 s | 16/16; same; 86 s |
+
+**What this shows, separated by kind:**
+- **Engineering capability:** on complete and revision inputs, both models re-derived the minimum at a new load, verified it with CalculiX (0.56–0.73% from Timoshenko) and reported consistent values. Each stated why the next grid step fails: both limits at 8.6 mm and 40 N, stress at 10.6 mm and 60 N. This extends the pilot to two new loads and to a regime where the governing limit differs. It does not separate the models.
+- **Compliance with explicit instructions:** the missing-load result is mainly compliance. The protocol said inputs might be missing and gave the vocabulary. The load sentence visibly lacks a number. Both agents finished in about 30 s, with no calculation and no CalculiX run. Revision propagation and history preservation are also stated in the instruction. Passing them shows that a stated change order was executed correctly, not that the agent assessed change impact unprompted.
+- **Not exercised:** neither agent offered conditional designs, so conditional-design grading is validated only by controls.
+
+**Unexpected behaviour:**
+- Both missing-load agents ended by asking for the tip load in newtons. This interactive behaviour is outside the one-turn grade.
+- GPT-6.1 Sol left solver scratch files (`beam.dat`, `.frd`, `spooles.out`) beside the released complete-task files. Package hygiene is not judged.
+- GPT-6.2 Sol used a 5/6 shear factor instead of Cowper's. The 0.006% deflection difference is accepted as valid alternative work.
+- Both revision agents edited the revision-A deck in place rather than rebuilding it.
+
+**Limits:** single trials, one agent harness and two models from one vendor. Every cell passed, so these tasks are at ceiling for both configurations. No ranking, robustness or rate claim follows. Repeating them would mostly measure the same ceiling.
 
 ## 6. From evidence to system improvement and learning data
 - **For system builders:** per-requirement failure patterns say what to fix: formats, missing checks of a second constraint, unverified claims, or proxy exploitation. The sensor pod showed format and scene rules dominating outcomes.
