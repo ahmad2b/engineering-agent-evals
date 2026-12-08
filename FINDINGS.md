@@ -2,6 +2,19 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-08 — M1b-3: authoring kit integrated (Codex implementation, independent review)
+
+- **Observed:**
+  - A scaffolded problem outside the repository reached `qualified-instance` in 11 s locally.
+  - Weakening its gate (mass limit 27 g to 100 g) made the overweight control pass. `check_controls` reported `mass_limit` unverified, and the evaluator reported `unqualified`.
+  - Lint, however, printed OK for that failed record. It now fails.
+- **Older records:**
+  - Six starter qualification records predate the last foundation-entry change.
+  - The change added complete-input enforcement (every caller case already complies), evidence staging (no suite uses evidence) and tighter isolation (no grader needs network or capabilities).
+  - No grader input changed, so the records stand.
+  - They are refreshed before external release so the library follows its own upgrade rule.
+- **Implication:** qualification currency is tied to the foundation entry as well as the evaluator. A future foundation change will invalidate every record's provenance, so entry changes should be batched and followed by one serial refresh.
+
 ## 2026-12-08 — M1b-2: workspace integrated (Codex implementation, independent review)
 
 - **Observed:**

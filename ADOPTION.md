@@ -84,10 +84,10 @@ The direction is coherent with the README. Three things must stay precise:
 | Need | State | Notes |
 | --- | --- | --- |
 | Adopt public problems, evaluators, examples | Exists, research-shaped | 14 problems, 3 families, controls, runs. The beam family dominates. Only by cloning the research repository. |
-| Understand why results can be trusted | Exists, hard to reach | Evidence is spread across research logs. There is no per-problem summary of what it measures, its qualification scope, limits and provenance. |
+| Understand why results can be trusted | Exists (M1b) | Generated problem cards state what each starter problem measures, its qualified instances and ranges, coverage, limits and provenance |
 | Evaluate a system without changing it | Exists | Harbor agents, or `grade.py` on any output folder |
-| Add own problems and evaluators | Partly | Authoring rules in the README; no template or lint; generators are family-specific |
-| Qualify own evaluators | Exists, not packaged | `check_controls.py` with coverage. Scope is implicit. |
+| Add own problems and evaluators | Exists (M1b) | Working template, `new_problem.py` and `lint_problem.py`; no parameterised template yet |
+| Qualify own evaluators | Exists (M1b) | `check_controls.py` per instance, lint on the record, and an authoring guide on what qualification means |
 | Private collections, separate from ours | Exists (M1b) | Collections live anywhere; the workspace reads them through configured roots |
 | Upgrade the foundation without losing own work | Partly by accident | Each problem vendors its helper copy and results record grader hashes, so old problems and results keep working. But adopter files would live inside our tree. |
 | Track versions, find regressions, gate releases | Mostly missing | No system-under-test identity field, collection report, version comparison or gate policy |
@@ -249,7 +249,8 @@ Revision 3 records the agreed direction. The test of the MVP is not a feature li
   - A4 partly met (a private collection outside the repository runs every collection operation without touching the foundation checkout; the upgrade rehearsal is pending).
 - **A stored baseline run is comparable only on matching verifier runtimes,** and a fresh image build changes them. Gate against baseline outputs evaluated in the same job.
 - **M1b-2 integrated:** the workspace serves both journeys from configuration alone. Generic views carry an unfamiliar family (the electrical filter) without an adapter. Every read is confined to configured roots.
-- Remaining: M1b-3 authoring kit and documentation, M1b-4 licensing, then the final walkthrough ([specs/README.md](specs/README.md)).
+- **M1b-3 integrated:** A9 met locally for adapting the template (11 s to full qualification; engineering judgement recorded separately). Authoring a new discipline and an outsider rehearsal remain. Six starter records predate the current foundation entry; they are sound evidence, but they are refreshed before external release.
+- Remaining: M1b-4 licensing, then the final walkthrough ([specs/README.md](specs/README.md)).
 
 **Acceptance criteria:**
 

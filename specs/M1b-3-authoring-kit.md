@@ -1,6 +1,6 @@
 # M1b-3: Authoring kit, problem cards and adopter documentation
 
-**Status:** implemented · **Branch:** `codex/M1b-3` · **Owns:** `templates/`, `scripts/new_problem.py`, `scripts/lint_problem.py`, `scripts/problem_card.py`, `docs/adopter/` · **Reads:** everything else (see [specs/README.md](README.md))
+**Status:** integrated (`533cdb9`) · **Branch:** `codex/M1b-3` · **Owns:** `templates/`, `scripts/new_problem.py`, `scripts/lint_problem.py`, `scripts/problem_card.py`, `docs/adopter/` · **Reads:** everything else (see [specs/README.md](README.md))
 
 ## Objective
 
@@ -163,3 +163,48 @@ The starter packages predate the optional `metadata.deliverables` list. Lint fou
 - **Engineering judgement.** Halving width to 50 mm moved the inclusive limit to 2 mm (27 g). An independent calculation using centimetres and g/cm³ confirmed that 3 mm should fail at 40.5 g. The awkward valid control used leading zeros, whitespace and CRLF on the boundary. The format-only control used two valid-looking lines and left mass unmeasured. The timed focused review and cross-check took 10 seconds. Earlier choice of the example and fixture design were not timed. This adapts an existing evaluator and does not estimate the time to author a new discipline.
 - A working copy command is repeatable in CI and lets adopters inspect the exact package before changing it. A wizard would still require the same engineering choices. The lint deliverable check is a cross-check, not proof: filenames computed at runtime or read through external tools require review. Instrument labels in cards come from literal verifier calls; each result identifies the instruments actually used.
 - A static qualification check cannot verify the runtime available on another machine. Keep the existing vendored helper pinned until deliberately updating the evaluator. Record observed runtime conditions and establish a fresh baseline after an upgrade. Hosted CI, the clean-machine outsider walkthrough and any future release compatibility remain integration checks.
+
+## Integration review (Claude)
+
+Reviewed `83a7328` independently on a clean checkout of the branch. No controls of the starter problems were rerun.
+
+**Re-verified:**
+- **Authoring guide, as written, outside the repository:** scaffold, then lint (warns that there is no record), then `check_controls.py` (4/4, full coverage), then lint OK, then `describe` reports `qualified-instance`. The whole run took 11 s locally.
+- **Seeded defects caught by lint:**
+  - an edited `evalkit.py`;
+  - an unpinned verifier base;
+  - an instruction that no longer names `dimensions.txt`.
+- **Starter problems:** all seven pass lint. Six warn that their cases ran with an older foundation entry.
+- **Quickstart:** the block reproduces a valid result: `check_result` ok, "Meets every stated gate", `qualified-instance`.
+- **Qualification semantics under a weakened gate.** Raising the mass limit to 100 g made the overweight control pass. `check_controls` reported the mismatch and `mass_limit` unverified, and the evaluator reported `unqualified`. Correct.
+- **Cards:** they state exact instances and per-input spans separately, never claim the span as qualified, and show the older-entry note.
+
+**Fixed at integration (`5d7a18c`):**
+- **Lint passed failed controls.** In the weakened-gate case above, lint printed OK (exit 0) and advised rerunning `check_controls.py`. An author using lint as a CI gate would ship an unqualified evaluator, and the advice cannot fix it.
+- **The fix:** a record that is current for the evaluator but shows failed controls or missing coverage is now an error, with "fix the evaluator or the controls".
+- **Unchanged:** stale, older-entry and missing records remain warnings. The starter problems still pass.
+
+**The six older qualification records** (parametric 78, stress-verified 16, sizing-verified 15, release-complete 18, missing-load 11, antialias 15 cases):
+- **Why they differ:** they were recorded at 02:48–03:00 UTC, just before `cc7adc8` changed `shared/evaluate.py`. Load-revision was recorded after it.
+- **What changed for these suites:**
+  - caller instances must state every input (all 60 parametric caller cases already do);
+  - execution evidence is staged, but none of the six suites has `_evidence` and no grader reads `EVALUATION_EVIDENCE`;
+  - the client's container isolation was tightened (no network, dropped capabilities, a process limit), and the graders need none of these.
+- **Conclusion:** no input that reaches these graders changed. The records remain sound evidence for the current entry, and qualification statuses reported today are not wrong.
+- **Decision:** refreshing is **not** needed for correctness or for integration. It **is** needed before external adoption:
+  - our own upgrade guide tells adopters to rerun full controls after a foundation change;
+  - the public cards would otherwise carry an unexplained "different foundation entry" note.
+
+  Run it once, serially, after the last change to the frozen entry and client before release, as part of the final walkthrough. Then regenerate the cards.
+
+**Accepted as designed:**
+- a working copy command rather than a wizard;
+- a lint deliverable check that is a cross-check, with the optional `metadata.deliverables`;
+- cards built only from files;
+- the upgrade procedure built on re-evaluating protected outputs.
+
+**Future improvements (not blocking):**
+- A parameterised template. Authors of instance types are currently pointed at the beam example.
+- A generated short explanation in cards for the older-entry note, or none once records are refreshed.
+- A lint check that each targeted failing control fails for the intended requirement only. `check_controls` already enforces the expected verdicts.
+- The rehearsal adapted an existing evaluator. A9's time to author a new discipline is still unmeasured, and an outsider rehearsal belongs in the final walkthrough.
