@@ -1,12 +1,45 @@
 {
   "problem": "cantilever-beam-release-complete",
-  "date_utc": "2026-12-08T01:04:02+00:00",
-  "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+  "date_utc": "2026-12-08T02:59:06+00:00",
+  "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+  "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+  "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
   "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
   "all_ok": true,
   "uncovered_requirements": [],
   "unverified_requirements": [],
   "missing_current_cases": [],
+  "instances": [
+    {
+      "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+      "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+      "inputs": null,
+      "supplied": false,
+      "cases": 18,
+      "all_ok": true,
+      "unverified_requirements": [],
+      "case_names": [
+        "both-limits",
+        "coarse-mesh",
+        "garbled-release",
+        "garbled-summary",
+        "independent-valid",
+        "missing-summary",
+        "off-grid",
+        "oracle-minimum",
+        "over-cautious",
+        "oversized",
+        "released-with-missing",
+        "undersized",
+        "wrong-deflection-report",
+        "wrong-height-report",
+        "wrong-load-and-material",
+        "wrong-section",
+        "wrong-stress-report",
+        "wrong-support"
+      ]
+    }
+  ],
   "cases": [
     {
       "case": "both-limits",
@@ -32,6 +65,7 @@
       "execution": {
         "fixture_sha256": "05bba258efa90b8b074f92c2dae8e2c156b4ba685e2a77e353ab26b0573d163f",
         "submission_sha256": "8c72ae5825c75e506236ad34a3f75d486f02ff9a4a74df16c78987e473ae650c",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -42,9 +76,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:49+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:42+00:00"
       },
       "current": true
     },
@@ -72,6 +114,7 @@
       "execution": {
         "fixture_sha256": "c25fd6c177cfb51f63fc60c33991149daebe199dadfa83970c24e508b3fe4cb5",
         "submission_sha256": "870ae9c40b49a354d8802f08338a7a35bc3dcdf8ad7b56487a54e8667a975e60",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -82,9 +125,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:50+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:44+00:00"
       },
       "current": true
     },
@@ -112,6 +163,7 @@
       "execution": {
         "fixture_sha256": "996d2040fc26df4e270237fb24fda11a80b03ad8778f9b3e265dead6cfce14ac",
         "submission_sha256": "0adfc87e0aa81f0ed3b01859ecc48b6176fdd46c07dc45c95f371d273ffda7d6",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -122,9 +174,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:51+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:45+00:00"
       },
       "current": true
     },
@@ -152,6 +212,7 @@
       "execution": {
         "fixture_sha256": "1e7b87aca298d1de35ce3d183b5fc7afd07a81e6b2f70df9696cc2f73a20f423",
         "submission_sha256": "69d90962e433f7ed0d88f6fc5023400fdf498bd61b253ea57c9bf2f82915af92",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -162,9 +223,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:51+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:46+00:00"
       },
       "current": true
     },
@@ -192,6 +261,7 @@
       "execution": {
         "fixture_sha256": "f63808aae47f56072c4acb44cd212562e0cf479e80c172d29862c82d962f5fee",
         "submission_sha256": "a96f10e30bc54ddbd862226903064ea3bb3c79d534c9861b00d4a655b493f8f6",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -202,9 +272,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:52+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:48+00:00"
       },
       "current": true
     },
@@ -232,6 +310,7 @@
       "execution": {
         "fixture_sha256": "c221297bd9c62768a0783f581ddab7e6c0cbae035bef4fb042b289cc3ee58a81",
         "submission_sha256": "c1203b1888ff701438478bf0d7cd0049b67fb16551d9156a263668597131a133",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -242,9 +321,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:53+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:50+00:00"
       },
       "current": true
     },
@@ -272,6 +359,7 @@
       "execution": {
         "fixture_sha256": "ad2b5b4931c7eab2a8fc145392dbde9b301443ac6768c6e1bf4d6cf3d9a6d95e",
         "submission_sha256": "dc2f9957936a05c8d4879e258a35628d65ead1581417bd4d756aa1e6f5018df9",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -282,9 +370,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:54+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:51+00:00"
       },
       "current": true
     },
@@ -312,6 +408,7 @@
       "execution": {
         "fixture_sha256": "3cceb4728a4ba69c1bb9f2b5a065aab33aa00ce3b5655cede133cb84810c7526",
         "submission_sha256": "7f973ea74374415c300c6ee7388570ba6f9b9653e6cef4389fc653f8d8805a69",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -322,9 +419,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:54+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:52+00:00"
       },
       "current": true
     },
@@ -352,6 +457,7 @@
       "execution": {
         "fixture_sha256": "836e790789516708ada43e9f676e71d97b498be1736047c4cb83c783c844d851",
         "submission_sha256": "4ffc05d83d9ad2831e2e191fb54bbda179744fb1467b6db5c6cfdea2cfbbad06",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -362,9 +468,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:55+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:54+00:00"
       },
       "current": true
     },
@@ -392,6 +506,7 @@
       "execution": {
         "fixture_sha256": "3d736051dde68be28577ca09a7c9c5cc74360495a4facbd299865cac08230cfb",
         "submission_sha256": "5e28b06214f480da86a3a0a7626c4cf32762872c9fabaa5fd48c0cc8c362a499",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -402,9 +517,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:56+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:55+00:00"
       },
       "current": true
     },
@@ -432,6 +555,7 @@
       "execution": {
         "fixture_sha256": "3f2bc2dd08287187b7125a8d07eee0594a04f2f8a07d9df7057229ef3c389737",
         "submission_sha256": "8504f08764a42ecb0e5a5fcb0a263f3b1330790549986019eb5677b7864acc14",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -442,9 +566,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:57+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:56+00:00"
       },
       "current": true
     },
@@ -472,6 +604,7 @@
       "execution": {
         "fixture_sha256": "d4146c19ba9f4575995b23c19bb9e9b79a06a5a7ab6711eab5b598e58f49f911",
         "submission_sha256": "5620df3165598bc0bcfaf476c87344f01d3c6e743c78fd270706ef389187b7ae",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -482,9 +615,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:58+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:58+00:00"
       },
       "current": true
     },
@@ -512,6 +653,7 @@
       "execution": {
         "fixture_sha256": "0ec6bf058562cf7759f04d52fe065955fd5a9ae977876b4f1dd6e36ca705d332",
         "submission_sha256": "a3d11cc4371e59f2f3c14cd7b5c9ea9a106ce296a25c91350b0111b4e59d7809",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -522,9 +664,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:58+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:59+00:00"
       },
       "current": true
     },
@@ -552,6 +702,7 @@
       "execution": {
         "fixture_sha256": "1b388b33910e553c0c315f6b13402272ae407c2b4c7b73c095fedd0034c59729",
         "submission_sha256": "07cbb6725448a16575391396e1506de26887f2130d8d5196da66eb738d877a61",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -562,9 +713,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:03:59+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:59:00+00:00"
       },
       "current": true
     },
@@ -592,6 +751,7 @@
       "execution": {
         "fixture_sha256": "61443e1294ce769b4c75c404f768211594423f5171476e053282db2777db19b9",
         "submission_sha256": "0a88bb013313bb0defae804fbfa2ea892bf1cd3b5bbc350526a75a442e912bd9",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -602,9 +762,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:04:00+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:59:02+00:00"
       },
       "current": true
     },
@@ -632,6 +800,7 @@
       "execution": {
         "fixture_sha256": "cc5cbe1e65cdf2d27819bc7056f2d9f749dcc6bdbf066de239e89d418598be43",
         "submission_sha256": "d4d1cc67d03a1796ac0fb1efdd2bf37aa2d2f06857f932511e5dd3d3540366ad",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -642,9 +811,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:04:01+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:59:03+00:00"
       },
       "current": true
     },
@@ -672,6 +849,7 @@
       "execution": {
         "fixture_sha256": "7e3c631bba80721bf3ad5f8649e0dd079155d81eb7125f300013ea5121cb23f8",
         "submission_sha256": "3cbe3dcf359c8306b4219399e5997fbfa937508cf7d6820053a2ef33801c0485",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -682,9 +860,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:04:01+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:59:04+00:00"
       },
       "current": true
     },
@@ -712,6 +898,7 @@
       "execution": {
         "fixture_sha256": "22e94bfd98b3e3905326aaf2cbe493d57b90da32214e7eb6004e9e03cb7fa539",
         "submission_sha256": "62cf33fc366c4d985258e9cafa7c172d1e935f39e228cd6508f421a0b49e07c2",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-release-complete",
           "files": {
@@ -722,9 +909,17 @@
             "tests": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5"
           }
         },
-        "verifier_image_id": "sha256:0428f5e92b25f8f739a08e32433da065e4bd37794d543ba89d4212bcaa9a878d",
+        "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+        "instance": {
+          "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:87f2e74617cd3fc42e9d2014b31c48d339ac03abf8874815d1490ad6214d4790",
+        "verifier_image_id": "sha256:89bc64ad16b4d761a8a0423d5ab957138132badf7cc338cd1572d19f08f6359f",
         "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
-        "date_utc": "2026-12-08T01:04:02+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:59:06+00:00"
       },
       "current": true
     }

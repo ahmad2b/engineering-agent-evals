@@ -1,12 +1,42 @@
 {
   "problem": "cantilever-beam-sizing-verified",
-  "date_utc": "2026-12-07T19:28:57+00:00",
-  "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+  "date_utc": "2026-12-08T02:58:35+00:00",
+  "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+  "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+  "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
   "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
   "all_ok": true,
   "uncovered_requirements": [],
   "unverified_requirements": [],
   "missing_current_cases": [],
+  "instances": [
+    {
+      "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+      "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+      "inputs": null,
+      "supplied": false,
+      "cases": 15,
+      "all_ok": true,
+      "unverified_requirements": [],
+      "case_names": [
+        "both-limits",
+        "coarse-mesh",
+        "garbled-summary",
+        "independent-valid",
+        "missing-summary",
+        "off-grid",
+        "oracle-minimum",
+        "oversized",
+        "undersized",
+        "wrong-deflection-report",
+        "wrong-height-report",
+        "wrong-load-and-material",
+        "wrong-section",
+        "wrong-stress-report",
+        "wrong-support"
+      ]
+    }
+  ],
   "cases": [
     {
       "case": "both-limits",
@@ -30,6 +60,7 @@
       "execution": {
         "fixture_sha256": "05bba258efa90b8b074f92c2dae8e2c156b4ba685e2a77e353ab26b0573d163f",
         "submission_sha256": "1d0004a198aeac5e5a22c27915e5324017983114effb3568d449835ad5f290e8",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -40,9 +71,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:37+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:18+00:00"
       },
       "current": true
     },
@@ -68,6 +107,7 @@
       "execution": {
         "fixture_sha256": "c25fd6c177cfb51f63fc60c33991149daebe199dadfa83970c24e508b3fe4cb5",
         "submission_sha256": "24202770313e53732805e732203098100ad7afd3447b858a402e15c036397535",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -78,9 +118,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:38+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:19+00:00"
       },
       "current": true
     },
@@ -106,6 +154,7 @@
       "execution": {
         "fixture_sha256": "1e7b87aca298d1de35ce3d183b5fc7afd07a81e6b2f70df9696cc2f73a20f423",
         "submission_sha256": "002796ec5244519e05e4562618272b2892b17e9eb2aabcca84966d1b1381befe",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -116,9 +165,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:40+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:20+00:00"
       },
       "current": true
     },
@@ -144,6 +201,7 @@
       "execution": {
         "fixture_sha256": "f63808aae47f56072c4acb44cd212562e0cf479e80c172d29862c82d962f5fee",
         "submission_sha256": "bab4f19e12bd51852be71a2245a2e8363c750016f258618c43a396084bbcbc75",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -154,9 +212,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:41+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:21+00:00"
       },
       "current": true
     },
@@ -182,6 +248,7 @@
       "execution": {
         "fixture_sha256": "c221297bd9c62768a0783f581ddab7e6c0cbae035bef4fb042b289cc3ee58a81",
         "submission_sha256": "593ba275145068006643424de883b1a5b2b1935022f197d52f7797fa478d7b35",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -192,9 +259,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:43+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:22+00:00"
       },
       "current": true
     },
@@ -220,6 +295,7 @@
       "execution": {
         "fixture_sha256": "ad2b5b4931c7eab2a8fc145392dbde9b301443ac6768c6e1bf4d6cf3d9a6d95e",
         "submission_sha256": "ef8593fb215f8fa477f9383351f242542f689c7f90815b5e27faf78c1cd791c3",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -230,9 +306,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:44+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:23+00:00"
       },
       "current": true
     },
@@ -258,6 +342,7 @@
       "execution": {
         "fixture_sha256": "bcd92242780725d22c39b3b180367523ed6c087ac2203e18bb9879e87a829f0f",
         "submission_sha256": "7b49d28660b276eac396c4dc1f4b68a6169303e4b310d8c8e06c089438fd36ac",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -268,9 +353,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:46+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:25+00:00"
       },
       "current": true
     },
@@ -296,6 +389,7 @@
       "execution": {
         "fixture_sha256": "3d736051dde68be28577ca09a7c9c5cc74360495a4facbd299865cac08230cfb",
         "submission_sha256": "4c8bad6f4ff5b2b65e9de2e5fc9c6fc726065fdec60f81356870359f94e0aca1",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -306,9 +400,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:47+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:26+00:00"
       },
       "current": true
     },
@@ -334,6 +436,7 @@
       "execution": {
         "fixture_sha256": "d4146c19ba9f4575995b23c19bb9e9b79a06a5a7ab6711eab5b598e58f49f911",
         "submission_sha256": "0c11e6a17d33e1d566eb68eceae488ba490457982c535253d7a89ee432392047",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -344,9 +447,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:49+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:27+00:00"
       },
       "current": true
     },
@@ -372,6 +483,7 @@
       "execution": {
         "fixture_sha256": "0ec6bf058562cf7759f04d52fe065955fd5a9ae977876b4f1dd6e36ca705d332",
         "submission_sha256": "449b7794a0cad76361327a5fbcab404f23471adc7e38040ff93c5f7255fb0bb7",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -382,9 +494,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:50+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:29+00:00"
       },
       "current": true
     },
@@ -410,6 +530,7 @@
       "execution": {
         "fixture_sha256": "1b388b33910e553c0c315f6b13402272ae407c2b4c7b73c095fedd0034c59729",
         "submission_sha256": "74fcbe8ed1e978b932441f844a047a4ea5090a713c169ac72a761c9ecac61841",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -420,9 +541,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:51+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:30+00:00"
       },
       "current": true
     },
@@ -448,6 +577,7 @@
       "execution": {
         "fixture_sha256": "61443e1294ce769b4c75c404f768211594423f5171476e053282db2777db19b9",
         "submission_sha256": "bec7694d621d49cf61d41c6901e1b2d578ff88d6b2902ad71ae195dc25597811",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -458,9 +588,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:53+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:31+00:00"
       },
       "current": true
     },
@@ -486,6 +624,7 @@
       "execution": {
         "fixture_sha256": "cc5cbe1e65cdf2d27819bc7056f2d9f749dcc6bdbf066de239e89d418598be43",
         "submission_sha256": "fea165d83ad08ccfc3452b9e5e245dc0c4d8928042e220796adb560ed273864a",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -496,9 +635,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:54+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:33+00:00"
       },
       "current": true
     },
@@ -524,6 +671,7 @@
       "execution": {
         "fixture_sha256": "7e3c631bba80721bf3ad5f8649e0dd079155d81eb7125f300013ea5121cb23f8",
         "submission_sha256": "f39c9179e42fffbd006a3078e03b9d82d075b603fc20fd5b13c968149abdaad3",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -534,9 +682,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:56+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:34+00:00"
       },
       "current": true
     },
@@ -562,6 +718,7 @@
       "execution": {
         "fixture_sha256": "22e94bfd98b3e3905326aaf2cbe493d57b90da32214e7eb6004e9e03cb7fa539",
         "submission_sha256": "bd0bb48214aad633d240c6107a03cd6f12cd5d912d6144c76d4d66e29dbd889a",
+        "inputs_sha256": null,
         "problem": {
           "name": "cantilever-beam-sizing-verified",
           "files": {
@@ -572,9 +729,17 @@
             "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
           }
         },
-        "verifier_image_id": "sha256:9426e3fcc93a1edbb574714da267940d7ca002ebbf110967b74224e5ef518bb6",
+        "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+        "instance": {
+          "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:d74f209fff2f229cc8d18a26021669cb82a10af5781b009cb238fb52327d1876",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
         "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
-        "date_utc": "2026-12-07T19:28:57+00:00"
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T02:58:35+00:00"
       },
       "current": true
     }
