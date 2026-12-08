@@ -54,14 +54,17 @@ Each specification lists the paths it **owns** (it may create and change them) a
 
 | Id | Title | Status | Owns | Depends on |
 | --- | --- | --- | --- | --- |
-| [M1b-1](M1b-1-development-journey.md) | Development journey: starter collection, Harbor route, CI gate | ready | `scripts/collection.py`, `collections/`, `examples/ci/`, `tests/` | — |
+| [M1b-1](M1b-1-development-journey.md) | Development journey: starter collection, Harbor route, CI gate | integrated (`2f78cac`) | `scripts/collection.py`, `collections/`, `examples/ci/`, `tests/` | — |
 | [M1b-2](M1b-2-workspace.md) | Workspace for collections, runs and standalone results | ready | `ui/` | run and result formats (read only) |
 | [M1b-3](M1b-3-authoring-kit.md) | Authoring kit, problem cards and adopter documentation | ready | `templates/`, `scripts/new_problem.py`, `scripts/lint_problem.py`, `scripts/problem_card.py`, `docs/adopter/` | — |
 | [M1b-4](M1b-4-licensing.md) | Licence and per-asset review | ready | `LICENSE`, `NOTICE`, `docs/licensing.md` | — |
 
-M1b-1, M1b-2, M1b-3 and M1b-4 can run in parallel: they own disjoint paths and only read each other's formats. After they are integrated, Claude runs the adoption verification:
+M1b-1, M1b-2, M1b-3 and M1b-4 can run in parallel: they own disjoint paths and only read each other's formats. **Final MVP walkthrough (after M1b-2, M1b-3 and M1b-4 are integrated), run by Claude:**
 - the clean-machine walkthrough by an outsider (A1);
 - the private-collection upgrade rehearsal (A4);
-- the authoring rehearsal timing (A9).
+- the authoring rehearsal timing (A9);
+- the CI example on a hosted runner (it has only been rehearsed locally);
+- the development journey from the adopter docs alone (starter collection check, an outputs-baseline gate, a report);
+- re-baselining after a foundation upgrade (`entry_sha256` blocks comparisons across foundation versions; the outputs-baseline pattern absorbs it).
 
 The research workstream (new problem families) follows the same rules. It owns only its new `problems/<name>/` folders and must use the public interfaces (`scripts/check_controls.py`, `scripts/evaluate.py`).
