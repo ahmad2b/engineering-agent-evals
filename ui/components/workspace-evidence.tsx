@@ -110,6 +110,15 @@ function EvaluationTrust({ evaluation, result }: { evaluation: Evaluation; resul
   </>;
 }
 
+/** The same overall reading as entry.summary() in shared/evaluate.py: gates only, fail before unmeasured. */
+function headline(g: GraderRecord) {
+  const kinds = new Map(g.requirements.map((r) => [r.id, r.kind]));
+  const gates = g.verdicts.filter((v) => kinds.get(v.requirement) === "gate");
+  if (gates.some((v) => v.verdict === "fail")) return "Does not meet the stated requirements: at least one gate failed.";
+  if (gates.some((v) => v.verdict === "unmeasured")) return "Not established: no gate failed, but at least one gate could not be measured.";
+  return "Meets every stated gate requirement that this evaluator checks.";
+}
+
 export function ResultEvidence({ result: g, file }: { result: GraderRecord; file: string }) {
   const evaluation = evaluationOf(g);
   const quantities = isContract(g) ? contractQuantities(g) : [];
@@ -117,6 +126,7 @@ export function ResultEvidence({ result: g, file }: { result: GraderRecord; file
   return <>
     <div className="mt-4 grid gap-6 lg:grid-cols-2">
       <div className="min-w-0">
+        <p className="mb-3 text-sm font-medium">{headline(g)}</p>
         <h2 className="mb-2 text-sm font-medium">Requirement Verdicts</h2>
         <RequirementStrip g={g} href={(id) => `#requirement-${id}`} />
         {evaluation?.statement ? <p className="mt-4 text-sm text-muted-foreground">{evaluation.statement}</p>

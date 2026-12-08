@@ -73,7 +73,7 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
       </ul>
       <p className="mt-3 text-sm text-muted-foreground">Latest saved qualification{" "}
         {saved ? <Link className={reviewLink} href={workspaceHref({ file: saved.ref, collection: id, run: last!.run.id }, "/result")}>{last!.row.qualification} · {last!.run.data.system.version}</Link>
-          : "not recorded"}
+          : "not available: no saved run evaluated this entry. Run collection.py check for its current status."}
       </p>
       <QualificationRecord record={controlRecord(entry.dir)} />
       <SectionTitle id="declared">Current Requirements</SectionTitle>
@@ -120,7 +120,7 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
           <td>{e.tags?.join(" · ") || "—"}</td>
           <td>{last ? <Link className={reviewLink} href={workspaceHref({ collection: id, run: last.run.id }, "/run")}>{last.row.qualification}
               <span className="pl-2 text-xs text-muted-foreground">{last.run.data.system.version}</span></Link>
-            : <span className="text-muted-foreground">Not recorded</span>}</td>
+            : <span className="text-muted-foreground">No evaluated run</span>}</td>
         </tr>;
       })}
     </EvidenceTable>
