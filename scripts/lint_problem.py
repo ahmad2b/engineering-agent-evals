@@ -290,8 +290,14 @@ def lint(problem):
     record = problem / "controls/results.json"
     if not errors:
         try:
-            for issue in qualification_issues(problem, fixtures, read_object(record) if record.is_file() else None):
-                warnings.append(f"{issue}; run python3 scripts/check_controls.py <problem>")
+            issues = qualification_issues(problem, fixtures, read_object(record) if record.is_file() else None)
+            coverage = "controls did not demonstrate full coverage for every recorded instance"
+            if coverage in issues and len(issues) == 1:
+                # The record is current for this evaluator and its controls failed: rerunning will not help.
+                errors.append(f"{coverage}; read controls/results.json, then fix the evaluator or the controls")
+            else:
+                for issue in issues:
+                    warnings.append(f"{issue}; run python3 scripts/check_controls.py <problem>")
         except (ValueError, KeyError, TypeError, AttributeError, OSError) as exc:
             warnings.append(f"invalid qualification record ({exc}); run python3 scripts/check_controls.py <problem>")
     return errors, warnings
