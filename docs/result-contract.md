@@ -69,6 +69,27 @@ Two JSON files connect a problem, its grader and every consumer (reports, the UI
 - **Problem-specific detail** goes in `diagnostics` and must not be required by consumers.
 - **Historical results:** results written before this contract have no `contract` field. They stay unchanged as evidence; re-grading a stored run writes a new result next to the old one.
 
+## Verification provenance
+
+A result records who verified it, where, how independently of the system, and on what qualification:
+
+- **Verified by the foundation's evaluator:** the `evaluation` block records the evaluator and entry identities and the qualification status.
+- **Verified elsewhere:** for example, with the team's own tools in its own environment. The verifier may add an optional `verification` block:
+
+```json
+"verification": {
+  "by": "Vector OS structural checks, CI job 412",
+  "environment": "native: CalculiX 2.21 on the team's build agents",
+  "independent_of_system": true,
+  "independence_basis": "separate pipeline; the agent has no access to the checks or their inputs",
+  "qualification": "controls/results.json of our beam family, 2026-12-01"
+}
+```
+
+Only `by` is required. `independent_of_system` is `true`, `false`, or left out when unknown. The block is optional and validators ignore it, so it is backward compatible.
+
+`runs import` records the provenance of each imported result in `import.json`, and the workspace shows it with each result. Both sources are shown as recorded, side by side. Neither is ranked: isolation and independence are facts about how the result was produced, not a measure of its reliability. Missing facts are shown as not declared.
+
 ## Execution identity
 
 New results add `grader.inputs_sha256` and `submission_sha256`. Each is a hash of sorted relative file names and content digests. The verifier input digest includes the entire tests tree, including its trusted parameters, references and Dockerfile. Python caches are omitted from source-tree hashes. The earlier `grader.files_sha256` stays readable for legacy results.

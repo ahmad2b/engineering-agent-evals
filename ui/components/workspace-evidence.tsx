@@ -6,7 +6,7 @@ import { contractQuantities } from "@/lib/engineering";
 import { isContract, type GraderRecord } from "@/lib/repo";
 import { contractLimitText, fileHref, fmt, fmtDate } from "@/lib/summary";
 import { QUALIFICATION_HELP, qualificationWords } from "@/lib/words";
-import { evaluationOf, type ControlRecord, type Evaluation } from "@/lib/workspace";
+import { evaluationOf, verificationOf, type ControlRecord, type Evaluation, type Verification } from "@/lib/workspace";
 
 export const reviewLink = "text-sm underline decoration-border underline-offset-4 hover:decoration-current";
 const table = "w-full text-left text-sm [&_th]:px-3 [&_th]:py-2 [&_td]:px-3 [&_td]:py-2 [&_td]:align-top [&_tr]:border-b [&_tbody_tr:last-child]:border-0";
@@ -185,6 +185,18 @@ export function ResultSummary({ g }: { g: GraderRecord }) {
   );
 }
 
+/** Verification provenance as recorded: who, where, independence and qualification. Unknowns are said, never inferred. */
+function VerificationFacts({ v }: { v: Verification }) {
+  if (v.source === "not-recorded") return <p className="mt-2 text-sm text-muted-foreground">Who verified this result is not recorded.</p>;
+  const independence = v.independent_of_system === true ? "yes" : v.independent_of_system === false ? "no" : "not declared";
+  return <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
+    <dt className="text-muted-foreground">Verified by</dt><dd>{v.by}{v.source === "declared" ? <span className="text-muted-foreground"> (declared with the result)</span> : null}</dd>
+    <dt className="text-muted-foreground">Environment</dt><dd>{v.environment ?? "not declared"}</dd>
+    <dt className="text-muted-foreground">Independent of the system</dt><dd>{independence}{v.independence_basis ? <span className="text-muted-foreground">: {v.independence_basis}</span> : null}</dd>
+    <dt className="text-muted-foreground">Qualification</dt><dd>{v.qualification ?? "not declared"}</dd>
+  </dl>;
+}
+
 export function ResultEvidence({ result: g, file }: { result: GraderRecord; file: string }) {
   const evaluation = evaluationOf(g);
   const quantities = isContract(g) ? contractQuantities(g) : [];
@@ -197,6 +209,7 @@ export function ResultEvidence({ result: g, file }: { result: GraderRecord; file
         <RequirementStrip g={g} href={(id) => `#requirement-${id}`} />
         {evaluation?.statement ? <p className="mt-4 text-sm text-muted-foreground">{evaluation.statement}</p>
           : <p className="mt-4 text-sm text-muted-foreground">This record has no evaluation metadata. Verdicts and measurements are shown as saved.</p>}
+        <VerificationFacts v={verificationOf(g)} />
         <Link href={fileHref(file)} className={`${reviewLink} mt-3 inline-block`}>Open the result record (JSON)</Link>
       </div>
       {quantities.length ? <div className="min-w-0 space-y-5">{quantities.map((q) => <QuantityGauge key={q.id} q={q} />)}</div> : null}

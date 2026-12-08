@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from check_result import check
-from evaluate import build, entry, identity_errors, invoke, request_tar
+from evaluate import EnvironmentRequirementError, build, entry, identity_errors, invoke, request_tar
 from evidence import problem_identity, runtime_fingerprints
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -109,7 +109,10 @@ def verify(case, expected, result, mismatches, case_identity, image, verifier, r
                           "date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}}
 
 
-image, verifier = build(problem)
+try:
+    image, verifier = build(problem)
+except EnvironmentRequirementError as exc:  # nothing was graded
+    raise SystemExit(str(exc))
 runtime = runtime_fingerprints({"verifier": verifier})["verifier"]
 rows = {}
 if args.cases and result_path.exists():

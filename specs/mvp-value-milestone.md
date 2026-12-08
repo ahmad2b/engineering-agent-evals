@@ -309,3 +309,17 @@ We do not set out to establish which agent is better. Deferred: the calibration 
 | 6 | `docs/adopter/README.md`: "Compare versions of your system". |
 
 Acceptance 1 is met for the bridge only. Acceptance 4 is met with one attempt per side, so changes are counted as k of n with n = 1 and nothing more is claimed.
+
+**Evaluator permissions, resolved (2026-12-08).** The defect was an unstated verifier-image contract, not a gap in the foundation. Changes:
+
+- **Contract:** documented in `docs/evaluate-contract.md`, "Verifier image requirements".
+- **Preflight:** `build()` exercises each required filesystem operation under the unchanged runtime isolation, so a non-compliant image fails before any grading.
+- **Sensor-pod:** both verifier images create the workspace without a user home (`useradd -M`).
+- **Unchanged:** the entry files are byte-identical, so `entry_sha256` and every historical record stay comparable.
+
+Evidence:
+
+- **Preflight:** all 18 problems pass.
+- **Requalification:** `sensor-pod-enclosure-corrected` 16/16 controls as designed and `sensor-pod-enclosure` 10/10, both `all_ok` with no unverified requirement, their first records under the current isolation.
+
+Sensor-pod remains outside the MVP demonstration. Separately, `verification` provenance is recorded for results verified outside the foundation's evaluator (result contract, "Verification provenance"), without ranking sources.

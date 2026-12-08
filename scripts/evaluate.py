@@ -73,7 +73,83 @@ def build(problem):
             'ENTRYPOINT ["python3", "/opt/engineering-evals/evaluate.py"]\nCMD ["evaluate"]\n')
         tag = f"engineering-evals/{name}:{evaluator[:12]}"
         docker("build", "-q", "-t", tag, tmp)
+    failures = workspace_preflight(tag)
+    if failures:
+        raise EnvironmentRequirementError(
+            f"{problem.name}: the verifier image does not meet the evaluator's environment requirements "
+            "(docs/evaluate-contract.md, \"Verifier image requirements\"):\n  - " + "\n  - ".join(failures)
+            + "\nCreate the workspace and /logs/verifier in tests/Dockerfile as the image's default user, without "
+            "placing them inside another user's home (for example `useradd -M` rather than `useradd -m`).")
     return docker("image", "inspect", "--format", "{{.Id}}", tag), verifier
+
+
+class EnvironmentRequirementError(ValueError):
+    """The verifier image cannot be evaluated under the evaluator's isolation; nothing was graded."""
+
+
+# Exercises, inside a throwaway container with the evaluator's exact isolation and default user, every filesystem
+# operation the entry performs before grading: reach the workspace, find it empty, replace it, write into it, and write
+# the verifier's result folder. Prints a JSON list of failures; the image is unchanged (the container is removed).
+PREFLIGHT = r"""
+import json, os
+from pathlib import Path
+workspace = Path(os.environ.get("EVALUATOR_WORKSPACE", "/home/user/Desktop"))
+logs = Path("/logs/verifier")
+failures = []
+
+def blocker(path):
+    reachable = None
+    for p in [*reversed(path.parents), path]:
+        try:
+            st = os.stat(p)
+        except OSError:
+            break
+        reachable = (p, st)
+    if reachable is None:
+        return ""
+    p, st = reachable
+    return f"; deepest reachable directory {p} is owned by uid {st.st_uid} with mode {st.st_mode & 0o7777:04o}"
+
+def step(name, path, action):
+    try:
+        action()
+        return True
+    except OSError as e:
+        failures.append(f"{name} {path}: {e.strerror} (running as uid {os.getuid()} with no capabilities){blocker(path)}")
+        return False
+
+def replace():
+    workspace.parent.mkdir(parents=True, exist_ok=True)
+    if workspace.exists():
+        workspace.rmdir()
+    workspace.mkdir()
+    (workspace / ".evals-preflight").write_text("ok")
+    (workspace / ".evals-preflight").unlink()
+
+def write_logs():
+    logs.mkdir(parents=True, exist_ok=True)
+    (logs / ".evals-preflight").write_text("ok")
+    (logs / ".evals-preflight").unlink()
+
+if step("cannot reach the workspace", workspace, workspace.exists):
+    if workspace.is_dir() and any(workspace.iterdir()):
+        failures.append(f"the workspace {workspace} is not empty in the image")
+    else:
+        step("cannot replace and write the workspace", workspace, replace)
+step("cannot write the verifier's result folder", logs, write_logs)
+print(json.dumps(failures))
+"""
+
+
+def workspace_preflight(image):
+    """Failures of the verifier image against the evaluator's filesystem requirements (empty when it meets them)."""
+    proc = subprocess.run(["docker", "run", "--rm", *ISOLATION, "--entrypoint", "python3", image, "-c", PREFLIGHT],
+                          capture_output=True, text=True, timeout=120)
+    try:
+        return json.loads(proc.stdout.strip().splitlines()[-1])
+    except (IndexError, json.JSONDecodeError):
+        return [f"the preflight could not run in the image (exit {proc.returncode}): "
+                f"{(proc.stderr or proc.stdout).strip()[-500:]}"]
 
 
 def request_tar(work, inputs=None, inputs_source=None, evidence=None):
@@ -215,4 +291,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except EnvironmentRequirementError as exc:  # exit 3: nothing was graded
+        print(exc, file=sys.stderr)
+        sys.exit(3)

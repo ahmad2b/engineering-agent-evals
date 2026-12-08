@@ -44,6 +44,36 @@ export function evaluationOf(g: GraderRecord): Evaluation | null {
   return evaluation?.contract === "engineering-evals/evaluation@1" ? evaluation : null;
 }
 
+export type Verification = {
+  source: "foundation-evaluator" | "declared" | "not-recorded";
+  by?: string;
+  environment?: string | null;
+  independent_of_system?: boolean | null;
+  independence_basis?: string | null;
+  qualification?: string | null;
+};
+
+const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
+
+/** Who verified a result, where, how independently and on what qualification, as recorded (scripts/interop.py
+ *  verification_of). The foundation's evaluator and a declared external verifier are shown side by side, never ranked. */
+export function verificationOf(g: GraderRecord): Verification {
+  const evaluation = evaluationOf(g);
+  if (evaluation) return { source: "foundation-evaluator", by: "engineering-evals evaluator",
+    environment: "evaluator image (verifier plus foundation entry); no network, no capabilities", independent_of_system: true,
+    independence_basis: "receives only the submitted work and evidence; never runs the system",
+    qualification: evaluation.qualification?.status ?? null };
+  const declared = (g as { verification?: Record<string, unknown> }).verification;
+  const by = text(declared?.by);
+  if (!declared || !by) return { source: "not-recorded" };
+  const independent = declared.independent_of_system;
+  const qualification = declared.qualification;
+  return { source: "declared", by, environment: text(declared.environment),
+    independent_of_system: typeof independent === "boolean" ? independent : null,
+    independence_basis: text(declared.independence_basis),
+    qualification: typeof qualification === "string" ? qualification : qualification && typeof qualification === "object" ? JSON.stringify(qualification) : null };
+}
+
 function graderRecord(g: GraderRecord | null): GraderRecord | null {
   if (!g || (g.contract !== undefined && g.contract !== "engineering-evals/result@1")
     || !(typeof g.problem === "string" || typeof g.problem?.name === "string")

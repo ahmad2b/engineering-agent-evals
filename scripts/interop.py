@@ -162,6 +162,31 @@ def evaluate_outputs(manifest: Path, outputs: Path, run_id=None, meta=None):
 
 # ---------- import and re-evaluation ----------
 
+def verification_of(result: dict) -> dict:
+    """Who verified a result, where, how independently of the system, and on what qualification, as recorded.
+
+    Two sources, reported side by side and never ranked: the foundation's evaluator (its `evaluation` block) and a
+    `verification` block declared by whoever verified the work elsewhere (result contract, "Verification provenance").
+    Missing facts stay unknown (None); nothing is inferred from the kind of environment."""
+    evaluation = result.get("evaluation")
+    if isinstance(evaluation, dict) and evaluation.get("contract") == entry.EVALUATION_CONTRACT:
+        return {"source": "foundation-evaluator", "by": "engineering-evals evaluator",
+                "environment": "evaluator image (verifier plus foundation entry); no network, no capabilities",
+                "independent_of_system": True,
+                "independence_basis": "receives only the submitted work and evidence; never runs the system",
+                "qualification": (evaluation.get("qualification") or {}).get("status")}
+    declared = result.get("verification")
+    if isinstance(declared, dict) and isinstance(declared.get("by"), str) and declared["by"].strip():
+        text = lambda key: declared[key] if isinstance(declared.get(key), str) and declared[key].strip() else None
+        independent = declared.get("independent_of_system")
+        qualification = declared.get("qualification")
+        return {"source": "declared", "by": declared["by"].strip(), "environment": text("environment"),
+                "independent_of_system": independent if isinstance(independent, bool) else None,
+                "independence_basis": text("independence_basis"),
+                "qualification": qualification if isinstance(qualification, (str, dict)) else None}
+    return {"source": "not-recorded"}
+
+
 def import_run(source: Path, manifest: Path):
     """Copy a run evaluated elsewhere into the local collection and record how it relates to the local problems."""
     source = Path(source).resolve()
@@ -189,13 +214,13 @@ def import_run(source: Path, manifest: Path):
         e = local.get(row["id"])
         if not e:
             checks[row["id"]] = {"problem_identity": "not-in-local-set", "evaluator": "not-in-local-set",
-                                 "result_valid": not check(result_file)}
+                                 "result_valid": not check(result_file), "verification": verification_of(result)}
             continue
         same_problem = (evaluation.get("problem") or {}).get("identity") == problem_identity(e["problem"])
         same_evaluator = evaluation.get("evaluator_sha256") == entry.evaluator_sha256(e["problem"] / "tests")
         checks[row["id"]] = {"problem_identity": "match" if same_problem else "differs",
                              "evaluator": "match" if same_evaluator else "differs",
-                             "result_valid": not check(result_file)}
+                             "result_valid": not check(result_file), "verification": verification_of(result)}
     shutil.copytree(source, target, symlinks=True)
     collection.write_json(target / "import.json", {
         "contract": RUN_IMPORT, "source": str(source), "imported_utc": collection.datetime.now(collection.timezone.utc).isoformat(timespec="seconds"),

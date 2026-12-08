@@ -102,6 +102,18 @@ A problem that is not parameterised can only be `qualified-instance` or `unquali
 - Graders, references and qualification records belong to the evaluator image. A caller who needs assurance pins the image ID (or loads a tar it verified) and checks the identities above.
 - A pass means the work met the stated requirements, by the instruments named, for this work. It is not certification or permission to release. Requirements reported `unmeasured`, and items listed in `not_measured`, are neither passed nor failed.
 
+## Verifier image requirements
+
+The evaluator runs the verifier image's default user (as Harbor does when `[verifier].user` is unset) under the isolation above, so with **no Linux capabilities**: root inside the container obeys ordinary file permissions. Using those permissions only, that user must be able to:
+
+- reach the workspace, `/home/user/Desktop` (or the path set by `ENV EVALUATOR_WORKSPACE` in the image), which must be empty in the image;
+- replace it, which needs write access to its parent directory, and write inside it;
+- write `/logs/verifier`.
+
+Create these paths in `tests/Dockerfile` as the image's default user, as the template does (`RUN mkdir -p /home/user/Desktop /logs/verifier`). Do not place them inside another user's home: `useradd -m` creates homes that other users cannot enter (mode 0700 on Debian 13, 0750 on Ubuntu 24.04). If the verifier needs the agent's user to exist, create it without a home (`useradd -M`).
+
+**Checked before every evaluation.** After building the evaluator image, `scripts/evaluate.py` runs a preflight in a throwaway container with the same isolation and default user. The preflight performs each operation above. If one fails, nothing is graded, and the error names the path, its owner and mode, and the fix. The preflight changes neither the image nor the runtime isolation.
+
 ## Compatibility
 
 - Contract versions are part of every document.

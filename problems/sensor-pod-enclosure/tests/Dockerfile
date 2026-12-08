@@ -3,6 +3,8 @@
 # Pinned: KiCad base image by digest (its apt sources use the Debian snapshot of 2026-06-10);
 # FreeCAD and Blender downloads verified by SHA-256.
 # Verifier: identical toolchain layers to environment/Dockerfile (the evaluator re-runs all four tools).
+# The verifier's workspace path is created by root without a home for `user` (useradd -M): the evaluator runs as root
+# with no capabilities, so every directory on that path must be reachable through ordinary permissions.
 FROM kicad/kicad:10.0.4@sha256:770e2fa006695077b5ba218742d5c3137896af91257b2ca971243fa56b01bb86
 USER root
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -17,7 +19,7 @@ RUN curl -fsSL -o /tmp/fc.AppImage https://github.com/FreeCAD/FreeCAD/releases/d
 RUN curl -fsSL -o /tmp/blender.tar.xz https://download.blender.org/release/Blender5.2/blender-5.2.0-linux-x64.tar.xz \
     && echo "96f6c181a30f4950607839dc84d42a354b250d8a0231b098b59b7bc69c351c48  /tmp/blender.tar.xz" | sha256sum -c - \
     && tar -xJf /tmp/blender.tar.xz -C /opt && rm /tmp/blender.tar.xz
-RUN useradd -m -u 1001 user && mkdir -p /home/user/Desktop /home/user/.local/bin /snap/bin /logs/verifier \
+RUN useradd -M -u 1001 user && mkdir -p /home/user/Desktop /home/user/.local/bin /snap/bin /logs/verifier \
     && printf '#!/bin/sh\nexec /opt/freecad-1.1.0/usr/bin/freecadcmd "$@"\n' > /home/user/.local/bin/freecadcmd \
     && chmod +x /home/user/.local/bin/freecadcmd && ln -s /opt/blender-5.2.0-linux-x64/blender /snap/bin/blender
 ENV PATH="/home/user/.local/bin:/snap/bin:${PATH}"

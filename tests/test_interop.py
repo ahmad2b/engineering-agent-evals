@@ -141,7 +141,8 @@ class Interop(unittest.TestCase):
         self.assertEqual(target, self.root / "local/records/designer/1.5/ci-7")
         record = json.loads((target / "import.json").read_text())
         self.assertEqual(record["contract"], "engineering-evals/run-import@1")
-        self.assertEqual(record["entries"][BEAM.name], {"problem_identity": "match", "evaluator": "match", "result_valid": True})
+        self.assertEqual(record["entries"][BEAM.name], {"problem_identity": "match", "evaluator": "match", "result_valid": True,
+                                                   "verification": {"source": "not-recorded"}})
         with self.assertRaises(FileExistsError):
             with patch.object(interop, "check", return_value=[]):
                 interop.import_run(source, local)
@@ -159,6 +160,20 @@ class Interop(unittest.TestCase):
         entry = json.loads((target / "import.json").read_text())["entries"][BEAM.name]
         self.assertEqual(entry["problem_identity"], "differs")
         self.assertFalse(entry["result_valid"])
+
+    def test_import_records_declared_verification_provenance(self):
+        source = self.produced_run(self.root / "ci")
+        result = json.loads((source / BEAM.name / "result.json").read_text())
+        del result["evaluation"]  # verified with the team's own tools, outside the foundation's evaluator
+        result["verification"] = {"by": "team CI job 412", "environment": "native CalculiX", "independent_of_system": True,
+                                  "qualification": "beam family controls, 2026-12-01"}
+        (source / BEAM.name / "result.json").write_text(json.dumps(result))
+        with patch.object(interop, "check", return_value=[]):
+            target = interop.import_run(source, self.manifest((BEAM,), self.root / "local"))
+        recorded = json.loads((target / "import.json").read_text())["entries"][BEAM.name]["verification"]
+        self.assertEqual(recorded, {"source": "declared", "by": "team CI job 412", "environment": "native CalculiX",
+                                    "independent_of_system": True, "independence_basis": None,
+                                    "qualification": "beam family controls, 2026-12-01"})
 
     # T5
     def test_reevaluation_uses_retained_work_and_names_unavailable_work(self):
@@ -244,3 +259,27 @@ class Interop(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VerificationProvenance(unittest.TestCase):
+    """Who verified a result is recorded as stated; sources are reported side by side and never ranked."""
+
+    def test_foundation_evaluator_is_described_by_its_own_record(self):
+        result = fake_result(BEAM)
+        result["evaluation"]["contract"] = "engineering-evals/evaluation@1"
+        v = interop.verification_of(result)
+        self.assertEqual(v["source"], "foundation-evaluator")
+        self.assertIs(v["independent_of_system"], True)
+        self.assertEqual(v["qualification"], "qualified-instance")
+
+    def test_declared_verification_keeps_what_was_declared_and_nothing_more(self):
+        v = interop.verification_of({"verification": {"by": "  lab A  ", "independent_of_system": "yes", "qualification": 3}})
+        self.assertEqual(v, {"source": "declared", "by": "lab A", "environment": None, "independent_of_system": None,
+                             "independence_basis": None, "qualification": None})
+        self.assertIs(interop.verification_of({"verification": {"by": "lab A", "independent_of_system": False}})
+                      ["independent_of_system"], False)
+
+    def test_missing_or_anonymous_verification_is_not_recorded(self):
+        for result in ({}, {"verification": {"environment": "native"}}, {"verification": "lab A"},
+                       {"evaluation": {"contract": "other"}}):
+            self.assertEqual(interop.verification_of(result), {"source": "not-recorded"})
