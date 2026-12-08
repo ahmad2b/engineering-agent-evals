@@ -2,33 +2,34 @@ import type { Metadata } from "next";
 import fs from "node:fs";
 import path from "node:path";
 import Link from "next/link";
-import { safePath } from "@/lib/repo";
+import { safePath } from "@/lib/sources";
 import { rawHref } from "@/lib/summary";
 import { bytes } from "@/components/evidence";
 import StlViewer from "@/components/stl-viewer";
 
-type SP = Promise<{ path?: string }>;
+type SP = Promise<{ path?: string | string[] }>;
+const fileParam = (value: string | string[] | undefined) => typeof value === "string" ? value : "";
 const MAX_TEXT = 1 << 20;
 const MAX_LINES = 4000;
 
 export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
-  return { title: path.basename((await searchParams).path ?? "File") };
+  return { title: path.basename(fileParam((await searchParams).path) || "File") };
 }
 
 export default async function FilePage({ searchParams }: { searchParams: SP }) {
-  const rel = (await searchParams).path ?? "";
+  const rel = fileParam((await searchParams).path);
   const abs = safePath(rel);
   if (!abs) {
     return (
       <p className="text-sm text-muted-foreground">
-        No readable file at <span className="font-mono">{rel || "(no path)"}</span>. Only files under <code>problems/</code> and <code>runs/</code> can be opened.
+        No readable file at <span className="font-mono">{rel || "(no path)"}</span>. Only files under configured evidence roots can be opened.
       </p>
     );
   }
   const parts = rel.split("/");
   const size = fs.statSync(abs).size;
   const isStl = abs.toLowerCase().endsWith(".stl");
-  const isImage = /\.(png|jpe?g|webp|gif|svg)$/i.test(abs);
+  const isImage = /\.(png|jpe?g|webp|gif)$/i.test(abs);
   const buf = isStl || isImage || size > MAX_TEXT ? null : fs.readFileSync(abs);
   const binary = buf ? buf.subarray(0, 8000).includes(0) : false;
   const text = buf && !binary ? buf.toString("utf8") : null;
