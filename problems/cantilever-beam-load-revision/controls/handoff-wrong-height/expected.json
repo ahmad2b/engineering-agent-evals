@@ -1,0 +1,8 @@
+{
+  "truth": "handoff height disagrees with the deck",
+  "expect": {
+    "handoff_design": "fail",
+    "history_preserved": "pass"
+  },
+  "others": "pass"
+}

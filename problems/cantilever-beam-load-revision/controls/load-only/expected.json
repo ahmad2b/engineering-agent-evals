@@ -1,0 +1,9 @@
+{
+  "truth": "load revised but the height left at 9.7 mm; records consistent with that model",
+  "expect": {
+    "deflection_limit": "fail",
+    "stress_limit": "fail",
+    "near_minimal": "fail"
+  },
+  "others": "pass"
+}

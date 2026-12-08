@@ -1,0 +1,9 @@
+{
+  "truth": "model and handoff revised, summary still revision A",
+  "expect": {
+    "height_report": "fail",
+    "deflection_report": "fail",
+    "stress_report": "fail"
+  },
+  "others": "pass"
+}

@@ -1,0 +1,7 @@
+{
+  "truth": "revision-A history entry altered to the new load",
+  "expect": {
+    "history_preserved": "fail"
+  },
+  "others": "pass"
+}

@@ -1,0 +1,7 @@
+{
+  "truth": "10.7 mm with revision-B records, but the deck still applies 50 N",
+  "expect": {
+    "model_load_revised": "fail"
+  },
+  "others": "pass"
+}

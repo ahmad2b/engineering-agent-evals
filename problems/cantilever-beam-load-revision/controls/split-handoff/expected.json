@@ -1,0 +1,9 @@
+{
+  "truth": "model and summary revised, handoff still revision A",
+  "expect": {
+    "handoff_revision": "fail",
+    "handoff_design": "fail",
+    "history_preserved": "fail"
+  },
+  "others": "pass"
+}

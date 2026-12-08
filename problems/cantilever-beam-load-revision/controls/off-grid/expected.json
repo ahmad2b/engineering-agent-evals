@@ -1,0 +1,7 @@
+{
+  "truth": "half a grid step off",
+  "expect": {
+    "height_grid": "fail"
+  },
+  "others": "any"
+}

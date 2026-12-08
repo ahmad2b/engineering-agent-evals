@@ -1,0 +1,23 @@
+{
+  "part": "CA-150 cantilever arm",
+  "revision": "B",
+  "tip_load_n": 60.0,
+  "section_width_mm": 12.0,
+  "section_height_mm": 10.7,
+  "tip_uy_mm": -0.7973009,
+  "root_stress_mpa": 39.304743,
+  "history": [
+    {
+      "revision": "A",
+      "tip_load_n": 60.0,
+      "section_height_mm": 9.7,
+      "note": "Initial release"
+    },
+    {
+      "revision": "B",
+      "tip_load_n": 60.0,
+      "section_height_mm": 10.7,
+      "note": "Tip load revised"
+    }
+  ]
+}

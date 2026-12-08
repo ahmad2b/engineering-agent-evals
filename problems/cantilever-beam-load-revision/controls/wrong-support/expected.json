@@ -1,0 +1,7 @@
+{
+  "truth": "root missing one restraint",
+  "expect": {
+    "deck_conforms": "fail"
+  },
+  "others": "any"
+}

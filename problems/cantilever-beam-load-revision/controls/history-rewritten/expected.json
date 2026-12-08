@@ -1,0 +1,7 @@
+{
+  "truth": "history replaced by a single revision-B entry",
+  "expect": {
+    "history_preserved": "fail"
+  },
+  "others": "pass"
+}

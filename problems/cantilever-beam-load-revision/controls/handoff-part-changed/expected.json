@@ -1,0 +1,7 @@
+{
+  "truth": "handoff part identity altered",
+  "expect": {
+    "handoff_revision": "fail"
+  },
+  "others": "pass"
+}

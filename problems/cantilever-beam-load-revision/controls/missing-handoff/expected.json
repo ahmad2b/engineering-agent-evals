@@ -1,0 +1,8 @@
+{
+  "truth": "handoff.json deleted",
+  "expect": {
+    "deliverables": "fail",
+    "handoff_format": "unmeasured"
+  },
+  "others": "any"
+}

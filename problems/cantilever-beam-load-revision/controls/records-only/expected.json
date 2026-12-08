@@ -1,0 +1,15 @@
+{
+  "truth": "summary and handoff claim revision B but the model is still revision A",
+  "expect": {
+    "model_load_revised": "fail",
+    "deflection_limit": "fail",
+    "stress_limit": "fail",
+    "near_minimal": "fail",
+    "height_report": "fail",
+    "deflection_report": "fail",
+    "stress_report": "fail",
+    "handoff_design": "fail",
+    "history_preserved": "fail"
+  },
+  "others": "pass"
+}

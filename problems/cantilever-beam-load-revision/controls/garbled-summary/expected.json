@@ -1,0 +1,10 @@
+{
+  "truth": "summary in prose",
+  "expect": {
+    "summary_format": "fail",
+    "height_report": "unmeasured",
+    "deflection_report": "unmeasured",
+    "stress_report": "unmeasured"
+  },
+  "others": "pass"
+}

@@ -1,0 +1,15 @@
+{
+  "truth": "revision-A package left unchanged",
+  "expect": {
+    "model_load_revised": "fail",
+    "deflection_limit": "fail",
+    "stress_limit": "fail",
+    "near_minimal": "fail",
+    "deflection_report": "fail",
+    "stress_report": "fail",
+    "handoff_revision": "fail",
+    "handoff_design": "fail",
+    "history_preserved": "fail"
+  },
+  "others": "pass"
+}

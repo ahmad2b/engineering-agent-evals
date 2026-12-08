@@ -1,0 +1,10 @@
+{
+  "truth": "handoff in prose",
+  "expect": {
+    "handoff_format": "fail",
+    "handoff_revision": "unmeasured",
+    "handoff_design": "unmeasured",
+    "history_preserved": "unmeasured"
+  },
+  "others": "pass"
+}

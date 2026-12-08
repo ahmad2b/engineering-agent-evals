@@ -1,0 +1,41 @@
+{
+  "length_mm": 150.0,
+  "section_width_mm": 12.0,
+  "youngs_modulus_mpa": 69000.0,
+  "poisson_ratio": 0.33,
+  "tip_load_n": 60.0,
+  "max_tip_deflection_mm": 1.0,
+  "max_root_stress_mpa": 40.0,
+  "height_bounds_mm": [
+    2.0,
+    40.0
+  ],
+  "height_resolution_mm": 0.1,
+  "near_minimal_tolerance_rel": 0.05,
+  "ground_truth": {
+    "minimum_height_mm": 10.7,
+    "governing_constraint": "stress",
+    "tip_deflection_at_minimum_mm": 0.8017278092705106,
+    "root_stress_at_minimum_mpa": 39.30474277229453,
+    "method": "closed form (Timoshenko + M*c/I), bisection, rounded up to resolution",
+    "oracle_tip_deflection_mm": 0.7973009
+  },
+  "revision": {
+    "part": "CA-150 cantilever arm",
+    "previous": "A",
+    "current": "B",
+    "history": [
+      {
+        "revision": "A",
+        "tip_load_n": 50.0,
+        "section_height_mm": 9.7,
+        "note": "Initial release"
+      }
+    ],
+    "previous_design_at_revised_load": {
+      "section_height_mm": 9.7,
+      "tip_deflection_mm": 1.06921824,
+      "root_stress_mpa": 47.82654904878309
+    }
+  }
+}

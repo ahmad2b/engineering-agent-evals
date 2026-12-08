@@ -1,0 +1,7 @@
+{
+  "truth": "consistent revision-B package well above the near-minimal allowance",
+  "expect": {
+    "near_minimal": "fail"
+  },
+  "others": "pass"
+}

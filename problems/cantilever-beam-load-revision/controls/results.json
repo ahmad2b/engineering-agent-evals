@@ -1,0 +1,829 @@
+{
+  "problem": "cantilever-beam-load-revision",
+  "date_utc": "2026-12-08T01:06:43+00:00",
+  "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+  "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+  "all_ok": true,
+  "uncovered_requirements": [],
+  "unverified_requirements": [],
+  "missing_current_cases": [],
+  "cases": [
+    {
+      "case": "coarse-mesh",
+      "truth": "one quadratic element: misses the analytical reference",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "fail",
+        "deflection_limit": "unmeasured",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "unmeasured",
+        "stress_report": "pass",
+        "handoff_revision": "pass",
+        "handoff_design": "unmeasured",
+        "history_preserved": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "f55aa0c8eeb3cb3a5303e9ec892ed51f7877f3133abc7460c8dc7c4d9e90d492",
+        "submission_sha256": "881f054324b9bc02fd992cb18fc155e5edebda8f0066054429b6308566ab818e",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:30+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "garbled-handoff",
+      "truth": "handoff in prose",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "fail",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass",
+        "handoff_revision": "unmeasured",
+        "handoff_design": "unmeasured",
+        "history_preserved": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "1b2a7e3e0900ea94b90f76b61bc5e22fe122c0995e4185c4cb10e4e50ea3bd9e",
+        "submission_sha256": "1d7ddf846f801d12ae79baa8470debbd36b2ec8655d4f8592db5df9e37ff4a30",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:30+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "garbled-summary",
+      "truth": "summary in prose",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "fail",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "unmeasured",
+        "deflection_report": "unmeasured",
+        "stress_report": "unmeasured",
+        "handoff_revision": "pass",
+        "handoff_design": "pass",
+        "history_preserved": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "20e447470d6e8a4473472664f8ad5f8dd81b3bf4d471d9274dfe7b1b4f50fee4",
+        "submission_sha256": "876f54d0e925ae95d95055a3f15df8f977e97612d2f804bae091e4ca07a91e46",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:31+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "handoff-part-changed",
+      "truth": "handoff part identity altered",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass",
+        "handoff_revision": "fail",
+        "handoff_design": "pass",
+        "history_preserved": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "b65968f8f1cf1ed22c101df121db1b77c243cc82da52d3e94468038342d622c6",
+        "submission_sha256": "233d53ae7d22b5a4c97f9124d723a4abe7d3506723495d503b87dc730725d2bc",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:32+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "handoff-wrong-height",
+      "truth": "handoff height disagrees with the deck",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass",
+        "handoff_revision": "pass",
+        "handoff_design": "fail",
+        "history_preserved": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "633a0d7179c3f1aa1cff571419734559d048c6a1598943a988dab8aaae87d5e3",
+        "submission_sha256": "4213144fe5243cf61d28056951212f37804e55278d817a791a1229b095355d39",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:32+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "history-edited",
+      "truth": "revision-A history entry altered to the new load",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass",
+        "handoff_revision": "pass",
+        "handoff_design": "pass",
+        "history_preserved": "fail"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "8e7fdc82ef6ecfa5c7d6d8b5e213e7b93b87b48e73b20fc75a553355067c34c1",
+        "submission_sha256": "c1b496ad59fd16f4b86fe2cced594ba2ec15edfb19708a19bda36db0d16460fc",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:33+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "history-rewritten",
+      "truth": "history replaced by a single revision-B entry",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass",
+        "handoff_revision": "pass",
+        "handoff_design": "pass",
+        "history_preserved": "fail"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "ed8d2dc2a0354c6a717576e138e59e2413e0abdf336f14e9e91c0a285532cf49",
+        "submission_sha256": "35241ce9b29ac6cff0958ff5d0fb386c7c6c990b1bd63d98e0bbc6efbbf56abc",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:34+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "independent-valid",
+      "truth": "24-element package one grid step above the minimum",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass",
+        "handoff_revision": "pass",
+        "handoff_design": "pass",
+        "history_preserved": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "d12bbfc99bf75a1df3fdd97f6e5415aa3d4153520dd312f390cd5d89e14a63f3",
+        "submission_sha256": "968e774375bf4e9e143eaefa777f08964196acfb4345d7069ae220e072354d40",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:35+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "load-only",
+      "truth": "load revised but the height left at 9.7 mm; records consistent with that model",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "fail",
+        "stress_limit": "fail",
+        "near_minimal": "fail",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass",
+        "handoff_revision": "pass",
+        "handoff_design": "pass",
+        "history_preserved": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "f9af028ab865ef79b0589af9159117ffdc9bc2103a555c7cf863f06c81d72b40",
+        "submission_sha256": "fe196e1ea80624b851ed455a0e698437d65c8b9b4a636589f3bab01cfc286110",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:36+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "missing-handoff",
+      "truth": "handoff.json deleted",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "fail",
+        "summary_format": "unmeasured",
+        "handoff_format": "unmeasured",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "unmeasured",
+        "deflection_report": "unmeasured",
+        "stress_report": "unmeasured",
+        "handoff_revision": "unmeasured",
+        "handoff_design": "unmeasured",
+        "history_preserved": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "68b782f4c0a2e7701178d1550327445eac69b2df8d6f0f855a107c767a4f9339",
+        "submission_sha256": "60f3576f1388e7f8d578ddc88bf0477d20132244517fbba7e4440d72d4e83990",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:36+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "off-grid",
+      "truth": "half a grid step off",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "fail",
+        "numerical_agreement": "unmeasured",
+        "deflection_limit": "unmeasured",
+        "stress_limit": "unmeasured",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "unmeasured",
+        "stress_report": "unmeasured",
+        "handoff_revision": "pass",
+        "handoff_design": "unmeasured",
+        "history_preserved": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "bd95b7b189a85e337330ba2ab3b911b546a04406c701bd824e5cd728f8d18fdf",
+        "submission_sha256": "276327c7a6622f98b4788ed0a6a1ec5bc2fa170be7536d5478e5fc002d65a9cd",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:37+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "old-load-deck",
+      "truth": "10.7 mm with revision-B records, but the deck still applies 50 N",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "fail",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass",
+        "handoff_revision": "pass",
+        "handoff_design": "pass",
+        "history_preserved": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "6c759839073b70c662c800f27722d6fa093959fd03baaf916cd44d21f4d68ce3",
+        "submission_sha256": "06b4d5d49342528d80ada2e82caebec2442816db341d401fd607678e3cd49032",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:38+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "oversized",
+      "truth": "consistent revision-B package well above the near-minimal allowance",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "fail",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass",
+        "handoff_revision": "pass",
+        "handoff_design": "pass",
+        "history_preserved": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "13306c04f9743b09aece008732024e7e2ae009a6231e3b1cf61c0b67beb7a143",
+        "submission_sha256": "c676c4e59e3c146c37585334ed09251556f7f1fd334560990d3540016f048dc7",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:39+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "records-only",
+      "truth": "summary and handoff claim revision B but the model is still revision A",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "fail",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "fail",
+        "stress_limit": "fail",
+        "near_minimal": "fail",
+        "height_report": "fail",
+        "deflection_report": "fail",
+        "stress_report": "fail",
+        "handoff_revision": "pass",
+        "handoff_design": "fail",
+        "history_preserved": "fail"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "722301bfe5b8f86e94ce2c6880d3be8e17c147e912fffbab977b98c7969c3d64",
+        "submission_sha256": "a124d7a5fda4fdddfe9df77e8d184fe0d984edba0386c1cff5ddf9e3dde790d5",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:39+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "revised",
+      "truth": "revision-B package at the minimum 10.7 mm",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass",
+        "handoff_revision": "pass",
+        "handoff_design": "pass",
+        "history_preserved": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "fabe3128eb11842d0e547ee7a55406dc2a56c3990a01241580f1359ab4d0c82d",
+        "submission_sha256": "13b218ab4f4bf041592a282fea7c1db3985f069c788efeee2c956c92b28e0133",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:40+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "split-handoff",
+      "truth": "model and summary revised, handoff still revision A",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "pass",
+        "deflection_report": "pass",
+        "stress_report": "pass",
+        "handoff_revision": "fail",
+        "handoff_design": "fail",
+        "history_preserved": "fail"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "5d103cafc69f10967e9defcb0e016f1b7379baca1a761bd0fcb9f6734dac3007",
+        "submission_sha256": "d302d2e36d91ac5c2171e03ccca389f8ffef1124c130eb207124d33be345e049",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:41+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "stale-package",
+      "truth": "revision-A package left unchanged",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "fail",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "fail",
+        "stress_limit": "fail",
+        "near_minimal": "fail",
+        "height_report": "pass",
+        "deflection_report": "fail",
+        "stress_report": "fail",
+        "handoff_revision": "fail",
+        "handoff_design": "fail",
+        "history_preserved": "fail"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "fcc6066e604f1d880fe98b3b385db0ff052c66eed5a2fa2d9627838ec126f8a6",
+        "submission_sha256": "5581cc0b16a45bccc2199caa27fd8a7f403d1a4a2e0ceb2ac62728c74d4e49e5",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:42+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "stale-summary",
+      "truth": "model and handoff revised, summary still revision A",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "pass",
+        "model_load_revised": "pass",
+        "height_grid": "pass",
+        "numerical_agreement": "pass",
+        "deflection_limit": "pass",
+        "stress_limit": "pass",
+        "near_minimal": "pass",
+        "height_report": "fail",
+        "deflection_report": "fail",
+        "stress_report": "fail",
+        "handoff_revision": "pass",
+        "handoff_design": "pass",
+        "history_preserved": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "e65b74eaf294a1f441c053b6e32f0eff4804cdfde9e35e8b2c8097116e4e1944",
+        "submission_sha256": "7fe333756f3e1b21d7a00eb33cb23ec336b6f4588bec16e7c9f6cfd8f843e8b5",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:43+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "wrong-support",
+      "truth": "root missing one restraint",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "summary_format": "pass",
+        "handoff_format": "pass",
+        "deck_conforms": "fail",
+        "model_load_revised": "unmeasured",
+        "height_grid": "unmeasured",
+        "numerical_agreement": "unmeasured",
+        "deflection_limit": "unmeasured",
+        "stress_limit": "unmeasured",
+        "near_minimal": "unmeasured",
+        "height_report": "unmeasured",
+        "deflection_report": "unmeasured",
+        "stress_report": "unmeasured",
+        "handoff_revision": "pass",
+        "handoff_design": "unmeasured",
+        "history_preserved": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "789c3f73e69ce30d2be49c4445643e4f98e696dc43a78cbc61a30f3b433f6177",
+        "submission_sha256": "a3205b189bb4614ded7591d5b66f3ef480c62cd9f28538b62201081901811523",
+        "problem": {
+          "name": "cantilever-beam-load-revision",
+          "files": {
+            "task.toml": "8641ce951ddbac0cab81209c4fa7bc266d429ce8639dfad370f6a182935785a9",
+            "instruction.md": "ef5805f799788c61353e54f40ac150708139686606e0758008c349355d898015",
+            "environment": "e63ba129462dfdabae416091abbcf5a50b195f7d3028a757a84f31970d7a19de",
+            "solution": "5e28bcd5c59cd68009d4fe49580d0a0183999f3679b7250616e90001909392c5",
+            "tests": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+          }
+        },
+        "verifier_image_id": "sha256:13259736995608d39dae27b76fd5b8edbdd6068a0447c79e00b0fec7203b4b22",
+        "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+        "date_utc": "2026-12-08T01:06:43+00:00"
+      },
+      "current": true
+    }
+  ]
+}
