@@ -92,7 +92,10 @@ def read_model(source, spec):
         label, start, middle, end = map(int, (label, start, middle, end))
         require(label > 0 and label not in elements, "element labels must be unique positive integers")
         a, m, b = (nodes[node] for node in (start, middle, end))
-        require(a < m < b and same(m, (a + b) / 2), "elements must point along +x and have a midpoint node")
+        # Midpoint within a millionth of the span: decks print coordinates at finite precision (a 160 mm span in
+        # 60 elements is 2.666667 mm); an exact comparison rejected valid models whose spacing does not terminate.
+        require(a < m < b and abs(m - (a + b) / 2) <= 1e-6 * spec["length_mm"],
+                "elements must point along +x and have a midpoint node")
         elements[label] = (start, middle, end)
         intervals.append((a, b))
         used_nodes.update((start, middle, end))
