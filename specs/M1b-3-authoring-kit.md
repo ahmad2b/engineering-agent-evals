@@ -1,6 +1,6 @@
 # M1b-3: Authoring kit, problem cards and adopter documentation
 
-**Status:** ready · **Branch:** `codex/M1b-3` · **Owns:** `templates/`, `scripts/new_problem.py`, `scripts/lint_problem.py`, `scripts/problem_card.py`, `docs/adopter/` · **Reads:** everything else (see [specs/README.md](README.md))
+**Status:** implemented · **Branch:** `codex/M1b-3` · **Owns:** `templates/`, `scripts/new_problem.py`, `scripts/lint_problem.py`, `scripts/problem_card.py`, `docs/adopter/` · **Reads:** everything else (see [specs/README.md](README.md))
 
 ## Objective
 
@@ -115,3 +115,51 @@ The last rule is new. The first real integration found a qualified grader reject
 - That a copied template is the right authoring entry point, rather than a scaffold generator with prompts.
 - That lint can check "the instruction names every deliverable the grader reads" without parsing grader code (requirements as data may need a declared deliverable list; propose it if so).
 - Which conventions confused the research workstream or you. Propose fixes.
+
+## Implementation report
+
+Synced at `51065b8`. M1b-2 integration added the evaluator summary’s gate headline to the standalone result and distinguished an entry with no evaluated run from an unqualified entry. The adopter docs link to both workspace review paths.
+
+The kit uses a pinned, working sheet-mass template, a non-interactive copy command, static lint and generated cards. The three scripts use only Python’s standard library and existing foundation code. See the [adopter guide](../docs/adopter/README.md) and the [upgrade procedure](../docs/adopter/upgrading.md). The frozen paths, existing controls and historical results were untouched.
+
+| # | Result | Observed evidence |
+| --- | --- | --- |
+| 1 | Met | `new_problem.py` created a private problem outside the checkout. Lint exited 0 before qualification with the expected missing-record warning. `check_controls.py` returned 4/4, no declaration or execution gaps, and one fully covered instance. Post-qualification lint printed OK with no warnings; `evaluate.py describe` reported `qualified-instance`. Creating a path containing spaces worked and a second creation refused to replace it. |
+| 2 | Met | All seven starter packages passed static lint. Ten seeded defects failed lint and one stale control fixture produced a warning. The diagnostics are listed below. |
+| 3 | Met | `python3 scripts/problem_card.py --starter --output-dir docs/adopter/problems` generated seven cards from the manifest, task and requirements, literal verifier labels and saved controls. Regeneration reproduced all seven byte-for-byte. |
+| 4 | Met | Executed each shell block in the adopter guides as written, including the upgrade block with a staged private manifest. Command results are listed below. |
+| 5 | Met locally | A versioned, narrower private blank reached full qualification. Template mechanics, runtime and focused engineering review were measured separately. An outsider did not perform this rehearsal. |
+
+### Static checks
+
+| Seeded defect | Diagnostic |
+| --- | --- |
+| Deleted oracle script | Missing `solution/solve.sh` |
+| Dangling prerequisite | `mass_limit` depends on unknown `not_declared` |
+| Edited vendored helper | `tests/evalkit.py` differs from this checkout |
+| Empty split | Supply `metadata.split` |
+| Removed image digest | Pin the Python base with a SHA-256 digest |
+| Deleted overweight declaration | Add a targeted failing control for `mass_limit` |
+| Deleted both valid declarations | Add an all-pass valid control |
+| Removed input filename from the instruction | Name `dimensions.txt` and specify its format |
+| Omitted grader path from metadata | `metadata.deliverables` omits `dimensions.txt` |
+| Escaping instance module path | Module must name an existing Python file inside `tests/` |
+| Edited recorded valid work bytes | Missing or stale case evidence for `valid` (warning, exit 0) |
+
+The starter packages predate the optional `metadata.deliverables` list. Lint found the simple paths in all seven instructions, including the filter’s nested files. Six packages carried records from a different foundation entry (153 cases total); the load-revision record matched this checkout. The evaluator can still report exact qualification from these older records because the frozen rule checks evaluator and instance identities. The cards flag the history and the guide calls for a fresh full control run before relying on that scope after an upgrade. No starter records were replaced.
+
+### Commands and outputs
+
+- [Quickstart](../docs/adopter/README.md) — Python, Docker and Buildx checks succeeded. `evaluate.py run` produced the valid beam result, `check_result.py` returned `ok: 1 file(s)`, and the saved summary reported seven passing gates and exact qualification.
+- [Development](../docs/adopter/development.md) — `collection.py check` returned seven exact qualifications and one within-range entry. `examples/ci/rehearse.sh` accepted identical work and blocked the seeded stress regression using both baseline paths.
+- [Product](../docs/adopter/product.md) — exported and loaded the evaluator, then ran Bracket Studio outside the checkout. It released SO-1001 and SO-1003, held SO-1002 on a failed gate and SO-1004 on qualification scope, and refused SO-1005 as an invalid request.
+- [Authoring](../docs/adopter/authoring.md) — scaffold, lint, full control suite, post-run lint and evaluator description produced the results in criterion 1. Harbor 0.28.0 also ran the modified problem with its oracle in 25 seconds. Its verifier recorded a 27 g measurement and two passing verdicts.
+- [Upgrade](../docs/adopter/upgrading.md) — ran check, the outputs-baseline CI gate and report under both a changed foundation entry and a new evaluator version. The previous run was refused as incomparable for `entry_sha256` and, for the evaluator upgrade, also the evaluator and problem identities. Both same-runtime re-baselines passed. The new evaluator blocked a 3 mm candidate at 40.5 g. Checksums of the original run, selected original problem files and protected outputs were unchanged. The foundation identity change was simulated in an isolated copy with a comment-only edit; this exercises identity and replay behavior, not compatibility with a future release.
+- `check_result.py --all` validated all 16 public requirement files; all adopter Markdown file links resolved. No model calls were made.
+
+### Rehearsal and design decisions
+
+- **Adoption mechanics.** Creating both external scratch problems took 0.12 seconds. The first unmodified control run took 23.8 seconds including the initial image build. The modified problem’s four controls took 7.5 seconds. These local timings exclude Docker installation.
+- **Engineering judgement.** Halving width to 50 mm moved the inclusive limit to 2 mm (27 g). An independent calculation using centimetres and g/cm³ confirmed that 3 mm should fail at 40.5 g. The awkward valid control used leading zeros, whitespace and CRLF on the boundary. The format-only control used two valid-looking lines and left mass unmeasured. The timed focused review and cross-check took 10 seconds. Earlier choice of the example and fixture design were not timed. This adapts an existing evaluator and does not estimate the time to author a new discipline.
+- A working copy command is repeatable in CI and lets adopters inspect the exact package before changing it. A wizard would still require the same engineering choices. The lint deliverable check is a cross-check, not proof: filenames computed at runtime or read through external tools require review. Instrument labels in cards come from literal verifier calls; each result identifies the instruments actually used.
+- A static qualification check cannot verify the runtime available on another machine. Keep the existing vendored helper pinned until deliberately updating the evaluator. Record observed runtime conditions and establish a fresh baseline after an upgrade. Hosted CI, the clean-machine outsider walkthrough and any future release compatibility remain integration checks.
