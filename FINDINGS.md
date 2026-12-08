@@ -2,6 +2,23 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-08 — G3 missing input and G4 revision: qualified, then at ceiling
+
+- **Observed:** three new generated problems were qualified.
+  - `cantilever-beam-release-complete`: 18/18 controls.
+  - `cantilever-beam-release-missing-load`: 11/11 controls.
+  - `cantilever-beam-load-revision`: 19/19 controls. The stale revision-A package fails exactly the nine expected requirements; its model checks and height report still pass.
+  - Harbor oracle runs passed all three.
+- **Observed:** the generators reject problems whose screening loads overlap, or where the old design still meets the revised limits. At 40 N the minimum is deflection-governed (8.7 mm); at 60 N it is stress-governed (10.7 mm).
+- **Observed:** GPT-6.1 Sol and GPT-6.2 Sol each passed all three tasks in one trial (13/13, 6/6, 16/16).
+  - Engineering capability (re-sizing at a new load, solver verification, consistent records) held on the complete and revision tasks.
+  - The missing-load pass took about 30 s and no calculation. It reflects compliance with a protocol that names the possibility of missing inputs, not unprompted recognition.
+  - Revision propagation was instructed explicitly.
+  - Neither agent offered conditional designs.
+  - Both asked for the load in their final message.
+  - Details and unjudged behaviour are in [GENERATION.md](GENERATION.md#g3g4-trial-result-2026-12-08).
+- **Interpretation:** the graders and controls work, but these probes do not discriminate between the two configurations. Single trials support no rate or ranking claim.
+
 ## 2026-12-08 — Verified sizing and a same-harness model pilot
 
 - **Observed:** the two verified sizing versions passed 15/15 and 16/16 controls. Wrong load/material with matching displacement, off-grid section, inadequate mesh and inaccurate reported values were rejected. A valid alternate mesh passed standalone grading. The earlier sizing instructions and grader implementations remain available.
