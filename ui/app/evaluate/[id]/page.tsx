@@ -1,0 +1,88 @@
+import fs from "node:fs";
+import path from "node:path";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AutoRefresh } from "@/components/action-form";
+import { Callout, SectionTitle } from "@/components/evidence";
+import { CommandLine, ExampleTag, JobLog, JobState, stageOf } from "@/components/workspace-actions";
+import { EvidenceFields, ResultEvidence, reviewLink } from "@/components/workspace-evidence";
+import { findProblem, getEvaluation, jobLog, problemKey } from "@/lib/project";
+import { fileHref, fmtDate } from "@/lib/summary";
+import { fileRef, listDirectory } from "@/lib/sources";
+import { resultFromRef } from "@/lib/workspace";
+
+export const metadata = { title: "Evaluation" };
+
+const NEXT: Record<string, string> = {
+  "invalid-request": "The evaluator could not accept this request, so nothing was graded. Check the deliverables and inputs against the problem, then evaluate again.",
+  "evaluator-failure": "The evaluator failed before producing a result. The log below shows why; evaluate again once the cause is fixed.",
+};
+
+function workFiles(dir: string, limit = 60) {
+  const out: { name: string; ref: string }[] = [];
+  const walk = (current: string) => {
+    for (const e of listDirectory(current)) {
+      if (out.length >= limit) return;
+      const location = path.join(current, e.name);
+      if (e.isDirectory()) walk(location);
+      else {
+        const ref = fileRef(location);
+        if (ref) out.push({ name: path.relative(dir, location), ref });
+      }
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+export default async function EvaluationPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const e = getEvaluation(id);
+  if (!e) notFound();
+  const s = e.submission;
+  const result = e.resultRef ? resultFromRef(e.resultRef) : null;
+  const running = e.job?.status === "running";
+  const log = e.job ? jobLog(e.job.id) : "";
+  const problem = findProblem(s.origin === "project" ? `project/${s.problem}` : s.problem);
+  const files = workFiles(path.join(e.dir, "work"));
+  const identityFailed = !!result && e.job?.status === "finished" && e.job.exit_code === 1;
+  return <>
+    <AutoRefresh active={running} />
+    <Link className={reviewLink} href="/evaluate">Evaluate</Link>
+    <h1 className="mt-2 flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight break-words">
+      <span className="font-mono">{s.problem}</span>{s.source === "example" ? <ExampleTag /> : null}
+    </h1>
+    <p className="mt-1 text-sm text-muted-foreground">
+      {s.source === "example" ? <>Example work: control case <span className="font-mono text-xs">{s.example_case}</span>{s.example_truth ? `, ${s.example_truth}` : ""}</> : s.label || "Your work"}
+      {" "}· {fmtDate(s.created_utc)}
+    </p>
+
+    {e.job ? <div className="mt-4 grid gap-2">
+      <JobState job={e.job} stage={stageOf(e.job, log)} />
+      <CommandLine command={e.job.command} />
+    </div> : null}
+
+    {result ? <>
+      {identityFailed ? <div className="mt-4"><Callout>The client’s identity check failed: the evaluator’s reported identities did not match the problem, work or inputs that were sent. Do not rely on this result; see the log.</Callout></div> : null}
+      <ResultEvidence result={result} file={e.resultRef!} />
+    </> : e.error ? <>
+      <SectionTitle id="refused">Refused</SectionTitle>
+      <Callout><span className="font-mono text-xs">{e.error.kind}</span>: {e.error.message}</Callout>
+      <p className="mt-3 max-w-[75ch] text-sm">{NEXT[e.error.kind ?? ""] ?? "Nothing was graded. See the log below."}</p>
+    </> : !running ? <div className="mt-4"><Callout>No result was recorded: the job {e.job?.status ?? "record is missing"}. {e.job?.status === "interrupted" ? "The workspace stopped while it ran. " : ""}See the log, then evaluate again.</Callout></div> : null}
+
+    {!running && (!result || e.error) && problem ? <p className="mt-4"><Link className={reviewLink} href={`/evaluate/new?problem=${encodeURIComponent(problemKey(problem))}`}>Evaluate again</Link></p> : null}
+
+    {e.inputs ? <>
+      <SectionTitle id="inputs">Instance Inputs Sent</SectionTitle>
+      <p className="mb-2 text-sm text-muted-foreground">{s.inputs_source}</p>
+      <EvidenceFields values={e.inputs} />
+    </> : null}
+    <SectionTitle id="work" count={files.length}>Submitted Work</SectionTitle>
+    {files.length ? <ul className="grid gap-1 text-sm">{files.map((f) => <li key={f.ref}><Link className={reviewLink} href={fileHref(f.ref)}><span className="font-mono text-xs">{f.name}</span></Link></li>)}</ul>
+      : <p className="text-sm text-muted-foreground">No files.</p>}
+    {fs.existsSync(path.join(e.dir, "evidence")) ? <p className="mt-2 text-xs text-muted-foreground">Execution evidence was sent separately from the work.</p> : null}
+    <p className="mt-2 font-mono text-xs break-all text-muted-foreground">{e.dir}</p>
+    {e.job ? <JobLog log={log} /> : null}
+  </>;
+}

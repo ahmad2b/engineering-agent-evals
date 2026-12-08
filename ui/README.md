@@ -5,8 +5,11 @@ A local, read-only engineering workspace for the problem library, system runs, c
 **Before changing the interface, read [DESIGN.md](DESIGN.md).** It records the design principles, visual identity and visualisation rules.
 
 ```bash
-cd ui && npm install && npm run dev      # http://localhost:3000
+./evals start            # from the checkout root: one command, no configuration, actions enabled
+cd ui && npm install && npm run dev      # development: http://localhost:3000, read-only
 ```
+
+`./evals start` is the adopter path. It starts the production build on `127.0.0.1` with a per-launch key (exchanged for an `HttpOnly`, `SameSite=Strict` cookie), checks `Host` and same-origin on every request (`proxy.ts`, `lib/trust.ts`), and enables the actions: evaluate, prepare an evaluator, create a collection, evaluate a version, compare. Actions run the foundation's own commands as jobs (`lib/project.ts`) and write only new directories in the project (`EVALS_PROJECT`). Without `./evals start` the workspace is read-only, as before.
 
 It reads the repository one level up. To point it at another checkout, set `EVALS_ROOT=/path/to/engineering-agent-evals`. Requires Node.js 20.19 or later.
 

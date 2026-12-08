@@ -1,5 +1,7 @@
 # MVP adoption and acceptance walkthrough
 
+> **Superseded as the starting point (2026-12-08).** Start with `./evals start` (see [the adopter README](README.md#start-the-workspace)); this walkthrough remains the command-line route for CI, products and scripts. Step 2.3 is maintainer work and is not part of adoption.
+
 A step-by-step guide for an engineering AI team adopting the foundation on its own, with no help from us. Each step states its objective, prerequisites, commands, expected results and how to verify them. Where an existing adopter document already covers a step, this guide links to it rather than repeating it.
 
 **Record as you go:**

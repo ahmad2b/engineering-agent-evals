@@ -3,6 +3,7 @@ import path from "node:path";
 import { QualificationRecord } from "@/components/workspace-evidence";
 import { controlRecord } from "@/lib/workspace";
 import { ROOT } from "@/lib/sources";
+import { findProblem } from "@/lib/project";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marked } from "marked";
@@ -51,7 +52,8 @@ export default async function ProblemPage({ params }: Props) {
             </span>
           </div>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {findProblem(p.name) ? <Link href={`/evaluate/new?problem=${encodeURIComponent(p.name)}`} className={buttonVariants({ variant: "default" })}>Evaluate</Link> : null}
           <Link href={`/compare?family=${p.family}`} className={buttonVariants({ variant: "outline" })}>
             <GitCompareArrows aria-hidden="true" /> Compare Runs
           </Link>

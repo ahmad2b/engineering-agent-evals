@@ -5,6 +5,9 @@ import path from "node:path";
 import { cache } from "react";
 
 export const ROOT = path.resolve(process.env.EVALS_ROOT ?? path.join(process.cwd(), ".."));
+/** The adopter's project, set by `./evals start`. Everything the workspace creates is written here, and only here. */
+export const PROJECT = process.env.EVALS_PROJECT ? path.resolve(process.env.EVALS_PROJECT) : null;
+export const PROJECT_NAMESPACE = "@project";
 
 type Root = { namespace: string; dir: string; real: string };
 type Settings = {
@@ -40,6 +43,16 @@ function namedPaths(value: unknown, from: string): Record<string, string> {
   }));
 }
 
+function listCollections(project: string) {
+  try {
+    return fs.readdirSync(path.join(project, "collections"), { withFileTypes: true })
+      .filter((e) => e.isDirectory() && /^[a-z0-9][a-z0-9-]{0,62}$/.test(e.name) && e.name !== "starter")
+      .map((e) => e.name).sort();
+  } catch {
+    return [];
+  }
+}
+
 /** Per-render only. Records and operator configuration are read from disk again on the next request. */
 export const sources = cache((): Settings => {
   const project = realDirectory(ROOT);
@@ -50,14 +63,20 @@ export const sources = cache((): Settings => {
     if (project && real === path.join(/* turbopackIgnore: true */ project, namespace)) roots.push({ namespace, dir, real });
   }
   const starter = path.join(ROOT, "collections", "starter", "collection.json");
-  const base: Settings = { roots, collections: { starter }, results: {}, comparisons: {} };
+  const collections: Record<string, string> = { starter };
+  const projectReal = PROJECT ? realDirectory(PROJECT) : null;
+  if (PROJECT && projectReal) {
+    roots.push({ namespace: PROJECT_NAMESPACE, dir: PROJECT, real: projectReal });
+    for (const slug of listCollections(projectReal)) collections[slug] = path.join(PROJECT, "collections", slug, "collection.json");
+  }
+  const base: Settings = { roots, collections, results: {}, comparisons: {} };
   if (!process.env.EVALS_CONFIG) return base;
   try {
     const file = path.resolve(process.env.EVALS_CONFIG);
     const from = path.dirname(file);
     const config = JSON.parse(fs.readFileSync(file, "utf8"));
     if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("Invalid configuration");
-    const extra = Object.entries(namedPaths(config.roots, from)).map(([name, dir]) => {
+    const extra = Object.entries(namedPaths(config.roots, from)).filter(([name]) => "@" + name !== PROJECT_NAMESPACE).map(([name, dir]) => {
       const real = realDirectory(dir);
       if (!real) throw new Error("A configured root is not a readable directory");
       return { namespace: "@" + name, dir, real };

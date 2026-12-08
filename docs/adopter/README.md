@@ -2,6 +2,16 @@
 
 Run an independent evaluator against engineering work, then use its recorded requirements, measurements and qualification to decide what the work supports.
 
+## Start the workspace
+
+```sh
+./evals start
+```
+
+Run it in the foundation checkout. It checks prerequisites, builds the workspace on first start, creates your project directory (`~/engineering-evals`, or `--project DIR`) and opens the browser on a private link. From there you can explore problems and example results (no Docker needed), evaluate example work or work from any source with your own instance inputs, create collections, evaluate system versions, compare them, and add your own problems (the Extend page). Every action runs one of the commands below and shows it, so anything done in the browser can be repeated from a terminal or by a coding agent (`./evals --help`).
+
+The rest of this page and the guides below cover the same operations from the command line, for CI, products and scripts.
+
 ## Evaluate one submission
 
 Use Python 3.12 or newer, Bash, and a running Docker Engine or Docker Desktop with Buildx. Obtain a checkout of the foundation and open Bash at its root. The evaluation commands use the standard library. Docker needs registry access to build the images; the evaluator itself runs without network access. No model credentials, Harbor or Node.js are needed for this walkthrough.
@@ -25,7 +35,7 @@ Keep private directories outside the checkout. Restrict access to private refere
 
 ## Choose your workflow
 
-- [MVP adoption and acceptance walkthrough](mvp-walkthrough.md) takes a team through every step below in order, with expected results and acceptance checks.
+- [Command-line walkthrough](mvp-walkthrough.md) takes a team through the same journeys from a terminal, with expected results and acceptance checks.
 
 - [Development and CI](development.md) covers collections, baseline outputs, comparison and review.
 - [Product integration and trust](product.md) runs a product from a separate directory using only an image and the contract.

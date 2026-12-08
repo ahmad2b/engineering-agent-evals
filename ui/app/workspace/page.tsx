@@ -1,20 +1,28 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import path from "node:path";
 import { Callout, Kind, SectionTitle } from "@/components/evidence";
+import { ActionForm, EntrySource } from "@/components/action-form";
+import { ExampleTag, ReadOnlyNote } from "@/components/workspace-actions";
+import { activeJob, catalogue, examplesIn, isExampleCollection, problemKey } from "@/lib/project";
+import { actionsEnabled } from "@/lib/trust";
 import { EvidenceFields, EvidenceTable, QualificationRecord, reviewLink, fieldClass, actionClass } from "@/components/workspace-evidence";
 import { fileHref, fmtDate } from "@/lib/summary";
-import { sources } from "@/lib/sources";
+import { PROJECT, sources } from "@/lib/sources";
 import { collectionRuns, controlRecord, entryResult, loadCollection, problemFiles, queryValue, savedComparisons, standaloneResults,
   workspaceHref, type WorkspaceParams } from "@/lib/workspace";
 
-export const metadata = { title: "Workspace" };
+export const metadata = { title: "Collections" };
+
+const fieldStyle = "min-w-0 rounded-md border bg-background px-2 py-1.5 text-sm";
 
 export default async function Workspace({ searchParams }: { searchParams: WorkspaceParams }) {
   const query = await searchParams;
   const id = queryValue(query.collection);
   const settings = sources();
   if (!id) return <>
-    <h1 className="text-xl font-semibold tracking-tight">Workspace</h1>
+    <h1 className="text-xl font-semibold tracking-tight">Collections</h1>
+    <p className="mt-2 max-w-[75ch] text-sm text-muted-foreground">A collection is a set of problems you evaluate each version of a system against, so versions can be compared requirement by requirement.</p>
     {settings.error ? <div className="mt-4"><Callout>{settings.error}</Callout></div> : null}
     <SectionTitle id="collections">Collections</SectionTitle>
     <EvidenceTable headers={["Source", "Collection", "Entries"]}>
@@ -22,11 +30,23 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
         const collection = loadCollection(key);
         return <tr key={key}><td className="font-mono text-xs">{key}</td>
           <td>{collection ? <Link className={reviewLink} href={workspaceHref({ collection: key })}>{collection.name}</Link>
-            : <span className="text-muted-foreground">Manifest unavailable or unsupported</span>}</td>
+            : <span className="text-muted-foreground">Manifest unavailable or unsupported</span>}
+            {isExampleCollection(key) ? <span className="ml-2"><ExampleTag title="Recorded runs of real agents, shipped with the foundation" /></span> : null}</td>
           <td className="font-mono">{collection?.entries.length ?? "—"}</td>
         </tr>;
       })}
     </EvidenceTable>
+    <SectionTitle id="new">New Collection</SectionTitle>
+    {actionsEnabled() ? <ActionForm action="/api/collections" submit="Create collection" note={`Writes collection.json in ${PROJECT}/collections/`}>
+      <label className="grid gap-1 text-sm sm:max-w-md">Name
+        <input className={fieldStyle} name="name" required maxLength={80} placeholder="Design agent regression suite" />
+      </label>
+      <fieldset className="mt-4"><legend className="mb-2 text-sm">Problems</legend>
+        <div className="grid gap-1.5 sm:grid-cols-2">{catalogue().map((p) => <label key={problemKey(p)} className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="problem" value={problemKey(p)} className="mt-1" /><span className="font-mono text-xs break-all">{p.name}{p.origin === "project" ? " (yours)" : ""}</span>
+        </label>)}</div>
+      </fieldset>
+    </ActionForm> : <ReadOnlyNote />}
     <SectionTitle id="results">Standalone Results</SectionTitle>
     <form action="/workspace/result" className="mb-4 flex flex-wrap items-end gap-2">
       <label className="grid min-w-0 flex-1 gap-1 text-sm sm:max-w-md">Result File
@@ -43,7 +63,7 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
           <td className="font-mono text-xs">{r.problem}</td>
         </tr>)}</EvidenceTable> : <p className="text-sm text-muted-foreground">No readable results in this source.</p>}
       </section>;
-    }) : <p className="text-sm text-muted-foreground">Configure result folders in EVALS_CONFIG to browse them here.</p>}
+    }) : <p className="text-sm text-muted-foreground">Evaluations you run are under <Link className={reviewLink} href="/evaluate">Evaluate</Link>. Result folders produced elsewhere (for example by a product) can be added with <code className="font-mono text-xs">./evals start --config</code>.</p>}
   </>;
 
   const collection = loadCollection(id);
@@ -83,9 +103,14 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
     </>;
   }
   const comparisons = savedComparisons(collection, runs);
+  const own = !!PROJECT && actionsEnabled() && path.dirname(collection.manifest) === path.join(PROJECT, "collections", id);
+  const running = own ? activeJob() : null;
   return <>
-    <Link href="/workspace" className={reviewLink}>Workspace</Link>
-    <h1 className="mt-2 text-xl font-semibold tracking-tight">{collection.name}</h1>
+    <Link href="/workspace" className={reviewLink}>Collections</Link>
+    <h1 className="mt-2 flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight">{collection.name}
+      {isExampleCollection(id) ? <ExampleTag title="Recorded runs of real agents, shipped with the foundation" /> : null}</h1>
+    {isExampleCollection(id) ? <p className="mt-1 max-w-[75ch] text-sm text-muted-foreground">Example: recorded runs of real agents over the starter problems, with a saved comparison. Read-only; create your own collection to evaluate your system.</p> : null}
+    {running ? <p className="mt-3 text-sm">A job is running: <Link className={reviewLink} href={`/jobs/${running.id}`}>{running.title}</Link>.</p> : null}
     <SectionTitle id="runs">System Runs</SectionTitle>
     {runs.length ? <>
       <EvidenceTable headers={["System", "Version", "Run", "Recorded"]}>
@@ -97,7 +122,33 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
         </tr>)}
       </EvidenceTable>
       {runs.length > 1 ? <Link className={`${reviewLink} mt-3 inline-block`} href={workspaceHref({ collection: id }, "/compare")}>Compare System Runs</Link> : null}
-    </> : <p className="text-sm text-muted-foreground">No collection runs found. Check the manifest’s records directory.</p>}
+    </> : <p className="text-sm text-muted-foreground">No runs yet.</p>}
+    {own ? <>
+      <SectionTitle id="evaluate">Evaluate a Version</SectionTitle>
+      <p className="mb-3 max-w-[75ch] text-sm text-muted-foreground">Supply each entry’s output from this version of your system (or example work); every entry is then evaluated by its own evaluator. The run is recorded under the system and version.</p>
+      <ActionForm action={`/api/collections/${id}/runs`} submit="Evaluate version" note="Writes a new run in your project">
+        <div className="grid gap-3 sm:max-w-2xl sm:grid-cols-2">
+          <label className="grid gap-1 text-sm">System<input className={fieldStyle} name="system" required placeholder="designer" /></label>
+          <label className="grid gap-1 text-sm">Version<input className={fieldStyle} name="version" required placeholder="1.5" /></label>
+        </div>
+        <label className="mt-3 grid gap-1 text-sm sm:max-w-2xl">Conditions (optional, one key = value per line; compared between runs)
+          <textarea className={fieldStyle} name="conditions" rows={2} placeholder={"model = model-name\ntoolchain = calculix-2.21"} />
+        </label>
+        <div className="mt-4 rounded-md border px-3">{collection.entries.map((e) => <EntrySource key={e.entryId} entry={e.entryId} examples={examplesIn(e.dir)} />)}</div>
+      </ActionForm>
+      {runs.length > 1 ? <>
+        <SectionTitle id="compare">Compare Two Runs</SectionTitle>
+        <p className="mb-3 max-w-[75ch] text-sm text-muted-foreground">Compares requirement by requirement under the default like-for-like policy: a gate regression, a missing entry, or a change of evaluator or conditions fails it.</p>
+        <ActionForm action={`/api/collections/${id}/compare`} submit="Compare" note="Writes a new comparison in your project">
+          <div className="grid gap-3 sm:max-w-2xl sm:grid-cols-2">
+            {(["baseline", "candidate"] as const).map((side, i) => <label key={side} className="grid gap-1 text-sm capitalize">{side}
+              <select className={fieldStyle} name={side} defaultValue={runs[Math.min(runs.length - 1, 1 - i)]?.id}>
+                {runs.map((r) => <option key={r.id} value={r.id}>{r.data.system.name} {r.data.system.version} · {r.data.run_id}</option>)}
+              </select></label>)}
+          </div>
+        </ActionForm>
+      </> : null}
+    </> : null}
     {comparisons.length ? <>
       <SectionTitle id="comparisons">Saved Comparisons</SectionTitle>
       <EvidenceTable headers={["Baseline", "Candidate", "Policy Verdict", "Evidence"]}>

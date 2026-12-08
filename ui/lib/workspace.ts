@@ -175,6 +175,8 @@ export function savedComparisons(collection: Collection, runs: RunRef[]) {
   const files = new Set([
     path.join(path.dirname(collection.manifest), "comparison.json"),
     ...runs.map((run) => run.dir + ".compare.json"),
+    ...listDirectory(path.join(path.dirname(collection.manifest), "comparisons"))
+      .filter((e) => e.isFile() && e.name.endsWith(".json")).map((e) => path.join(path.dirname(collection.manifest), "comparisons", e.name)),
     ...(Object.hasOwn(sources().comparisons, collection.id) ? sources().comparisons[collection.id] : []),
   ]);
   return Array.from(files).flatMap((file) => {

@@ -1,6 +1,6 @@
 # Adoption experience: agents, humans and programs
 
-**Status:** proposal, for decision before implementation · **Date:** 2026-12-08 · **Supersedes:** nothing. The MVP walkthrough pauses until §7 is decided.
+**Status:** §1–§9 are the original assessment. **§10 is the decided, human-first scope being implemented**; where they differ, §10 wins. · **Date:** 2026-12-08
 
 This document reassesses how a team consumes the foundation, from first principles. It covers three consumption experiences:
 
@@ -260,3 +260,107 @@ Each criterion is measured, not asserted. Agent trials use the team's own coding
 - Langfuse, "Will you be my CLI": https://langfuse.com/blog/2026-02-13-will-you-be-my-cli
 - Langfuse for agents: https://langfuse.com/agents.md
 - Langfuse agentic onboarding changelog: https://langfuse.com/changelog/2025-06-28-agentic-onboarding-and-docs-mcp.md
+
+## 10. Decided scope: human-first (2026-12-08)
+
+The team chose the human journey first. Agent-first adoption is complementary: agents use the same operations the workspace uses, with no separate programme. Programmatic integration (image and contract) is preserved unchanged; product-specific work is deferred until real teams ask.
+
+### Primary experience (reachable directly, not a wizard)
+
+1. **Start** with one command after prerequisites: `./evals start`.
+2. **Use** the workspace immediately, with no configuration.
+3. **Explore** problems, requirements, deliverables, qualification and clearly labelled example results, without Docker.
+4. **Evaluate** example work or independently produced work (from an AI system, a person or another application), with supported instance inputs.
+5. **Collections:** create one, evaluate system versions, compare them.
+6. **Extend:** private problems and authoring, discoverable but not in the way.
+
+Work origin stays independent: a standalone evaluation is a first-class outcome, not a step towards collections.
+
+### Decisions
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| Entry point | `./evals` in the checkout (Python, standard library). `start`, `doctor [--json]`, `new-collection`, and pass-through to the existing scripts. | One front door for people and agents. Packaging waits for R1. |
+| Project | One adopter-owned directory, default `~/engineering-evals` (`--project` or `EVALS_PROJECT`). Created on first start. Layout below. | No configuration, and ownership is plain: everything the adopter creates is in one folder outside the foundation. |
+| Library | The curated starter problems plus the adopter's own problems in `<project>/problems/`. The other research problems move to **Research**. | Adopters see what is supported; research stays intact. |
+| Examples | The starter collection's recorded runs and comparison, and each problem's control cases (as example work), labelled **Example** wherever they appear. | Recorded evidence needs no Docker; example work is never confused with the adopter's. |
+| Operations | The workspace runs existing commands only: `evaluate.py build`, `evaluate.py run`, `collection.py evaluate`, `collection.py compare`, `evals new-collection`. Each job shows the exact command. | One implementation of evaluation; agents can repeat anything a person did. |
+| Machine-readable output | No new `--json` on evaluation commands now: their outputs are already JSON files (result, run, report, comparison), which is what the workspace reads. `doctor --json` only. | Push-back on §6 step 5: no consumer needs stdout JSON yet. Add it when an agent trial shows the need. |
+| Docker | Discovery and examples never need it. An evaluation builds its evaluator image when needed; **Prepare evaluator** builds it in advance. Both show elapsed time and the stage. If Docker is unavailable, the action says so and how to fix it; nothing else is affected. | First value without the multi-minute build; no image distribution before R1. |
+| Jobs | One at a time, run as a child process, state and log as files in `<project>/.jobs/`. A job whose process disappeared shows as interrupted. | No queue, database or service. |
+
+### Trust boundary
+
+The workspace started by `./evals start` is the only mode that can write. `npm run dev` and `EVALS_CONFIG` use stay read-only, as before.
+
+- **Loopback only.** The server binds to `127.0.0.1`.
+- **A secret per launch.** `start` generates a token and opens `http://127.0.0.1:<port>/?token=…`. The server exchanges it for an `HttpOnly`, `SameSite=Strict` cookie. Every request (read or write) without that cookie is refused. This stops other local users and any web page from reading or acting through the port.
+- **Host allowlist.** Requests whose `Host` is not `127.0.0.1:<port>` or `localhost:<port>` are refused (DNS rebinding).
+- **Same-origin writes.** Mutating requests need an `Origin` equal to the server's own; route handlers re-check everything the proxy checks.
+- **Writes only into the project**, only as new directories, never modifying or deleting anything. Problems are chosen by name from the catalogue, never by path. Uploaded paths are validated (no absolute paths, `..`, backslashes or empty segments) and written as regular files only; total size and file count are capped.
+- **Integrity rules (accepted):** the UI never computes verdicts, regressions or qualification; records are immutable and re-evaluation creates a new record; problems, references, controls and policies are not editable in the UI; nothing is written outside the project.
+
+### Project layout
+
+```
+<project>/
+  evaluations/<id>/        submission.json, work/, inputs.json, result/ (result.json, summary.md, verifier-log.txt | error.json)
+  collections/<slug>/      collection.json, outputs/<system>/<version>/<run>/<entry>/work/, conditions/<run>.json,
+                           records/<system>/<version>/<run>/ (collection.py), comparisons/<file>.json
+  problems/<name>/         the adopter's own problems (optional)
+  .jobs/<id>/              job.json, log.txt
+```
+
+### Not in this scope
+
+CI setup or policy editing in the UI; per-entry instance inputs when creating a collection (edit `collection.json`, documented); deleting anything from the UI; visual authoring; product-specific features; packaging; MCP.
+
+### Acceptance (replaces AE-6 to AE-8 for this scope)
+
+| # | Criterion |
+| --- | --- |
+| H1 | From a checkout with prerequisites: one command opens the workspace in the browser; no file is edited by hand. |
+| H2 | With Docker stopped: the library, problem details, qualification, example runs, example comparison and example results all render. Evaluate says Docker is unavailable and how to fix it. |
+| H3 | First value: evaluating a problem's example work produces a result in the workspace; the page shows the command it ran. |
+| H4 | Own work: uploaded files (a folder tree) with caller-supplied instance inputs produce a result whose qualification status reflects those inputs; the stored result equals `evaluate.py run` on the same files and inputs. |
+| H5 | Error recovery: an invalid request is shown as refused with its reason; an interrupted job is shown as interrupted; a second job while one runs is refused with the reason. |
+| H6 | Collections: create one from library problems, evaluate two versions, compare them; the comparison shown is the file `collection.py compare` wrote. |
+| H7 | Security: requests without the launch cookie, with a foreign `Host`, or cross-origin writes are refused; upload paths that escape are refused; nothing outside the project changes (checked by hashing the foundation before and after). |
+| H8 | Nothing regresses: existing tests, `npm run lint`/`build`, the demo script, legacy pages and the read-only mode. |
+
+### Implementation and verification (2026-12-08)
+
+**Implemented:**
+- `./evals` (`scripts/evals.py`): `start`, `doctor`, `problems`, `new-collection`, `example-work`, `evaluator-status`, and pass-through to the existing scripts.
+- The workspace (`ui/`):
+  - **Library** (`/`): starter problems and your own;
+  - **Evaluate** (`/evaluate`, `/evaluate/new`, `/evaluate/<id>`): example work and uploads, with instance-input fields;
+  - **Collections** (`/workspace`): create a collection, evaluate a version, compare runs;
+  - **Jobs** (`/jobs`);
+  - **Extend** (`/extend`);
+  - **Research** (`/research`, the former home page);
+  - the trust boundary (`proxy.ts`, `lib/trust.ts`);
+  - job runner and catalogue (`lib/project.ts`);
+  - upload handling (`lib/actions.ts`).
+- `ui/DESIGN.md` gained Navigation, Example and Own Data, and Actions and Jobs.
+
+No contract, evaluation code, problem or record changed. Hashing every file under `problems/`, `shared/`, `scripts/`, `collections/`, `docs/` and `examples/` before and after the whole verification shows no change, apart from the new `scripts/evals.py`.
+
+| # | Result | Evidence |
+| --- | --- | --- |
+| H1 | Met | `./evals start --project <new dir>` installed, built and started on `127.0.0.1` and printed one link. Unchanged sources start without rebuilding; changed sources rebuild. A busy port moves to the next free one. |
+| H2 | Met | A second instance with no `docker` on `PATH` started with a note and served Library, the problem page, example runs, the example comparison, Evaluate and Research (all 200). The evaluator section and the evaluate action said Docker is unavailable and how to fix it. |
+| H3 | Met | Example `deflection-only-design` on stress sizing: a result in 5 s (image already built), "does not meet", `stress_limit` failing, labelled Example, showing the command it ran. |
+| H4 | Met, with a finding | A folder upload (`design-v3/…`) with caller inputs (60 N) gave `qualified-instance` with the recorded inputs source. It equals `evaluate.py run` on the same files and inputs in every field except `problem.verifier_image_id`. See the finding below. |
+| H5 | Met | Incomplete instance inputs gave `invalid-request` with the evaluator's message and a next step. A killed job shows as interrupted, and its lock is released. A second job while one runs is refused, naming the running job. |
+| H6 | Met | Created a collection from two problems. Evaluated designer 1.4 (reference designs) and 1.5 (stress ignored; an alternate valid filter). Compare: policy fail, with `stress_limit` and `near_minimal` regressions; the filter compared without change. The page renders the file `collection.py compare` wrote. |
+| H7 | Met | Each of these returned 403: no cookie; wrong token; a foreign `Host` (with and without cookie); a write without `Origin`; a cross-origin write; `Sec-Fetch-Site: cross-site`; the previous launch's cookie after a restart. Upload paths `../../evil.txt`, `/etc/x`, `a/./b` and `a\b` were refused with nothing left behind. An unknown problem returns 404. Writes to the example collection are refused. The server listens on `127.0.0.1` only. |
+| H8 | Met | Unit tests: 14 (3 new for `./evals`). `npm run lint` and type-check pass. `examples/demo/setup.sh` passes: blocked, permitted, and all five orders as before. Read-only mode (`next start` without a key) serves every page, offers no actions, and refuses writes with the reason. |
+
+**Finding (pre-existing, environmental):**
+- On Docker Desktop with the containerd image store, every `docker build` of a verifier produces a new image ID, even with a full cache hit (two consecutive builds of the same `tests/` gave different IDs).
+- `verifier_image_id` in a result is therefore a per-build runtime identity. Comparison is unaffected: it compares evaluator, entry, problem and instance identities, not the image ID.
+- A byte-for-byte reproducibility check of results must exclude that field on such engines.
+- Not fixed here: the client is frozen (D7). Record it for the R1 release notes.
+
+**Not verified:** Windows and macOS hosts; the first-ever start on a machine with no evaluator images (the build wait is shown, but its duration was not timed here); an outsider's walkthrough (planned next).

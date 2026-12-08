@@ -1,5 +1,15 @@
 # Engineering Intelligence Evals
 
+## Try it
+
+With Python 3.12+, Node.js 20.19+ and (for evaluations) Docker:
+
+```sh
+./evals start
+```
+
+This opens the local workspace: browse the problem library and example results, evaluate example work or your own, create collections, compare versions, and add your own problems. Everything you create goes in your project directory (`~/engineering-evals` by default), never in this checkout. `./evals doctor` checks prerequisites; `./evals --help` lists the same operations for terminals, scripts and coding agents.
+
 ## The idea
 
 How well can an intelligent system perform real engineering work, and how can we use that evidence to improve it over time?

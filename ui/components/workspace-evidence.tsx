@@ -111,7 +111,7 @@ function EvaluationTrust({ evaluation, result }: { evaluation: Evaluation; resul
 }
 
 /** The same overall reading as entry.summary() in shared/evaluate.py: gates only, fail before unmeasured. */
-function headline(g: GraderRecord) {
+export function headline(g: GraderRecord) {
   const kinds = new Map(g.requirements.map((r) => [r.id, r.kind]));
   const gates = g.verdicts.filter((v) => kinds.get(v.requirement) === "gate");
   if (gates.some((v) => v.verdict === "fail")) return "Does not meet the stated requirements: at least one gate failed.";

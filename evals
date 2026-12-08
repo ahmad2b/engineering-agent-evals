@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# The foundation's one entry point. See ./evals --help.
+exec python3 "$(dirname -- "$0")/scripts/evals.py" "$@"

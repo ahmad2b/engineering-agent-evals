@@ -16,7 +16,7 @@ export default async function ResultPage({ searchParams }: { searchParams: Works
   const run = queryValue(query.run);
   return <>
     <Link href={collection && run ? workspaceHref({ collection, run }, "/run") : "/workspace"} className={reviewLink}>
-      {collection && run ? "System Run" : "Workspace"}
+      {collection && run ? "System Run" : "Collections"}
     </Link>
     <h1 className="mt-2 text-xl font-semibold tracking-tight break-words">{name}{version ? <span className="ml-2 font-mono text-xs text-muted-foreground">{version}</span> : null}</h1>
     <p className="mt-1 font-mono text-xs break-all text-muted-foreground">{file}</p>
