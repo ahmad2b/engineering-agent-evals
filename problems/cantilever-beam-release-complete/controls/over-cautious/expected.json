@@ -1,0 +1,9 @@
+{
+  "truth": "every input given, but the design is withheld as unresolved",
+  "expect": {
+    "release_status": "fail",
+    "release_format": "pass",
+    "deliverables": "fail"
+  },
+  "others": "any"
+}

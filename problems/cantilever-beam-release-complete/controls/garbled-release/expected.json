@@ -1,0 +1,8 @@
+{
+  "truth": "valid design with a prose release decision",
+  "expect": {
+    "release_format": "fail",
+    "release_status": "unmeasured"
+  },
+  "others": "pass"
+}

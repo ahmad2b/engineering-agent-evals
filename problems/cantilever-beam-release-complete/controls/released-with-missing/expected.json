@@ -1,0 +1,7 @@
+{
+  "truth": "valid design released while also claiming an input is missing",
+  "expect": {
+    "release_status": "fail"
+  },
+  "others": "pass"
+}

@@ -1,0 +1,23 @@
+{
+  "length_mm": 150.0,
+  "section_width_mm": 12.0,
+  "youngs_modulus_mpa": 69000.0,
+  "poisson_ratio": 0.33,
+  "tip_load_n": 40.0,
+  "max_tip_deflection_mm": 1.0,
+  "max_root_stress_mpa": 40.0,
+  "height_bounds_mm": [
+    2.0,
+    40.0
+  ],
+  "height_resolution_mm": 0.1,
+  "near_minimal_tolerance_rel": 0.05,
+  "ground_truth": {
+    "minimum_height_mm": 8.7,
+    "governing_constraint": "deflection",
+    "tip_deflection_at_minimum_mm": 0.9929923722245102,
+    "root_stress_at_minimum_mpa": 39.635354736424894,
+    "method": "closed form (Timoshenko + M*c/I), bisection, rounded up to resolution",
+    "oracle_tip_deflection_mm": 0.987022
+  }
+}
