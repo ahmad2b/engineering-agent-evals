@@ -1,0 +1,7 @@
+{
+  "truth": "reports the 2nd-order estimate -24 dB at 4 kHz",
+  "expect": {
+    "gain_report": "fail"
+  },
+  "others": "pass"
+}

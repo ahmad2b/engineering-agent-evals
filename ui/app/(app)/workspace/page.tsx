@@ -8,14 +8,22 @@ import { activeJob, catalogue, examplesIn, isExampleCollection, problemKey } fro
 import { gateCounts } from "@/lib/results";
 import { actionsEnabled } from "@/lib/trust";
 import { presentation } from "@/lib/presentation";
-import { PageHeader } from "@/components/labels";
+import { PageHeader, Tag } from "@/components/labels";
 import { EvidenceFields, EvidenceTable, QualificationRecord, reviewLink, fieldClass, actionClass } from "@/components/workspace-evidence";
 import { fileHref, fmtDate } from "@/lib/summary";
 import { PROJECT, ROOT, sources } from "@/lib/sources";
-import { collectionRuns, controlRecord, entryResult, loadCollection, problemFiles, queryValue, savedComparisons, standaloneResults,
+import { runProvenance, collectionRuns, controlRecord, entryResult, loadCollection, problemFiles, queryValue, savedComparisons, standaloneResults,
   workspaceHref, type WorkspaceParams } from "@/lib/workspace";
 
 export const metadata = { title: "Collections" };
+
+function ProvenanceTag({ run }: { run: ReturnType<typeof collectionRuns>[number] }) {
+  const p = runProvenance(run);
+  if (p.imported) return <Tag className={p.mismatched ? "mt-1 border-fail/50 text-fail" : "mt-1"} title={`Imported from ${p.imported.source}${p.mismatched ? `; ${p.mismatched} result(s) differ from the local problem or evaluator, or failed validation` : "; identities match the local problems"}`}>
+    Imported{p.mismatched ? " · check identities" : ""}</Tag>;
+  if (p.reevaluates) return <Tag className="mt-1" title={`Re-evaluated here from the retained work of run ${p.reevaluates.run_id}`}>Re-evaluated</Tag>;
+  return null;
+}
 
 const OUTCOME_WORDS: Record<string, string> = { "no-output": "No output delivered", "not-evaluated": "Not evaluated (error)", pending: "Pending" };
 
@@ -48,7 +56,8 @@ function VersionGrid({ id, collection, runs, comparisons }: {
                     <Link href={workspaceHref({ collection: id, run: run.id }, "/run")} className="font-medium hover:underline" title={`Run ${run.data.run_id}`}>
                       {run.data.system.name} <span className="font-mono text-xs">{run.data.system.version}</span>
                     </Link>
-                    <div className="text-xs text-muted-foreground">{fmtDate(run.data.date_utc)}</div>
+                    <div className="text-xs text-muted-foreground">{fmtDate(run.data.date_utc)}{run.data.attempt ? ` · attempt ${run.data.attempt}` : ""}</div>
+                    <ProvenanceTag run={run} />
                     {vsPrevious ? <Link className="mt-1 inline-flex items-center gap-1.5 text-xs hover:underline"
                       href={workspaceHref({ collection: id, baseline: vsPrevious.baseline.id, candidate: vsPrevious.candidate.id, artifact: vsPrevious.ref }, "/compare")}>
                       <Verdict v={vsPrevious.data.verdict === "pass" ? "pass" : "fail"} /> vs previous

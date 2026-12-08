@@ -1,0 +1,47 @@
+schema_version = "1.4"
+
+artifacts = [
+  "/home/user/Desktop/beam.inp",
+  "/home/user/Desktop/summary.txt",
+  { source = "/home/user/Desktop", destination = "workspace" },
+]
+
+[task]
+name = "engineering-evals/cantilever-beam-sizing-stress-portable"
+description = "Generated sizing problem (task-type variation: analysis -> design): minimum section height of a cantilever under deflection and stress limits (stress-governed)."
+keywords = ["structural", "analysis", "finite-element", "calculix"]
+
+[metadata]
+parent = "cantilever-beam-sizing-stress-verified"
+changes = "1) Engineering environment only: the agent CLI, Node and npm are no longer installed; 2) no model or package hosts in the network allowlist (executors add their own); 3) the statement names the working directory and tools instead of sandbox paths. The evaluator (tests/) is byte-identical to the parent."
+family = "cantilever-beam-analysis"
+version = "portable-1"
+split = "development"
+source = "https://github.com/Hongcheng-Gao/EngiWorld/tree/e10788b0d6e90adb3e4aa9d26cca1989df77b4a6/task/single-software-execution/cli/calculix/task-01"
+source_id = "single-software-execution--cli--calculix--task-01--ubuntu"
+source_commit = "e10788b0d6e90adb3e4aa9d26cca1989df77b4a6"
+source_license = "MIT (EngiWorld Authors); task derived from CalculiX-Examples (MIT)"
+preserved = "nothing from the source text: a generated problem in the same family (shares environment and harness)"
+known_limits = "Closed-form Timoshenko deflection and M*c/I stress; a design within the stated tolerance of h* is accepted (many valid decks)."
+
+[agent]
+timeout_sec = 1800.0
+user = "user"
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[environment]
+# The engineering work needs no network. Executors add the hosts their agent needs
+# (Harbor: --allow-agent-host). Model and package hosts are not part of the problem.
+network_mode = "allowlist"
+allowed_hosts = []
+cpus = 1
+memory_mb = 2048
+workdir = "/home/user/Desktop"

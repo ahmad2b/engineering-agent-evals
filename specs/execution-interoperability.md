@@ -260,3 +260,99 @@ The capability vocabulary and the system-centred pages follow as M2b, on top of 
 4. Is `run-meta.json` a new small contract (`engineering-evals/run-meta@1`), or are CLI flags enough?
 5. How should native-tool deliverables, such as a CAD export instead of a CalculiX deck, be handled: format converters owned by the adopter, or problems that accept several formats?
 6. Which Harbor versions do we support, and how do we pin them?
+
+## 10. Vertical slice (decided 2026-12-08)
+
+The hybrid direction is adopted. Before the rest of M2a, one bounded slice validates it end to end on **two problems from different domains**:
+- **Structural:** `cantilever-beam-sizing-stress-verified`;
+- **Electrical:** `antialias-filter-design`.
+
+### Decisions for the slice
+
+| # | Decision |
+| --- | --- |
+| S1 | **New problem versions, not edits.** `cantilever-beam-sizing-stress-portable` and `antialias-filter-design-portable` (lineage `parent` = original). Originals, their records and their qualification stay untouched. |
+| S2 | **The engineering environment holds tools and inputs only.** No agent CLI, Node or npm, and no model hosts in `allowed_hosts`. The executor adds its agent and the hosts it needs (Harbor: agent install plus `--allow-agent-host`). |
+| S3 | **Runtime-neutral statements where engineering allows.** "Your working directory" replaces `/home/user/Desktop`, and tools are named, not pathed (`ccx`, `ngspice`). **Exception, kept on purpose:** the filter netlist must `.include /opt/filter/opamp.lib`, because the evaluator re-simulates the delivered netlist against the model at that path. Rewriting it would change the evaluator. It is stated as a *model reference path*, and the task material carries the file. The evaluator stays byte-identical, so evaluator identity is unchanged while problem identity changes. |
+| S4 | **Three identities stay distinct.** Problem identity (what was asked), evaluator identity (how it is checked) and execution conditions (how the work was produced). A shared evaluator does not make runs of different problem versions comparable. |
+| S5 | **One language-independent interface.** A *task pack* goes out (`engineering-evals/task-pack@1`). An *outputs folder* with `run-meta.json` (`engineering-evals/run-meta@1`) comes back. Harbor jobs are converted into the same outputs folder. |
+| S6 | **Task packs carry** the statement, inputs with their stated placement, the environment definition, deliverables and limits. **Never** `tests/`, `solution/` or `controls/`. This is execution isolation, not contamination protection: the library is open source. |
+| S7 | **One verification of record:** the foundation evaluator image, through `collection.py evaluate`. Harbor's in-run verifier runs the *same* `tests/` code but writes no evaluation identities or qualification; its numeric `reward.json` exists only for Harbor's viewer and is never reported. No new grading logic. |
+| S8 | **Outcomes stay distinguishable and are always recorded:** missing (no work), incomplete (work missing deliverables, judged by the evaluator), refused (invalid request), evaluator failure, identity mismatch, and work unavailable (re-evaluation without retained work). `outputs check` warns; it never blocks. |
+| S9 | **Minimal run metadata.** `run-meta@1` = `system {name, version}`, `conditions {}`, `attempt` (adopter-defined, stable). `run@1` gains two optional fields: `attempt`, and `reevaluates` (the source run), when a run re-evaluates retained work. |
+| S10 | **Portable records.** Runs retain the submitted work and evidence (`<entry>/submission/`) by default, so any copy of a run can be re-evaluated. Older runs without retained work re-evaluate entries as `not-evaluated: work-unavailable`. |
+| S11 | **Imported is not re-evaluated.** `./evals runs import` copies a run produced elsewhere into the local collection and writes `import.json` (`engineering-evals/run-import@1`). It records whether each result's problem and evaluator identities match the local problem, and whether every result validates. `./evals runs reevaluate` produces a *new* local run from the retained work. The workspace labels both. |
+| S12 | **Reuse first.** `collection.py evaluate` and `compare`, the outputs layout, `outputs-from-harbor` and the workspace's file discovery are reused. New: `tasks export`, `outputs check`, `run`, `runs import`, `runs reevaluate`, `harbor import`. |
+
+### Acceptance tests
+
+**Automated, run without Docker or models (`tests/test_interop.py`):**
+
+| ID | Test |
+| --- | --- |
+| T1 | A task pack for both problems contains the instruction, inputs with placement and the environment definition, and no file from `tests/`, `solution/` or `controls/`. Deliverables are relative to the working directory. Exporting refuses an existing directory. |
+| T2 | `run-meta@1` validation refuses a missing system, version or attempt, and unsafe names. |
+| T3 | `collection.py evaluate --attempt` records `attempt`, retains `submission/work` and `evidence`, and keeps missing outputs as `no-output`. |
+| T4 | `runs import` writes `import.json` with identity matches. It refuses a non-run or a duplicate, and flags a result whose problem identity differs from the local problem. |
+| T5 | `runs reevaluate` creates a new run with `reevaluates`. An entry without retained work becomes `not-evaluated` with kind `work-unavailable`. |
+| T6 | `harbor import` maps each Harbor sample to an attempt, copies trajectories as evidence, and records an agent exception as no output with the exception kept. |
+| T7 | `outputs check` lists missing deliverables per entry without failing the run. |
+
+**Journeys, with recorded evidence:**
+
+| ID | Journey | Passes when |
+| --- | --- | --- |
+| J1 | Harbor `oracle`, and a scripted external executor working only from the task pack (writing the same reference files), on both problems | Identical work digests give identical verdicts through both paths |
+| J2 | A real Harbor-supported agent (Codex, local login) on both problems | Imported as a run with conditions, evidence and attempt |
+| J3 | A real external agent on a framework without a Harbor adapter (Claude Agent SDK), driven only by the task pack | Its outputs evaluate into a run; integration code is the only adopter code |
+| J4 | Evaluation in a separate checkout and project, then `runs import` into the local workspace | The run appears labelled Imported, with identity checks. Re-evaluation locally gives the same verdicts or names why not. |
+| J5 | Version comparison: v1 (valid designs) against v2 (a deliberate stress regression) | The foundation comparison reports the regression with evidence, and the workspace shows it |
+
+## 11. Slice results (2026-12-08)
+
+**Implemented:**
+- **`scripts/interop.py`**, reached through `./evals`: `tasks export`, `outputs check`, `evaluate-outputs`, `harbor import`, `runs import` and `runs reevaluate`.
+- **`collection.py evaluate`** now records `attempt` and `reevaluates`, retains `submission/work` and `submission/evidence`, and reports `work-unavailable` explicitly.
+- **Two agent-free problem versions,** both qualified: 16 of 16 and 15 of 15 control cases.
+- **The workspace** shows attempts, **Imported** (with identity checks) and **Re-evaluated**.
+- **Examples:** `examples/interop/` (README, scripted executor, Codex CLI executor with a zero-cost preflight).
+- **Tests:** 8 new automated tests (T1–T7); 22 in total pass.
+
+### Journey evidence
+
+All runs are on `cantilever-beam-sizing-stress-portable` and `antialias-filter-design-portable`. All verdicts come from the evaluator of record.
+
+| Journey | Result | Evidence |
+| --- | --- | --- |
+| J1: Harbor `oracle`, and the scripted executor on the same files from the task pack | **Pass.** Work digests, verdicts and measurements identical on both problems (11/11 and 13/13 requirements pass). `compare-results`: all unchanged. | `reference/oracle` and `scripted/reference` runs |
+| J2: Codex 0.174.0 (gpt-6.2-sol, medium) through Harbor | **Pass on the third executor setup.** Beam 7/7 and filter 9/9 must-pass, every requirement passing, qualified instances. Trajectory kept as evidence. | Attempt `codex-overlay-1` |
+| J3: a real agent outside Harbor, from the task pack only | **Pass, with a deviation:** the agent is Codex CLI run without Harbor, not a framework that lacks a Harbor adapter. The Claude Agent SDK run was stopped at the user's request before producing anything. Beam 7/7 and filter 9/9 must-pass. | Attempt `external-3` |
+| J4: evaluation in a separate checkout and project, then import | **Pass.** Imported with problem identity, evaluator and result validity all matching. A local re-evaluation from retained work is unchanged on both problems; policy PASS. **Caveat:** both environments share one Docker engine. | Attempt `ci-build-17`, Imported and Re-evaluated |
+| J5: designer 1.0 against 1.1 (deliberate stress regression) | **Pass.** The foundation comparison reports `stress_limit` and `near_minimal` regressions on the beam, the filter unchanged, policy FAIL. The workspace shows "fail vs previous". | `designer-1.0-vs-1.1.json` |
+
+**Recorded, not discarded:** two Codex setups that never produced work, as truthful "no output" runs (`0.174.0-setup-failed`, `external-1`, `external-2`), each with its evidence.
+
+### What the evidence changed
+
+1. **Correction to S3: evaluator identity depends on the problem version.** `tests/requirements.json` names its problem's name and version. The grading code stays byte-identical, but the evaluator digest changes. Comparability is unaffected, since problem identity differs anyway.
+2. **The agent never ran ≠ empty work.** Harbor collects the workspace even when agent setup failed, and its policy still says `should_grade`. The importer now treats `agent_execution: null` as no output, keeping the exception as evidence. An agent that ran and then failed is still graded.
+3. **Attempt identity is `<job>-<sample>`** for Harbor imports. Per-job numbering collided across jobs of the same version.
+4. **Network policy has two phases.** The agent's *installer* needs `--allow-environment-host`; its *model API* needs `--allow-agent-host`. Neither belongs in the problem.
+5. **Harbor cannot take an executor-supplied image.** Only the task can name `docker_image`. On a slow network, per-trial agent installation exceeded the 360 s setup limit. **Resolved with an executor-owned overlay task:** the same task, but an environment `FROM` the task image with the agent pre-installed. Setup took 1 s. Evaluation of record still uses the original problem.
+6. **A set is not a Harbor dataset.** Harbor takes one `-p` (the last wins). A directory of symlinks to the set's problems works as a dataset.
+7. **Running agents in the task environment outside Harbor raised two portability traps:**
+   - Docker Desktop mounts only shared paths, and `/tmp` is not one;
+   - the Ubuntu base image's built-in user takes uid 1000, so the task's `user` is 1001, and a host-uid container cannot reach `/home/user`.
+
+   Run as the environment's user with a permissive umask, and preflight the mount before any model call.
+8. **The evaluator's stdin request contract avoids all mount problems.** This is one reason to keep it.
+9. **Too many systems for the version grid.** One grid holding every system's runs in time order is already noisy with four systems. This is evidence for M2b's system-centred views.
+
+**Cost note:** two Codex runs (`external-1` and `external-2`) were wasted on executor plumbing that a zero-cost preflight now catches. The rule for future executors: validate with a scripted, no-model command first.
+
+### Still open
+
+- A framework without a Harbor adapter (for example the OpenAI Agents SDK) has not been validated.
+- Evaluation on a different host or Docker engine has not been tested. The runtime fingerprint may differ, which would correctly block like-for-like comparison.
+- Applying the agent-free split to the other starter problems is deferred until this slice is reviewed.
+- Two problem statements now name the working directory rather than a path. Other problems' instructions still name sandbox paths.

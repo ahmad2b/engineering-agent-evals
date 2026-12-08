@@ -123,13 +123,22 @@ def write_json(path, data):
     temporary.replace(path)
 
 
-def evaluate_entry(e, row, source, target, images, collection):
+def evaluate_entry(e, row, source, target, images, collection, unavailable=frozenset()):
     work, evidence = source / "work", source / "evidence"
+    if e["id"] in unavailable:
+        # Re-evaluation of a run whose work for this entry was not retained: say so, never "no output".
+        row.update(delivered=True, outcome="not-evaluated",
+                   error={"kind": "work-unavailable", "message": "the source run did not retain this entry's submitted work"})
+        return
     row["delivered"] = work.is_dir()
     if not row["delivered"]:
         row["outcome"] = "no-output"
         return
     target.mkdir()
+    # Retain what was submitted, so any copy of this run can be re-evaluated from its own files.
+    shutil.copytree(work, target / "submission" / "work", symlinks=True)
+    if evidence.is_dir():
+        shutil.copytree(evidence, target / "submission" / "evidence", symlinks=True)
     evidence = evidence if evidence.is_dir() else None
     try:
         payload, request = request_tar(work, e["inputs"], e["inputs_source"] or f"collection {collection}", evidence)
@@ -178,11 +187,16 @@ def cmd_evaluate(args):
             "conditions_sha256": conditions_hash, "run_id": run_id,
             "date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "foundation_version": entry.FOUNDATION_VERSION, "entries": rows}
+    if getattr(args, "attempt", None):
+        meta["attempt"] = component(str(args.attempt), "attempt")
+    if getattr(args, "reevaluates", None):
+        meta["reevaluates"] = args.reevaluates
     run.mkdir(parents=True)  # atomically refuse an existing run
     write_json(run / "run.json", meta)
     images = {}
     for e, row in zip(entries, rows):
-        evaluate_entry(e, row, args.outputs / e["id"], run / e["id"], images, data["name"])
+        evaluate_entry(e, row, args.outputs / e["id"], run / e["id"], images, data["name"],
+                       getattr(args, "unavailable", frozenset()))
         write_json(run / "run.json", meta)
         print(f"  {e['id']:44s} {row['outcome']:14s} {row.get('qualification', '')}")
     write_report(run)
@@ -420,6 +434,7 @@ def main():
     e.add_argument("--outputs", type=Path, required=True)
     e.add_argument("--conditions", type=Path)
     e.add_argument("--run-id")
+    e.add_argument("--attempt", help="adopter-defined attempt identity, recorded with the run")
     sub.add_parser("report").add_argument("run", type=Path)
     c = sub.add_parser("compare")
     c.add_argument("baseline", type=Path)

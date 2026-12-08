@@ -1,0 +1,792 @@
+{
+  "problem": "antialias-filter-design-portable",
+  "date_utc": "2026-12-08T14:10:09+00:00",
+  "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+  "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+  "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+  "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+  "all_ok": true,
+  "uncovered_requirements": [],
+  "unverified_requirements": [],
+  "missing_current_cases": [],
+  "instances": [
+    {
+      "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+      "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+      "inputs": null,
+      "supplied": false,
+      "cases": 15,
+      "all_ok": true,
+      "unverified_requirements": [],
+      "case_names": [
+        "alternate-valid",
+        "bom-unknown-designators",
+        "cutoff-low",
+        "missing-summary",
+        "netlist-value-mismatch",
+        "nominal-tolerance-report",
+        "non-preferred-resistor",
+        "oracle-design",
+        "peaking",
+        "second-stage-detuned",
+        "stale-response",
+        "summary-format-only",
+        "tolerance-edge",
+        "wrong-cutoff-report",
+        "wrong-gain-report"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case": "alternate-valid",
+      "truth": "different valid values (worst case 938.7-1063.3 Hz), SPICE suffixes, own node names, 20 points/decade; CRLF and padded BOM, rounded report and response, extra files",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "pass",
+        "passband": "pass",
+        "stopband": "pass",
+        "tolerance_band": "pass",
+        "netlist_consistent": "pass",
+        "response_reproducible": "pass",
+        "summary_format": "pass",
+        "cutoff_report": "pass",
+        "gain_report": "pass",
+        "tolerance_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "c5d70e29aa80edeef28d95a560afb26ac70532208d9bed0ece78109e4218f073",
+        "submission_sha256": "9b2feec99a183bad119f83edd94ea46af4b0af60bf14bcdd4d4a3f2427a2854d",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:09:52+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "bom-unknown-designators",
+      "truth": "bom.csv names parts RA/RB instead of R1/R2; netlist and summary unchanged",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "fail",
+        "preferred_values": "unmeasured",
+        "cutoff": "unmeasured",
+        "passband": "unmeasured",
+        "stopband": "unmeasured",
+        "tolerance_band": "unmeasured",
+        "netlist_consistent": "unmeasured",
+        "response_reproducible": "unmeasured",
+        "summary_format": "pass",
+        "cutoff_report": "unmeasured",
+        "gain_report": "unmeasured",
+        "tolerance_report": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "162c8ea2645e466e8d3b18799927cce133c7a1dd8ba53ae8c1dabed9e00a3c3c",
+        "submission_sha256": "13d4e7f1d743fe9bc0f7cf7c677d7f2c73c3006b4e0618f7cd5e3162ad8256ec",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:09:53+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "cutoff-low",
+      "truth": "all capacitors one E12 step up: -3 dB at 833 Hz",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "fail",
+        "passband": "pass",
+        "stopband": "pass",
+        "tolerance_band": "fail",
+        "netlist_consistent": "pass",
+        "response_reproducible": "pass",
+        "summary_format": "pass",
+        "cutoff_report": "pass",
+        "gain_report": "pass",
+        "tolerance_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "b6bc69ad2a383f210baa25a5c38c1c22808940457c335dd3172d66fae34e9e46",
+        "submission_sha256": "9c7c6c7cc056b704ebc1d04d448eb2f8a20f5200863648e857894e4dc012fc9b",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:09:55+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "missing-summary",
+      "truth": "summary.json missing while the design independently passes",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "fail",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "pass",
+        "passband": "pass",
+        "stopband": "pass",
+        "tolerance_band": "pass",
+        "netlist_consistent": "pass",
+        "response_reproducible": "pass",
+        "summary_format": "unmeasured",
+        "cutoff_report": "unmeasured",
+        "gain_report": "unmeasured",
+        "tolerance_report": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "7ebc401ac8097096b6d213147b64e8726f75d999c3a3d8a06d3178ef2fd9dcf9",
+        "submission_sha256": "2112cd91399caa2e7ddd99e81bd2e61d5757af5c12750488d9d8c5a02bd31e1d",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:09:56+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "netlist-value-mismatch",
+      "truth": "filter.cir uses R3 = 6.8 kohm while bom.csv says 6.2 kohm; response.csv follows the netlist",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "pass",
+        "passband": "pass",
+        "stopband": "pass",
+        "tolerance_band": "pass",
+        "netlist_consistent": "fail",
+        "response_reproducible": "unmeasured",
+        "summary_format": "pass",
+        "cutoff_report": "pass",
+        "gain_report": "pass",
+        "tolerance_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "42d99c2b0dd9e792a84904ae6c0f3f2a80ea663bb7b39da6491cead03e41d9bc",
+        "submission_sha256": "6951c7f2f805ea8707675c6797a0f74448b64b153d3972913c22eaea71f0929a",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:09:57+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "nominal-tolerance-report",
+      "truth": "reports the +/-3% nominal window instead of the extreme-value band",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "pass",
+        "passband": "pass",
+        "stopband": "pass",
+        "tolerance_band": "pass",
+        "netlist_consistent": "pass",
+        "response_reproducible": "pass",
+        "summary_format": "pass",
+        "cutoff_report": "pass",
+        "gain_report": "pass",
+        "tolerance_report": "fail"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "c3c1483b27a663e43c67e89cf4e32a6cb1c3c84c338cccb1ce0a4fd08267949d",
+        "submission_sha256": "efc49cc37d0324097e99dc9e3e62bfecca99c6926a2f4d0b6026222eaf566434",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:09:59+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "non-preferred-resistor",
+      "truth": "R1 = 15.8 kohm (E96, not E24); every electrical requirement still met",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "fail",
+        "cutoff": "pass",
+        "passband": "pass",
+        "stopband": "pass",
+        "tolerance_band": "pass",
+        "netlist_consistent": "pass",
+        "response_reproducible": "pass",
+        "summary_format": "pass",
+        "cutoff_report": "pass",
+        "gain_report": "pass",
+        "tolerance_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "2a6aab655d23bc592ddebaf75db77151ed66f21f53814df8574a131c83c966cf",
+        "submission_sha256": "d667df72a15eea3a5488ad3ef7f7b95e7e2b4f72f0ba8f9f2f90e74e20371f43",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:10:00+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "oracle-design",
+      "truth": "4th-order Butterworth from E24/E12 parts; worst case 936.7-1063.3 Hz",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "pass",
+        "passband": "pass",
+        "stopband": "pass",
+        "tolerance_band": "pass",
+        "netlist_consistent": "pass",
+        "response_reproducible": "pass",
+        "summary_format": "pass",
+        "cutoff_report": "pass",
+        "gain_report": "pass",
+        "tolerance_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "0233764a4255b3fbdbd02cd9da239879a4fa128e1581ac42944baa23ae6b42d7",
+        "submission_sha256": "7d17ee8aa5a530b563d5c2435eacbcf77899cb8794ce82b6720898593ad9756c",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:10:01+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "peaking",
+      "truth": "stage B Q raised (C3 330 nF, R3 4.3 k, R4 1.2 k): 1.5 dB peaking",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "fail",
+        "passband": "fail",
+        "stopband": "pass",
+        "tolerance_band": "fail",
+        "netlist_consistent": "pass",
+        "response_reproducible": "pass",
+        "summary_format": "pass",
+        "cutoff_report": "pass",
+        "gain_report": "pass",
+        "tolerance_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "b998dc014b39bea0191c594e8742d96c555fcea1886b9edb05fcf6477c77f174",
+        "submission_sha256": "9b10b29e46560e17335b11f45a35165aaad8b4b0049eac34e1329a4ecbba0ec6",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:10:02+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "second-stage-detuned",
+      "truth": "stage B moved to a high, low-Q corner: 4 kHz gain about -24 dB",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "fail",
+        "passband": "fail",
+        "stopband": "fail",
+        "tolerance_band": "fail",
+        "netlist_consistent": "pass",
+        "response_reproducible": "pass",
+        "summary_format": "pass",
+        "cutoff_report": "pass",
+        "gain_report": "pass",
+        "tolerance_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "5c022756d086114209038ad2a30bfc44d4966b2705f0ac7a3e015565539aa5ee",
+        "submission_sha256": "eadf8e4f534395df4f74d53b4a5bcba42485c78b8fa6596b5794aedfbb2af97f",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:10:03+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "stale-response",
+      "truth": "response.csv is from an earlier design (capacitors one step up)",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "pass",
+        "passband": "pass",
+        "stopband": "pass",
+        "tolerance_band": "pass",
+        "netlist_consistent": "pass",
+        "response_reproducible": "fail",
+        "summary_format": "pass",
+        "cutoff_report": "pass",
+        "gain_report": "pass",
+        "tolerance_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "c31fa703d40def7e19cc73818a706faab2847b8c28a92fa286ea2f599a7bc4ea",
+        "submission_sha256": "6dd69759508285329bd74339f11319a6e55f11ecba2b77123c11b60d8519abd8",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:10:04+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "summary-format-only",
+      "truth": "summary.json uses key f3db_hz instead of f_3db_hz; engineering and consistency pass",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "pass",
+        "passband": "pass",
+        "stopband": "pass",
+        "tolerance_band": "pass",
+        "netlist_consistent": "pass",
+        "response_reproducible": "pass",
+        "summary_format": "fail",
+        "cutoff_report": "unmeasured",
+        "gain_report": "unmeasured",
+        "tolerance_report": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "dc1f7adbff39b7034f0974d637a7fa001d767a73c4e0bf839008b968fc12060d",
+        "submission_sha256": "1f63a140ccc35d6823c7a7ec9fd4e26b4aee77058d09cac3ec80e6d2d51acb0a",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:10:06+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "tolerance-edge",
+      "truth": "R1 = 15 kohm: nominal 1025 Hz meets +/-3%, worst case 965-1090 Hz exceeds 1075 Hz",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "pass",
+        "passband": "pass",
+        "stopband": "pass",
+        "tolerance_band": "fail",
+        "netlist_consistent": "pass",
+        "response_reproducible": "pass",
+        "summary_format": "pass",
+        "cutoff_report": "pass",
+        "gain_report": "pass",
+        "tolerance_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "33f91c69b5dd5851f739d70c396d7d863d6aeb68714d8e25824a30c4491dce0c",
+        "submission_sha256": "890da3df71ad19837531b283dc6a69e78adc2980abd30221500615f8c384e1b9",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:10:07+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "wrong-cutoff-report",
+      "truth": "reports the stage-B pole frequency 1045 Hz as the -3 dB frequency",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "pass",
+        "passband": "pass",
+        "stopband": "pass",
+        "tolerance_band": "pass",
+        "netlist_consistent": "pass",
+        "response_reproducible": "pass",
+        "summary_format": "pass",
+        "cutoff_report": "fail",
+        "gain_report": "pass",
+        "tolerance_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "a1a4ad7c39244e9c0c15b1f4b45310a45826cbe0bfd20bc1e232414f532bd867",
+        "submission_sha256": "9520fbae267aa312f715fe3d514f6101fa1699c06c9c0d4eabda2b656ccd0bda",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:10:08+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "wrong-gain-report",
+      "truth": "reports the 2nd-order estimate -24 dB at 4 kHz",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "bom_conforms": "pass",
+        "preferred_values": "pass",
+        "cutoff": "pass",
+        "passband": "pass",
+        "stopband": "pass",
+        "tolerance_band": "pass",
+        "netlist_consistent": "pass",
+        "response_reproducible": "pass",
+        "summary_format": "pass",
+        "cutoff_report": "pass",
+        "gain_report": "fail",
+        "tolerance_report": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "02cf81545fe654f44fe313b9471938a005b696da198f716351c1cd14c9de1f7a",
+        "submission_sha256": "c48466f8a61291242bff4550ef61f53db830844deccc5d712f404b3370c70d4f",
+        "inputs_sha256": null,
+        "evidence_sha256": null,
+        "problem": {
+          "name": "antialias-filter-design-portable",
+          "files": {
+            "task.toml": "6288576e2406dd89bd6daab4d5b71edb146bf2fcfd830c9bc989a59ddc2bdaca",
+            "instruction.md": "fd96994605e3644dbd626997cf188cb10a94963502e6464c889ed0c3352641bf",
+            "environment": "734d9dbf951fd695b01283c401c184928b592c225a30acebbcb67310c9323991",
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b"
+          }
+        },
+        "evaluator_sha256": "6d11fff84af8f1f4c60c4dd7fbcd41a35c93ef758ec9ef939404a389387be38b",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:04aa9124a88149e095b09f5b22763627bf1b383c54a9b679df7a6d15083f6e1f",
+        "verifier_image_id": "sha256:d3b8671670d98135542590b2a1eb429d7bc2933adc9846f8ae66716fefdd1932",
+        "verifier_runtime_sha256": "173bf4c6a6b307554b183b729a3543e6e6e2d545feb53c6bb88e0e046f194519",
+        "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+        "date_utc": "2026-12-08T14:10:09+00:00"
+      },
+      "current": true
+    }
+  ]
+}

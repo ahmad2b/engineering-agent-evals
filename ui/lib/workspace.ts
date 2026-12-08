@@ -96,7 +96,22 @@ export type SystemRun = {
   conditions: Fields;
   date_utc?: string;
   entries: RunEntry[];
+  /** Adopter-defined attempt identity (run-meta@1), when recorded. */
+  attempt?: string;
+  /** Present when this run re-evaluated another run's retained work. */
+  reevaluates?: { run_id: string; source?: string };
 };
+
+export type RunImport = { contract: string; source: string; imported_utc?: string;
+  entries: Record<string, { problem_identity?: string; evaluator?: string; result_valid?: boolean; outcome?: string }> };
+
+/** How a run came to be here: evaluated here, imported from elsewhere (with identity checks), or re-evaluated here. */
+export function runProvenance(run: RunRef) {
+  const imported = readJson<RunImport>(path.join(run.dir, "import.json"));
+  const record = imported?.contract === "engineering-evals/run-import@1" ? imported : null;
+  const mismatched = record ? Object.values(record.entries).filter((e) => e.problem_identity === "differs" || e.evaluator === "differs" || e.result_valid === false).length : 0;
+  return { imported: record, mismatched, reevaluates: run.data.reevaluates ?? null };
+}
 
 type RunEntry = { id: string; problem: string; outcome: string; qualification?: string; error?: { message?: string }; identity_errors?: string[] };
 export type RunRef = { id: string; dir: string; ref: string; data: SystemRun };

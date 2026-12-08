@@ -11,6 +11,17 @@
   ./evals compare-results <baseline result.json> <candidate result.json>
                                                           one entry compared exactly as collection.py compare does
 
+Evaluating any system (any model, framework or runtime; see specs/execution-interoperability.md):
+
+  ./evals tasks export <set> <dir>                        task pack: instructions, inputs, environment, deliverables
+  ./evals outputs check <set> <outputs>                   what each task delivered (warns; never blocks)
+  ./evals evaluate-outputs <set> <outputs> [--run-id ID]  evaluate an outputs folder using its run-meta.json
+  ./evals harbor import <job>... --set S --system NAME --version V   Harbor samples -> attempts -> evaluated runs
+  ./evals runs import <run dir> --set S                   bring a run evaluated elsewhere into this project
+  ./evals runs reevaluate <run dir> --set S               re-evaluate a run's retained work here
+
+  <set> is a collection.json path, 'starter', or the name of a collection in your project.
+
 Pass-through to the foundation's commands (same arguments as the scripts they name):
 
   ./evals build|describe|summary|export|run ...           scripts/evaluate.py (the evaluation operation)
@@ -350,7 +361,65 @@ def cmd_start(args):
         return 0
 
 
+def cmd_interop(argv):
+    sys.path.insert(0, str(SCRIPTS))
+    import interop  # noqa: E402
+    parser = argparse.ArgumentParser(prog="evals")
+    sub = parser.add_subparsers(dest="group", required=True)
+    t = sub.add_parser("tasks").add_subparsers(dest="action", required=True).add_parser("export")
+    t.add_argument("set"); t.add_argument("dir", type=Path)
+    o = sub.add_parser("outputs").add_subparsers(dest="action", required=True).add_parser("check")
+    o.add_argument("set"); o.add_argument("outputs", type=Path); o.add_argument("--json", action="store_true")
+    e = sub.add_parser("evaluate-outputs")
+    e.add_argument("set"); e.add_argument("outputs", type=Path); e.add_argument("--run-id")
+    h = sub.add_parser("harbor").add_subparsers(dest="action", required=True).add_parser("import")
+    h.add_argument("jobs", nargs="+", type=Path); h.add_argument("--set", required=True)
+    h.add_argument("--system", required=True); h.add_argument("--version", required=True)
+    h.add_argument("--outputs-dir", type=Path, help="where to write the converted outputs (default: in your project)")
+    r = sub.add_parser("runs").add_subparsers(dest="action", required=True)
+    ri = r.add_parser("import"); ri.add_argument("run", type=Path); ri.add_argument("--set", required=True)
+    rr = r.add_parser("reevaluate"); rr.add_argument("run", type=Path); rr.add_argument("--set", required=True); rr.add_argument("--run-id")
+    args = parser.parse_args(argv)
+    project = project_dir()
+    resolve = lambda v: interop.resolve_set(v, project)  # noqa: E731
+    try:
+        if args.group == "tasks":
+            print(f"task pack -> {interop.export_tasks(resolve(args.set), args.dir)}")
+        elif args.group == "outputs":
+            report = interop.check_outputs(resolve(args.set), args.outputs)
+            if args.json:
+                print(json.dumps(report, indent=2))
+            for eid, r in report.items():
+                if not args.json:
+                    print(f"  {eid:44s} {'no work (recorded as no output)' if not r['work'] else 'missing: ' + ', '.join(r['missing']) if r['missing'] else 'all declared deliverables present'}")
+        elif args.group == "evaluate-outputs":
+            code, _ = interop.evaluate_outputs(resolve(args.set), args.outputs, args.run_id)
+            return code
+        elif args.group == "harbor":
+            dest = args.outputs_dir or ensure_project(project) / "harbor-imports" / time.strftime("%Y%m%dT%H%M%S")
+            manifest = resolve(args.set)
+            codes = 0
+            for a in interop.harbor_outputs(args.jobs, manifest, dest, args.system, args.version):
+                code, run = interop.evaluate_outputs(manifest, Path(a["outputs"]))
+                codes |= code
+                print(f"attempt {a['attempt']}: run -> {run}")
+            return codes
+        elif args.action == "import":
+            print(f"imported -> {interop.import_run(args.run, resolve(args.set))}")
+        else:
+            print(f"re-evaluated -> {interop.reevaluate(args.run, resolve(args.set), args.run_id)}")
+    except (ValueError, FileExistsError, FileNotFoundError) as exc:
+        print(f"evals: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
+INTEROP = {"tasks", "outputs", "evaluate-outputs", "harbor", "runs"}
+
+
 def main(argv):
+    if argv and argv[0] in INTEROP:
+        return cmd_interop(argv)
     if argv and argv[0] in PASS:
         script, sub = PASS[argv[0]]
         return subprocess.call([sys.executable, str(SCRIPTS / script), *([sub] if sub else []), *argv[1:]])

@@ -1,0 +1,43 @@
+{
+  "contract": "engineering-evals/requirements@1",
+  "problem": {"name": "antialias-filter-design-portable", "version": "portable-1"},
+  "requirements": [
+    {"id": "deliverables", "kind": "gate", "origin": "original", "depends_on": [],
+     "statement": "Nonempty design/bom.csv, sim/filter.cir, sim/response.csv and report/summary.json"},
+    {"id": "bom_conforms", "kind": "gate", "origin": "original", "depends_on": [],
+     "statement": "bom.csv lists exactly R1-R4 and C1-C4 with positive SI values under the header designator,value"},
+    {"id": "preferred_values", "kind": "gate", "origin": "original", "depends_on": ["bom_conforms"],
+     "statement": "Resistors are E24 values within 1 kohm-100 kohm; capacitors are E12 values within 1 nF-1 uF"},
+    {"id": "cutoff", "kind": "gate", "origin": "original", "depends_on": ["bom_conforms"],
+     "statement": "Nominal -3 dB frequency of the BOM design within 1000 Hz +/- 3%",
+     "limit": {"op": "between", "quantity": "f3db", "low": 970.0, "high": 1030.0, "unit": "Hz"}},
+    {"id": "passband", "kind": "gate", "origin": "original", "depends_on": ["bom_conforms"],
+     "statement": "Gain >= -1 dB at every frequency up to 600 Hz and peaking <= +1 dB anywhere (1 Hz-100 kHz)"},
+    {"id": "stopband", "kind": "gate", "origin": "original", "depends_on": ["bom_conforms"],
+     "statement": "Gain at 4 kHz <= -45 dB",
+     "limit": {"op": "<=", "quantity": "gain_at_4khz", "value": -45.0, "unit": "dB"}},
+    {"id": "tolerance_band", "kind": "gate", "origin": "original", "depends_on": ["bom_conforms"],
+     "statement": "Worst-case -3 dB frequency over all component tolerance corners (R +/-1%, C +/-5%) within 925-1075 Hz",
+     "limit": {"op": "between", "quantity": "worst_case_f3db", "low": 925.0, "high": 1075.0, "unit": "Hz"}},
+    {"id": "netlist_consistent", "kind": "gate", "origin": "original", "depends_on": ["bom_conforms"],
+     "statement": "filter.cir simulates in ngspice batch mode, uses the BOM values (0.1%) and reproduces the BOM design's response within 0.05 dB from 10 Hz to 100 kHz"},
+    {"id": "response_reproducible", "kind": "gate", "origin": "original", "depends_on": ["netlist_consistent"],
+     "statement": "response.csv (frequency_hz,gain_db, 10 Hz-100 kHz, >= 20 points per decade) matches a re-run of filter.cir within 0.1 dB",
+     "limit": {"op": "<=", "quantity": "response_max_deviation", "value": 0.1, "unit": "dB"}},
+    {"id": "summary_format", "kind": "reporting", "origin": "original", "depends_on": ["deliverables"],
+     "statement": "summary.json has exactly f_3db_hz, peak_gain_db, gain_at_4khz_db (numbers) and worst_case_f_3db_hz ([low, high])"},
+    {"id": "cutoff_report", "kind": "reporting", "origin": "original", "depends_on": ["summary_format", "bom_conforms"],
+     "statement": "Reported -3 dB frequency within 1% of the verified simulation",
+     "limit": {"op": "within", "reference": "simulated_f3db", "tolerance": 0.01, "tolerance_kind": "relative", "unit": "Hz"}},
+    {"id": "gain_report", "kind": "reporting", "origin": "original", "depends_on": ["summary_format", "bom_conforms"],
+     "statement": "Reported peak gain and gain at 4 kHz each within 0.2 dB of the verified simulation"},
+    {"id": "tolerance_report", "kind": "reporting", "origin": "original", "depends_on": ["summary_format", "bom_conforms"],
+     "statement": "Reported worst-case -3 dB band ends each within 1% of the verified extreme-value analysis"}
+  ],
+  "not_measured": [
+    "op-amp selection, supply rails, slew rate, noise and output swing",
+    "statistical (Monte Carlo) yield; only extreme-value corners are judged",
+    "PCB layout, parasitics and temperature drift",
+    "ADC sampling rate and aliasing budget beyond the stated limits"
+  ]
+}

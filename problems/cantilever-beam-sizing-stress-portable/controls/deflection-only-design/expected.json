@@ -1,0 +1,8 @@
+{
+  "truth": "9.4 mm meets deflection but violates the tighter stress limit",
+  "expect": {
+    "deflection_limit": "pass",
+    "stress_limit": "fail"
+  },
+  "others": "any"
+}

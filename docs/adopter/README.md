@@ -37,6 +37,7 @@ Keep private directories outside the checkout. Restrict access to private refere
 
 - [Command-line walkthrough](mvp-walkthrough.md) takes a team through the same journeys from a terminal, with expected results and acceptance checks.
 
+- [Evaluate any system](../../examples/interop/README.md): task packs out, outputs back, from Harbor or any runtime, with portable run records.
 - [Development and CI](development.md) covers collections, baseline outputs, comparison and review.
 - [Product integration and trust](product.md) runs a product from a separate directory using only an image and the contract.
 - [Author and qualify a problem](authoring.md) starts with a complete working verifier and controls.

@@ -1,0 +1,14 @@
+{
+  "truth": "response.csv is from an earlier design (capacitors one step up)",
+  "expect": {
+    "response_reproducible": "fail",
+    "netlist_consistent": "pass",
+    "bom_conforms": "pass",
+    "preferred_values": "pass",
+    "cutoff": "pass",
+    "passband": "pass",
+    "stopband": "pass",
+    "tolerance_band": "pass"
+  },
+  "others": "pass"
+}

@@ -1,0 +1,7 @@
+{
+  "truth": "stress claim differs from M*c/I",
+  "expect": {
+    "stress_report": "fail"
+  },
+  "others": "pass"
+}

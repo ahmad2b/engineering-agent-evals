@@ -1,0 +1,11 @@
+* Behavioural op-amp for the anti-aliasing filter assignment (self-authored, project licence).
+* Single-pole voltage-feedback model: open-loop gain 100 dB, GBW 1 MHz, Rin 10 Mohm, Rout 50 ohm.
+* Pins: non-inverting input, inverting input, output.
+.subckt OPAMP inp inn out
+Rin inp inn 10Meg
+Egain n1 0 inp inn 1e5
+Rp n1 n2 1k
+Cp n2 0 15.9155n
+Ebuf n3 0 n2 0 1
+Rout n3 out 50
+.ends OPAMP

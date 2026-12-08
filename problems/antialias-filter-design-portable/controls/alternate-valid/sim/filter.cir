@@ -1,0 +1,15 @@
+* Alternate valid package: engineering suffixes, own internal node names, coarser sweep
+.include /opt/filter/opamp.lib
+V1 in 0 DC 0 AC 1   ; unit AC source
+R1 in n_a1 2.2k
+R2 n_a1 n_a2 3k
+C1 n_a1 mid 68n     ; stage A feedback
+C2 n_a2 0 56nF
+XU1 n_a2 mid mid OPAMP
+R3 mid n_b1 8.2k
+R4 n_b1 n_b2 6.8k
+C3 n_b1 out 56n
+C4 n_b2 0 8.2n
+XU2 n_b2 out out OPAMP
+.ac dec 20 1 200k
+.end
