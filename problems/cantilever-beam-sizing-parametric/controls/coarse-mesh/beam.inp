@@ -1,0 +1,24 @@
+*Heading
+control deck h=9.7
+*Node
+1, 0, 0, 0
+2, 75, 0, 0
+3, 150, 0, 0
+*Element, type=B32, elset=EB
+1, 1, 2, 3
+*Material, name=M
+*Elastic
+69000, 0.33
+*Beam Section, elset=EB, material=M, section=RECT
+12, 9.7
+*Step
+*Static
+*Boundary
+1,1,6
+*Cload
+3,2,-50
+*Nset, nset=TIP
+3
+*Node Print, NSET=TIP
+U
+*End Step

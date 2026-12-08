@@ -1,0 +1,8 @@
+{
+  "truth": "one step below the discrete minimum; violates the governing constraint",
+  "expect": {
+    "deflection_limit": "fail",
+    "near_minimal": "fail"
+  },
+  "others": "any"
+}

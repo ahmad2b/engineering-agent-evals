@@ -1,0 +1,65 @@
+{
+  "contract": "engineering-evals/instance@1",
+  "module": "instance.py",
+  "derived_files": [
+    "parameters.json",
+    "requirements.json"
+  ],
+  "inputs": {
+    "length_mm": {
+      "type": "number",
+      "unit": "mm",
+      "exclusive_min": 0,
+      "description": "span from the fixed end to the tip load"
+    },
+    "section_width_mm": {
+      "type": "number",
+      "unit": "mm",
+      "exclusive_min": 0,
+      "description": "rectangular section width (along Z)"
+    },
+    "youngs_modulus_mpa": {
+      "type": "number",
+      "unit": "MPa",
+      "exclusive_min": 0,
+      "description": "linear elastic modulus"
+    },
+    "poisson_ratio": {
+      "type": "number",
+      "unit": "1",
+      "exclusive_min": -1,
+      "exclusive_max": 0.5,
+      "description": "Poisson's ratio"
+    },
+    "tip_load_n": {
+      "type": "number",
+      "unit": "N",
+      "exclusive_min": 0,
+      "description": "downward tip load magnitude"
+    },
+    "max_tip_deflection_mm": {
+      "type": "number",
+      "unit": "mm",
+      "exclusive_min": 0,
+      "description": "tip deflection limit"
+    },
+    "max_root_stress_mpa": {
+      "type": "number",
+      "unit": "MPa",
+      "exclusive_min": 0,
+      "description": "root bending stress limit"
+    }
+  },
+  "fixed": {
+    "height_bounds_mm": [
+      2.0,
+      40.0
+    ],
+    "height_resolution_mm": 0.1,
+    "near_minimal_tolerance_rel": 0.05
+  },
+  "references_derived": [
+    "minimum height and governing constraint (closed form)",
+    "40-element CalculiX oracle at the minimum"
+  ]
+}

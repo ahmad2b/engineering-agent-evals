@@ -1,0 +1,7 @@
+{
+  "truth": "doubling both load and modulus preserves UY while changing the problem",
+  "expect": {
+    "deck_conforms": "fail"
+  },
+  "others": "any"
+}

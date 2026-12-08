@@ -1,0 +1,7 @@
+{
+  "truth": "midpoint nodes moved 10% of an element length: not quadratic beam elements as specified",
+  "expect": {
+    "deck_conforms": "fail"
+  },
+  "others": "any"
+}
