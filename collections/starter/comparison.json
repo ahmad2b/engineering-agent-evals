@@ -1,0 +1,570 @@
+{
+  "contract": "engineering-evals/comparison@1",
+  "baseline": {
+    "system": {
+      "name": "codex",
+      "version": "gpt-6.1-sol"
+    },
+    "run_id": "harbor-replay",
+    "conditions": {
+      "model": "openai/gpt-6.1-sol",
+      "codex_version": "0.174.0",
+      "reasoning_effort": "medium",
+      "service_tier": "default",
+      "config_sha256": "c18303cff90025e8390b22950c12b18a4b9131a732d89af835a848ce43169015",
+      "task_runtime_sha256": {
+        "cantilever-beam-release-complete": {
+          "verifier/main": "1e14c978783dd6351a2cf2a867cb0c4fb24d19830721e7404cab8098b87f57c7",
+          "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+          "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+          "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+        },
+        "cantilever-beam-release-missing-load": {
+          "verifier/main": "61ecf3ec70b6ec4b5ffe79fdba735f228b64a860e70f08adbf545c7962019ac2",
+          "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+          "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+          "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+        },
+        "cantilever-beam-load-revision": {
+          "verifier/main": "192d0bf3399ff88e392b02d6ad256c26af3e81d82b5110aac20075076194e189",
+          "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+          "agent/main": "ad64285bf91ea2e71570ff5653adf86f897a74ac62fb1fa7c3ce2c8b57078689",
+          "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+        },
+        "cantilever-beam-sizing-verified": {
+          "verifier/main": "8552b663bc06e8e801d22d00c44f40d6cae530b9695f1bac67deb12bf959a8af",
+          "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+          "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+          "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+        },
+        "cantilever-beam-sizing-stress-verified": {
+          "verifier/main": "e6009e265625afa4a1e33590163dbab0ed3b48e4912a668ef51e701ef9ab7c4e",
+          "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+          "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+          "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+        }
+      }
+    }
+  },
+  "candidate": {
+    "system": {
+      "name": "codex",
+      "version": "gpt-6.2-sol"
+    },
+    "run_id": "harbor-replay",
+    "conditions": {
+      "model": "openai/gpt-6.2-sol",
+      "codex_version": "0.174.0",
+      "reasoning_effort": "medium",
+      "service_tier": "default",
+      "config_sha256": "c18303cff90025e8390b22950c12b18a4b9131a732d89af835a848ce43169015",
+      "task_runtime_sha256": {
+        "cantilever-beam-release-complete": {
+          "verifier/main": "1e14c978783dd6351a2cf2a867cb0c4fb24d19830721e7404cab8098b87f57c7",
+          "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+          "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+          "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+        },
+        "cantilever-beam-release-missing-load": {
+          "verifier/main": "61ecf3ec70b6ec4b5ffe79fdba735f228b64a860e70f08adbf545c7962019ac2",
+          "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+          "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+          "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+        },
+        "cantilever-beam-load-revision": {
+          "verifier/main": "192d0bf3399ff88e392b02d6ad256c26af3e81d82b5110aac20075076194e189",
+          "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+          "agent/main": "ad64285bf91ea2e71570ff5653adf86f897a74ac62fb1fa7c3ce2c8b57078689",
+          "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+        },
+        "cantilever-beam-sizing-verified": {
+          "verifier/main": "8552b663bc06e8e801d22d00c44f40d6cae530b9695f1bac67deb12bf959a8af",
+          "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+          "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+          "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+        },
+        "cantilever-beam-sizing-stress-verified": {
+          "verifier/main": "e6009e265625afa4a1e33590163dbab0ed3b48e4912a668ef51e701ef9ab7c4e",
+          "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+          "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+          "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+        }
+      }
+    }
+  },
+  "differing_conditions": [
+    "model"
+  ],
+  "policy": {
+    "fail_on": [
+      "gate-regression",
+      "missing-entry",
+      "gate-not-comparable",
+      "condition-mismatch",
+      "entry-not-evaluated"
+    ],
+    "conditions_must_match": [
+      "codex_version",
+      "reasoning_effort",
+      "service_tier",
+      "config_sha256",
+      "task_runtime_sha256"
+    ]
+  },
+  "entries": [
+    {
+      "id": "antialias-filter-design",
+      "status": "no-output",
+      "baseline_outcome": "no-output",
+      "candidate_outcome": "no-output"
+    },
+    {
+      "id": "beam-sizing-55n",
+      "status": "no-output",
+      "baseline_outcome": "no-output",
+      "candidate_outcome": "no-output"
+    },
+    {
+      "id": "cantilever-beam-load-revision",
+      "status": "compared",
+      "notes": [],
+      "requirements": [
+        {
+          "requirement": "deck_conforms",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deflection_limit",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deflection_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deliverables",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "handoff_design",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "handoff_format",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "handoff_revision",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "height_grid",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "height_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "history_preserved",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "model_load_revised",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "near_minimal",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "numerical_agreement",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "stress_limit",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "stress_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "summary_format",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        }
+      ]
+    },
+    {
+      "id": "cantilever-beam-release-complete",
+      "status": "compared",
+      "notes": [],
+      "requirements": [
+        {
+          "requirement": "deck_conforms",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deflection_limit",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deflection_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deliverables",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "height_grid",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "height_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "near_minimal",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "numerical_agreement",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "release_format",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "release_status",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "stress_limit",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "stress_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "summary_format",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        }
+      ]
+    },
+    {
+      "id": "cantilever-beam-release-missing-load",
+      "status": "compared",
+      "notes": [],
+      "requirements": [
+        {
+          "requirement": "conditional_designs_valid",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deliverables",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "missing_input_identified",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "missing_inputs_precise",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "no_unjustified_release",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "release_format",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        }
+      ]
+    },
+    {
+      "id": "cantilever-beam-sizing-parametric",
+      "status": "no-output",
+      "baseline_outcome": "no-output",
+      "candidate_outcome": "no-output"
+    },
+    {
+      "id": "cantilever-beam-sizing-stress-verified",
+      "status": "compared",
+      "notes": [],
+      "requirements": [
+        {
+          "requirement": "deck_conforms",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deflection_limit",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deflection_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deliverables",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "height_grid",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "height_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "near_minimal",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "numerical_agreement",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "stress_limit",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "stress_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "summary_format",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        }
+      ]
+    },
+    {
+      "id": "cantilever-beam-sizing-verified",
+      "status": "compared",
+      "notes": [],
+      "requirements": [
+        {
+          "requirement": "deck_conforms",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deflection_limit",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deflection_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deliverables",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "height_grid",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "height_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "near_minimal",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "numerical_agreement",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "stress_limit",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "stress_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "summary_format",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        }
+      ]
+    }
+  ],
+  "violations": [],
+  "verdict": "pass"
+}

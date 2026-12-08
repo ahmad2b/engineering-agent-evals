@@ -1,0 +1,19 @@
+# Copy to .github/workflows/engineering-evals.yml to run the rehearsal.
+name: Engineering evaluation gate
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run pass and regression cases
+        run: bash examples/ci/rehearse.sh
+      # For your own release gate, run your system first, then replace the
+      # rehearsal step with gate.sh and pass a trusted, stored baseline.

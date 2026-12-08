@@ -1,0 +1,4 @@
+{
+  "fail_on": ["gate-regression", "missing-entry", "gate-not-comparable", "condition-mismatch", "entry-not-evaluated", "no-output", "new-entry"],
+  "conditions_must_match": ["toolchain"]
+}

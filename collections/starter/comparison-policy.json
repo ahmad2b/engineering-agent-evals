@@ -1,0 +1,3 @@
+{
+  "conditions_must_match": ["codex_version", "reasoning_effort", "service_tier", "config_sha256", "task_runtime_sha256"]
+}

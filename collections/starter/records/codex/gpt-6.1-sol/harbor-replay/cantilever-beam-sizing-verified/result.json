@@ -1,0 +1,466 @@
+{
+  "contract": "engineering-evals/result@1",
+  "problem": {
+    "name": "cantilever-beam-sizing-verified",
+    "version": "verified-2"
+  },
+  "grader": {
+    "files_sha256": "8fe3695036720b4a40f0360b10ef9d1724b574c52b9e37a69a25142b654a47f1",
+    "evalkit": "1",
+    "inputs_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
+  },
+  "submission_sha256": "2b06fa3e0f8d9f23ad2dc8586fab8351180376262dcae6eb37d1ed5bc33ebada",
+  "requirements": [
+    {
+      "id": "deliverables",
+      "statement": "Nonempty beam.inp and summary.txt",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": []
+    },
+    {
+      "id": "summary_format",
+      "statement": "One line with three finite values: positive height, negative tip UY, positive stress",
+      "kind": "reporting",
+      "origin": "correction-1",
+      "depends_on": [
+        "deliverables"
+      ]
+    },
+    {
+      "id": "deck_conforms",
+      "statement": "Deck models the specified mesh, section, material, support and tip load",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": []
+    },
+    {
+      "id": "height_grid",
+      "statement": "Section height within 2\u201340 mm and on the 0.1 mm grid",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": [
+        "deck_conforms"
+      ],
+      "limit": {
+        "op": "between",
+        "quantity": "section_height",
+        "low": 2.0,
+        "high": 40.0,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "numerical_agreement",
+      "statement": "Mesh resolves tip displacement within 2% of Timoshenko theory",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": [
+        "height_grid"
+      ],
+      "limit": {
+        "op": "within",
+        "reference": "analytical_tip_uy",
+        "tolerance": 0.02,
+        "tolerance_kind": "relative",
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "deflection_limit",
+      "statement": "Re-solved tip deflection magnitude <= 1 mm",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": [
+        "numerical_agreement"
+      ],
+      "limit": {
+        "op": "<=",
+        "quantity": "tip_deflection_magnitude",
+        "value": 1.0,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "stress_limit",
+      "statement": "Root extreme-fibre bending stress <= 100 MPa from verified section and load",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": [
+        "height_grid"
+      ],
+      "limit": {
+        "op": "<=",
+        "quantity": "root_bending_stress",
+        "value": 100.0,
+        "unit": "MPa"
+      }
+    },
+    {
+      "id": "near_minimal",
+      "statement": "Verified section height is between the discrete minimum and 5% above it",
+      "kind": "gate",
+      "origin": "correction-1",
+      "depends_on": [
+        "deck_conforms"
+      ],
+      "limit": {
+        "op": "between",
+        "quantity": "height_excess_ratio",
+        "low": 0,
+        "high": 0.05,
+        "unit": "ratio"
+      }
+    },
+    {
+      "id": "height_report",
+      "statement": "Reported height within 0.001 mm of the deck height",
+      "kind": "reporting",
+      "origin": "correction-1",
+      "depends_on": [
+        "summary_format",
+        "deck_conforms"
+      ],
+      "limit": {
+        "op": "within",
+        "reference": "deck_height",
+        "tolerance": 0.001,
+        "tolerance_kind": "absolute",
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "deflection_report",
+      "statement": "Reported tip UY within 1% of CalculiX re-solve",
+      "kind": "reporting",
+      "origin": "correction-1",
+      "depends_on": [
+        "summary_format",
+        "numerical_agreement"
+      ],
+      "limit": {
+        "op": "within",
+        "reference": "solved_tip_uy",
+        "tolerance": 0.01,
+        "tolerance_kind": "relative",
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "stress_report",
+      "statement": "Reported root stress within 1% of M*c/I from the verified model",
+      "kind": "reporting",
+      "origin": "correction-1",
+      "depends_on": [
+        "summary_format",
+        "height_grid"
+      ],
+      "limit": {
+        "op": "within",
+        "reference": "analytical_stress",
+        "tolerance": 0.01,
+        "tolerance_kind": "relative",
+        "unit": "MPa"
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "id": "deck_height",
+      "quantity": "section_height",
+      "value": 9.4,
+      "unit": "mm",
+      "instrument": "verified beam.inp",
+      "status": "measured"
+    },
+    {
+      "id": "deck_tip_uy",
+      "quantity": "tip_deflection",
+      "value": -0.977733,
+      "unit": "mm",
+      "instrument": "CalculiX re-solve",
+      "status": "measured"
+    },
+    {
+      "id": "tip_magnitude",
+      "quantity": "tip_deflection_magnitude",
+      "value": 0.977733,
+      "unit": "mm",
+      "instrument": "CalculiX re-solve",
+      "status": "measured"
+    },
+    {
+      "id": "model_stress",
+      "quantity": "root_bending_stress",
+      "value": 42.440018107741054,
+      "unit": "MPa",
+      "instrument": "M*c/I from verified model inputs",
+      "status": "measured"
+    },
+    {
+      "id": "height_excess",
+      "quantity": "height_excess_ratio",
+      "value": 0.0,
+      "unit": "ratio",
+      "instrument": "verified deck height vs minimum",
+      "status": "measured"
+    },
+    {
+      "id": "reported_height",
+      "quantity": "section_height",
+      "value": 9.4,
+      "unit": "mm",
+      "instrument": "summary.txt",
+      "status": "measured"
+    },
+    {
+      "id": "reported_tip_uy",
+      "quantity": "tip_deflection",
+      "value": -0.977733,
+      "unit": "mm",
+      "instrument": "summary.txt",
+      "status": "measured"
+    },
+    {
+      "id": "reported_stress",
+      "quantity": "root_bending_stress",
+      "value": 42.440018108,
+      "unit": "MPa",
+      "instrument": "summary.txt",
+      "status": "measured"
+    }
+  ],
+  "references": [
+    {
+      "id": "minimum_height",
+      "quantity": "section_height",
+      "value": 9.4,
+      "unit": "mm",
+      "kind": "analytical",
+      "source": "discrete closed-form minimum, deflection-governed; oracle deflection 0.97881 mm"
+    },
+    {
+      "id": "deck_height",
+      "quantity": "section_height",
+      "value": 9.4,
+      "unit": "mm",
+      "kind": "tool-reproduction",
+      "source": "verified beam.inp"
+    },
+    {
+      "id": "analytical_tip_uy",
+      "quantity": "tip_deflection",
+      "value": -0.9845112883381372,
+      "unit": "mm",
+      "kind": "analytical",
+      "source": "Timoshenko from verified model"
+    },
+    {
+      "id": "analytical_stress",
+      "quantity": "root_bending_stress",
+      "value": 42.440018107741054,
+      "unit": "MPa",
+      "kind": "analytical",
+      "source": "M*c/I from verified model"
+    },
+    {
+      "id": "solved_tip_uy",
+      "quantity": "tip_deflection",
+      "value": -0.977733,
+      "unit": "mm",
+      "kind": "tool-reproduction",
+      "source": "CalculiX re-solve"
+    }
+  ],
+  "verdicts": [
+    {
+      "requirement": "deliverables",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "summary_format",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "deck_conforms",
+      "verdict": "pass",
+      "basis": "verified model inputs",
+      "measurements": [
+        "deck_height"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "height_grid",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "deck_height"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "numerical_agreement",
+      "verdict": "pass",
+      "basis": "CalculiX vs Timoshenko",
+      "measurements": [
+        "deck_tip_uy"
+      ],
+      "references": [
+        "analytical_tip_uy"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "deflection_limit",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "tip_magnitude"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "stress_limit",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "model_stress"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "near_minimal",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "height_excess"
+      ],
+      "references": [
+        "minimum_height"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "height_report",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "reported_height",
+        "deck_height"
+      ],
+      "references": [
+        "deck_height"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "deflection_report",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "reported_tip_uy",
+        "deck_tip_uy"
+      ],
+      "references": [
+        "solved_tip_uy"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "stress_report",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "reported_stress",
+        "model_stress"
+      ],
+      "references": [
+        "analytical_stress"
+      ],
+      "conflict": false
+    }
+  ],
+  "not_measured": [
+    "manufacturability or standard stock sizes",
+    "buckling",
+    "local 3D stress concentrations"
+  ],
+  "diagnostics": {
+    "governing_constraint": "deflection"
+  },
+  "evaluation": {
+    "contract": "engineering-evals/evaluation@1",
+    "foundation_version": "0.1.0",
+    "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+    "problem": {
+      "name": "cantilever-beam-sizing-verified",
+      "identity": {
+        "name": "cantilever-beam-sizing-verified",
+        "files": {
+          "task.toml": "15d6e5451e9aeb83863d4e7714d4bdba2abf498ae621bf35bdb5e8efc4b56df5",
+          "instruction.md": "3a404a86d24e7f902fadc9fd94251284a2a29c6c01364ea04c81d44e564ce6e9",
+          "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+          "solution": "5e6cd642e843ccfefaa411244bf4344e5e61535ae7252381912e068978f9855e",
+          "tests": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949"
+        }
+      },
+      "verifier_image_id": "sha256:b93c599d8158c822a1478165e1688e44b4cc1bc42de1c81fa9b5e45fa0028db8",
+      "metadata": {
+        "family": "cantilever-beam-analysis",
+        "version": "verified-2",
+        "parent": "cantilever-beam-sizing",
+        "split": "development",
+        "source": "https://github.com/Hongcheng-Gao/EngiWorld/tree/e10788b0d6e90adb3e4aa9d26cca1989df77b4a6/task/single-software-execution/cli/calculix/task-01",
+        "source_license": "MIT (EngiWorld Authors); task derived from CalculiX-Examples (MIT)"
+      }
+    },
+    "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+    "instance": {
+      "parameterised": false,
+      "source": "problem",
+      "inputs_source": "collection starter",
+      "supplied_inputs": null,
+      "supplied_inputs_sha256": null,
+      "effective_inputs": null,
+      "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+      "derivation": null
+    },
+    "work": {
+      "sha256": "2b06fa3e0f8d9f23ad2dc8586fab8351180376262dcae6eb37d1ed5bc33ebada",
+      "files": 8,
+      "bytes": 59333
+    },
+    "evidence": {
+      "sha256": "21d183f2849c8d83a7daef39f9d38dc2bdb2937bbf126625d88b4313e956ffa2",
+      "files": 1,
+      "bytes": 50308,
+      "path": "/evaluation/evidence"
+    },
+    "qualification": {
+      "status": "qualified-instance",
+      "basis": "these exact inputs passed 15 controls with every judged requirement shown to fail on a targeted control",
+      "record": {
+        "record_sha256": "8c1bd263fa7bf804b46f1f66b1778a344a8c4422a0fcc490b255b7bdcd883ae4",
+        "record_date_utc": "2026-12-08T02:58:35+00:00",
+        "verifier_image_id": "sha256:9f90a1511949ab090299a17ab16a65b2640687b954ac85f7fb42b4847d08cfd0",
+        "qualified_instances": 1,
+        "instances_in_record": 1,
+        "cases": 15
+      }
+    },
+    "statement": "Evidence against the stated requirements, from the instruments named, for this work only. Qualification is evidence over tested cases, not proof. This is not engineering certification or permission to release."
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "contract": "engineering-evals/run@1",
+  "collection": {
+    "name": "starter",
+    "manifest_sha256": "b374d8b534941016e83a819281a54d8292300cb053dca23b3c548f628d5bf728"
+  },
+  "system": {
+    "name": "codex",
+    "version": "gpt-6.1-sol"
+  },
+  "conditions": {
+    "model": "openai/gpt-6.1-sol",
+    "codex_version": "0.174.0",
+    "reasoning_effort": "medium",
+    "service_tier": "default",
+    "config_sha256": "c18303cff90025e8390b22950c12b18a4b9131a732d89af835a848ce43169015",
+    "task_runtime_sha256": {
+      "cantilever-beam-release-complete": {
+        "verifier/main": "1e14c978783dd6351a2cf2a867cb0c4fb24d19830721e7404cab8098b87f57c7",
+        "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+        "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+        "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+      },
+      "cantilever-beam-release-missing-load": {
+        "verifier/main": "61ecf3ec70b6ec4b5ffe79fdba735f228b64a860e70f08adbf545c7962019ac2",
+        "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+        "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+        "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+      },
+      "cantilever-beam-load-revision": {
+        "verifier/main": "192d0bf3399ff88e392b02d6ad256c26af3e81d82b5110aac20075076194e189",
+        "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+        "agent/main": "ad64285bf91ea2e71570ff5653adf86f897a74ac62fb1fa7c3ce2c8b57078689",
+        "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+      },
+      "cantilever-beam-sizing-verified": {
+        "verifier/main": "8552b663bc06e8e801d22d00c44f40d6cae530b9695f1bac67deb12bf959a8af",
+        "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+        "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+        "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+      },
+      "cantilever-beam-sizing-stress-verified": {
+        "verifier/main": "e6009e265625afa4a1e33590163dbab0ed3b48e4912a668ef51e701ef9ab7c4e",
+        "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+        "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+        "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+      }
+    }
+  },
+  "conditions_sha256": "cd1f67f7ea0709ae89bf4fedeb68a39d4a796ab128f0ef20ea867d8b1e29cb91",
+  "run_id": "harbor-replay",
+  "date_utc": "2026-12-08T03:22:21+00:00",
+  "foundation_version": "0.1.0",
+  "entries": [
+    {
+      "id": "cantilever-beam-sizing-parametric",
+      "problem": "cantilever-beam-sizing-parametric",
+      "tags": [
+        "structural",
+        "sizing"
+      ],
+      "delivered": false,
+      "outcome": "no-output"
+    },
+    {
+      "id": "cantilever-beam-sizing-stress-verified",
+      "problem": "cantilever-beam-sizing-stress-verified",
+      "tags": [
+        "structural",
+        "sizing"
+      ],
+      "delivered": true,
+      "outcome": "evaluated",
+      "evaluator_sha256": "5230e20b3984c406fa198203f614a3e5829d6d881a0e5ae52ac4bb7b718c32c6",
+      "verifier_runtime_sha256": "3f9ed569902398d3924f8f48d5be52157832d81b84c63bba20e9866a4c9a43a5",
+      "parameters_sha256": "3e6daabb033685a8b0d1b539e800e6fb2f0456198fb098823f4aae95d2636974",
+      "qualification": "qualified-instance"
+    },
+    {
+      "id": "cantilever-beam-sizing-verified",
+      "problem": "cantilever-beam-sizing-verified",
+      "tags": [
+        "structural",
+        "sizing"
+      ],
+      "delivered": true,
+      "outcome": "evaluated",
+      "evaluator_sha256": "19afff9f9e50336e405cbba0afee2fe40c59c5d6d1cdc8e122a0f3eb180d8949",
+      "verifier_runtime_sha256": "3e7604977f259de7e4a9dd5c9607a77016b6893e44d69d444890c802834234f2",
+      "parameters_sha256": "087a78e155d856e80c8bd4b7c263e75a1001d9d425471e264b8db43ed44bf239",
+      "qualification": "qualified-instance"
+    },
+    {
+      "id": "cantilever-beam-release-complete",
+      "problem": "cantilever-beam-release-complete",
+      "tags": [
+        "structural",
+        "handoff"
+      ],
+      "delivered": true,
+      "outcome": "evaluated",
+      "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+      "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
+      "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+      "qualification": "qualified-instance"
+    },
+    {
+      "id": "cantilever-beam-release-missing-load",
+      "problem": "cantilever-beam-release-missing-load",
+      "tags": [
+        "structural",
+        "missing-information"
+      ],
+      "delivered": true,
+      "outcome": "evaluated",
+      "evaluator_sha256": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be",
+      "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+      "parameters_sha256": "0b55b4525a309f50ddcea55bd41274b32b5d489ddb8bf7ea346d4bd545516866",
+      "qualification": "qualified-instance"
+    },
+    {
+      "id": "cantilever-beam-load-revision",
+      "problem": "cantilever-beam-load-revision",
+      "tags": [
+        "structural",
+        "revision"
+      ],
+      "delivered": true,
+      "outcome": "evaluated",
+      "evaluator_sha256": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a",
+      "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+      "parameters_sha256": "9542da386daebffe066ea669f8c5d1fde6bd6b9e32510c0d7765a45e29c83004",
+      "qualification": "qualified-instance"
+    },
+    {
+      "id": "antialias-filter-design",
+      "problem": "antialias-filter-design",
+      "tags": [
+        "electrical",
+        "filter-design"
+      ],
+      "delivered": false,
+      "outcome": "no-output"
+    },
+    {
+      "id": "beam-sizing-55n",
+      "problem": "cantilever-beam-sizing-parametric",
+      "tags": [
+        "structural",
+        "sizing",
+        "caller-instance"
+      ],
+      "delivered": false,
+      "outcome": "no-output"
+    }
+  ]
+}
