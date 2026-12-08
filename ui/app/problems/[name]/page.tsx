@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import path from "node:path";
+import { QualificationRecord } from "@/components/workspace-evidence";
+import { controlRecord } from "@/lib/workspace";
+import { ROOT } from "@/lib/sources";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marked } from "marked";
@@ -30,6 +34,7 @@ export default async function ProblemPage({ params }: Props) {
   const runs = [...graded, ...allTrials().filter((t) => !t.grader && t.problem === p.name)];
   const latest = graded[0];
   const stl = p.files.environment.find((f) => f.name.toLowerCase().endsWith(".stl"));
+  const qualification = controlRecord(path.join(ROOT, "problems", p.name));
   const html = marked.parse(instruction(p.name), { async: false });
 
   return (
@@ -124,6 +129,7 @@ export default async function ProblemPage({ params }: Props) {
 
       <Requirements p={p} />
       <Controls p={p} />
+      {qualification?.instances?.length ? <QualificationRecord record={qualification} /> : null}
       <Runs runs={runs} p={p} />
 
       <SectionTitle id="files">Files & Provenance</SectionTitle>
