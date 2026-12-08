@@ -2,6 +2,20 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-08 — M1b-1: development journey integrated (Codex implementation, independent review)
+
+- **Observed (Codex, re-verified by review):**
+  - `cantilever-beam-load-revision` requalified 19/19 through evaluate.
+  - The starter collection has 8 entries: 7 at `qualified-instance` and one 55 N caller instance at `within-qualified-range`.
+  - Real Codex outputs from earlier Harbor jobs were replayed through evaluate as two system versions, with no model calls and trajectories bound as evidence. All 10 work digests match the source workspaces.
+  - The two versions compare like for like (only the model differs) with no verdict differences: 57 requirement verdicts unchanged.
+- **Observed (review):** compare blocks verdict classification on any difference in evaluator, foundation entry, problem version, instance, verifier runtime, qualification status or a must-match condition.
+  - Rebuilding a verifier with only file timestamps changed kept the runtime fingerprint (the image ID changed).
+  - A no-cache rebuild changed it.
+  - So a stored baseline run is not comparable with a candidate built on a fresh CI runner. The gate failed closed (not comparable), not open.
+  - The CI pattern now re-evaluates stored baseline outputs in the same job. The rehearsal passes identical work and fails a seeded stress regression for both baseline patterns.
+- **Implication:** like-for-like evidence across machines needs a pinned evaluator image. That is a client change, proposed for M2. Foundation upgrades also block comparisons with earlier runs (`entry_sha256`), so re-baselining from outputs is part of the upgrade procedure.
+
 ## 2026-12-08 — M1b checkpoint: inputs, evidence, isolation, collections
 
 - **Decided and implemented:** a caller instance must state every declared input. The evaluator no longer substitutes the problem's own values for omitted engineering facts; partial inputs are refused, listing what is missing. A request with no inputs still evaluates the problem's own instance. This applies to evaluators the lesson G3 tests systems on.
