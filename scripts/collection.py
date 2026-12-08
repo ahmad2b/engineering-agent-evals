@@ -8,16 +8,16 @@ in its owner's directory. The foundation never writes into its own tree for a co
   collection.py check    <collection.json>                                   entries, evaluators, qualification status
   collection.py evaluate <collection.json> --system NAME --version V --outputs DIR [--conditions FILE] [--run-id ID]
   collection.py report   <run dir>                                           per-entry and per-tag evidence, no averages
-  collection.py compare  <baseline run dir> <candidate run dir> [--policy FILE]   regressions under like conditions
+  collection.py compare  <baseline run dir> <candidate run dir> [--policy FILE] [--out FILE]
   collection.py outputs-from-harbor <harbor job dir> ... --to DIR            agent workspaces and trajectories as outputs
 
-Outputs DIR holds one folder per entry id: work/ (the deliverables) and optionally evidence/ (trajectory, logs). An
-entry without outputs is evaluated with empty work, so a system that delivers nothing fails rather than disappears.
-compare exits 1 when the policy is violated (default: any gate regression, any entry missing, any gate requirement
-not comparable, or a must-match condition that differs); 0 otherwise.
+Outputs DIR holds one folder per entry id: work/ (the deliverables) and optionally evidence/ (trajectory, logs). An absent work folder records no output; an explicitly empty work folder is graded.
+compare exits 1 when the policy is violated and 0 otherwise. Evaluation errors and lost evidence fail the default policy.
 """
 import argparse
 import json
+import re
+import subprocess
 import shutil
 import sys
 import tempfile
@@ -25,36 +25,65 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from check_result import check
-from evaluate import build, entry, identity_errors, invoke, request_tar
+from evaluate import build, docker, entry, identity_errors, invoke, request_tar
+from evidence import runtime_fingerprints
 
 COLLECTION = "engineering-evals/collection@1"
 RUN = "engineering-evals/run@1"
 COMPARISON = "engineering-evals/comparison@1"
-DEFAULT_POLICY = {"fail_on": ["gate-regression", "missing-entry", "gate-not-comparable", "condition-mismatch"],
+DEFAULT_POLICY = {"fail_on": ["gate-regression", "missing-entry", "gate-not-comparable", "condition-mismatch", "entry-not-evaluated"],
                   "conditions_must_match": []}
+POLICY_EVENTS = set(DEFAULT_POLICY["fail_on"]) | {"no-output", "new-entry"}
+
+
+def component(value, label):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", value):
+        raise ValueError(f"invalid {label}: {value!r}")
+    return value
+
+
+def read_object(path):
+    data = json.loads(Path(path).read_text())
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: expected a JSON object")
+    return data
 
 
 def load_collection(manifest):
     manifest = Path(manifest).resolve()
-    data = json.loads(manifest.read_text())
+    data = read_object(manifest)
     if data.get("contract") != COLLECTION:
-        sys.exit(f"{manifest}: not a {COLLECTION} manifest")
+        raise ValueError(f"{manifest}: not a {COLLECTION} manifest")
+    if not isinstance(data.get("name"), str) or not data["name"].strip():
+        raise ValueError("collection needs a name")
+    if not isinstance(data.get("entries"), list) or not data["entries"]:
+        raise ValueError("collection needs a nonempty entries list")
     entries, seen = [], set()
     for item in data["entries"]:
+        if not isinstance(item, dict) or not isinstance(item.get("problem"), str) or not item["problem"]:
+            raise ValueError("each entry needs a problem path")
         problem = (manifest.parent / item["problem"]).resolve()
-        if not (problem / "tests" / "requirements.json").is_file():
-            sys.exit(f"{manifest}: {item['problem']} is not a problem folder")
-        eid = item.get("id", problem.name)
+        if not all((problem / f).is_file() for f in ("task.toml", "tests/requirements.json", "tests/Dockerfile")):
+            raise ValueError(f"{item['problem']} is not an executable problem folder")
+        eid = component(item.get("id", problem.name), "entry id")
         if eid in seen:
-            sys.exit(f"{manifest}: duplicate entry id {eid}")
+            raise ValueError(f"duplicate entry id {eid}")
         seen.add(eid)
         inputs = item.get("inputs")
         if isinstance(inputs, str):
-            inputs = json.loads((manifest.parent / inputs).read_text())
-        entries.append({"id": eid, "problem": problem, "inputs": inputs, "tags": item.get("tags", []),
-                        "inputs_source": item.get("inputs_source")})
+            inputs = read_object(manifest.parent / inputs)
+        tags = item.get("tags", [])
+        if inputs is not None and (not isinstance(inputs, dict) or not inputs):
+            raise ValueError(f"{eid}: inputs must be a nonempty object")
+        if not isinstance(tags, list) or any(not isinstance(t, str) or not t.strip() for t in tags):
+            raise ValueError(f"{eid}: tags must be nonempty strings")
+        source = item.get("inputs_source")
+        if source is not None and (not isinstance(source, str) or not source.strip()):
+            raise ValueError(f"{eid}: inputs_source must be a nonempty string")
+        entries.append({"id": eid, "problem": problem, "inputs": inputs, "tags": list(dict.fromkeys(tags)),
+                        "inputs_source": source})
     records = (manifest.parent / data.get("records", "records")).resolve()
-    return manifest, data, entries, records
+    return data, entries, records
 
 
 def requirement_digest(requirement):
@@ -62,78 +91,118 @@ def requirement_digest(requirement):
     return entry.canonical_sha256({k: requirement.get(k) for k in ("id", "kind", "statement", "limit", "depends_on", "measurable")})
 
 
+def image_for(problem, images):
+    if problem not in images:
+        image, verifier = build(problem)
+        images[problem] = image, verifier
+    return images[problem]
+
+
 def cmd_check(args):
-    manifest, data, entries, records = load_collection(args.collection)
+    data, entries, records = load_collection(args.collection)
     print(f"collection {data['name']}: {len(entries)} entries; records -> {records}")
+    bad = False
+    images = {}
     for e in entries:
-        image, _ = build(e["problem"])
-        payload = request_tar(Path(tempfile.mkdtemp()), e["inputs"], "collection check")[0] if e["inputs"] else None
-        status = json.loads(entry_describe(image))["qualification"]["status"]
-        if payload:  # a caller instance: its status depends on its inputs, so evaluate empty work to read it
-            code, response, _ = invoke(image, payload, problem=e["problem"])
-            status = response["evaluation"]["qualification"]["status"] if code == 0 else f"refused: {response['error']['message']}"
+        image, _ = image_for(e["problem"], images)
+        if e["inputs"] is None:
+            status = json.loads(docker("run", "--rm", "--network", "none", image, "describe"))["qualification"]["status"]
+        else:
+            with tempfile.TemporaryDirectory() as tmp:
+                payload, _ = request_tar(Path(tmp), e["inputs"], e["inputs_source"] or "collection check")
+                code, response, _ = invoke(image, payload, problem=e["problem"])
+            status = response["evaluation"]["qualification"]["status"] if not code else f"refused: {response['error']['message']}"
         print(f"  {e['id']:44s} {status:24s} tags={','.join(e['tags'])}")
+        bad |= status not in {"qualified-instance", "within-qualified-range"}
+    return int(bad)
 
 
-def entry_describe(image):
-    import subprocess
-    return subprocess.run(["docker", "run", "--rm", "--network", "none", image, "describe"], capture_output=True,
-                          text=True, check=True).stdout
+def write_json(path, data):
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
+    temporary.replace(path)
+
+
+def evaluate_entry(e, row, source, target, images, collection):
+    work, evidence = source / "work", source / "evidence"
+    row["delivered"] = work.is_dir()
+    if not row["delivered"]:
+        row["outcome"] = "no-output"
+        return
+    target.mkdir()
+    evidence = evidence if evidence.is_dir() else None
+    try:
+        payload, request = request_tar(work, e["inputs"], e["inputs_source"] or f"collection {collection}", evidence)
+        image, verifier = image_for(e["problem"], images)
+        code, response, log = invoke(image, payload, problem=e["problem"])
+        (target / "verifier-log.txt").write_bytes(log[-200000:])
+        if code or response.get("contract") == entry.ERROR_CONTRACT:
+            row.update(outcome="not-evaluated", error=response["error"])
+            write_json(target / "error.json", response)
+            return
+        path = target / "result.json"
+        write_json(path, response)
+        errors = check(path) + identity_errors(e["problem"], response, work, request, evidence)
+        if errors:
+            row["identity_errors"] = errors
+            raise ValueError("evaluation failed contract or identity validation")
+        if response["evaluation"]["problem"].get("verifier_image_id") != verifier:
+            raise ValueError("evaluation reports a different verifier image")
+        (target / "summary.md").write_text(entry.summary(response))
+        runtime = runtime_fingerprints({"verifier": verifier})["verifier"]
+        row.update(outcome="evaluated", evaluator_sha256=response["evaluation"]["evaluator_sha256"],
+                   verifier_runtime_sha256=runtime,
+                   parameters_sha256=response["evaluation"]["instance"]["parameters_sha256"],
+                   qualification=response["evaluation"]["qualification"]["status"])
+    except (OSError, ValueError, KeyError, SystemExit, subprocess.SubprocessError) as exc:
+        kind = "evaluator-failure"
+        details = getattr(exc, "stderr", None) or str(exc)
+        if isinstance(details, bytes):
+            details = details.decode(errors="replace")
+        row.update(outcome="not-evaluated", error={"kind": kind, "message": details.strip()[-2000:]})
+        write_json(target / "error.json", {"contract": entry.ERROR_CONTRACT, "error": row["error"]})
 
 
 def cmd_evaluate(args):
-    manifest, data, entries, records = load_collection(args.collection)
-    conditions = json.loads(args.conditions.read_text()) if args.conditions else {}
-    run_id = args.run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run = records / args.system / args.version / run_id
-    if run.exists():
-        sys.exit(f"{run} exists; runs are never overwritten")
-    run.mkdir(parents=True)
-    rows = []
-    for e in entries:
-        source = args.outputs / e["id"]
-        with tempfile.TemporaryDirectory() as tmp:
-            work = source / "work" if (source / "work").is_dir() else Path(tmp) / "empty"
-            work.mkdir(exist_ok=True)
-            evidence = source / "evidence" if (source / "evidence").is_dir() else None
-            image, _ = build(e["problem"])
-            payload, request = request_tar(work, e["inputs"], e["inputs_source"] or f"collection {data['name']}", evidence)
-            code, response, log = invoke(image, payload, problem=e["problem"])
-            target = run / e["id"]
-            target.mkdir()
-            (target / "verifier-log.txt").write_bytes(log[-200000:])
-            row = {"id": e["id"], "problem": e["problem"].name, "tags": e["tags"], "delivered": source.is_dir()}
-            if code or response.get("contract") == entry.ERROR_CONTRACT:
-                (target / "error.json").write_text(json.dumps(response, indent=2) + "\n")
-                row.update(outcome="not-evaluated", error=response.get("error"))
-            else:
-                (target / "result.json").write_text(json.dumps(response, indent=2) + "\n")
-                (target / "summary.md").write_text(entry.summary(response))
-                errors = check(target / "result.json") + identity_errors(e["problem"], response, work, request, evidence)
-                row.update(outcome="evaluated", identity_errors=errors,
-                           evaluator_sha256=response["evaluation"]["evaluator_sha256"],
-                           parameters_sha256=response["evaluation"]["instance"]["parameters_sha256"],
-                           qualification=response["evaluation"]["qualification"]["status"])
-        rows.append(row)
+    data, entries, records = load_collection(args.collection)
+    if not args.outputs.is_dir():
+        raise ValueError("outputs must be an existing directory")
+    conditions = read_object(args.conditions) if args.conditions else {}
+    run_id = component(args.run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"), "run id")
+    run = records / component(args.system, "system") / component(args.version, "version") / run_id
+    conditions_hash = entry.canonical_sha256(conditions)
+    rows = [{"id": e["id"], "problem": e["problem"].name, "tags": e["tags"],
+             "delivered": False, "outcome": "pending"} for e in entries]
+    meta = {"contract": RUN, "collection": {"name": data["name"], "manifest_sha256": entry.canonical_sha256(data)},
+            "system": {"name": args.system, "version": args.version}, "conditions": conditions,
+            "conditions_sha256": conditions_hash, "run_id": run_id,
+            "date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "foundation_version": entry.FOUNDATION_VERSION, "entries": rows}
+    run.mkdir(parents=True)  # atomically refuse an existing run
+    write_json(run / "run.json", meta)
+    images = {}
+    for e, row in zip(entries, rows):
+        evaluate_entry(e, row, args.outputs / e["id"], run / e["id"], images, data["name"])
+        write_json(run / "run.json", meta)
         print(f"  {e['id']:44s} {row['outcome']:14s} {row.get('qualification', '')}")
-    (run / "run.json").write_text(json.dumps({
-        "contract": RUN, "collection": {"name": data["name"], "manifest_sha256": entry.canonical_sha256(data)},
-        "system": {"name": args.system, "version": args.version}, "conditions": conditions,
-        "conditions_sha256": entry.canonical_sha256(conditions), "run_id": run_id,
-        "date_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "foundation_version": entry.FOUNDATION_VERSION, "entries": rows}, indent=2) + "\n")
     write_report(run)
     print(f"run -> {run}")
-    return 1 if any(r.get("identity_errors") for r in rows) else 0
+    return int(any(row["outcome"] != "evaluated" and row["outcome"] != "no-output" for row in rows))
 
 
 def load_run(run):
     run = Path(run).resolve()
-    meta = json.loads((run / "run.json").read_text())
+    meta = read_object(run / "run.json")
+    if meta.get("contract") != RUN:
+        raise ValueError(f"{run}: unsupported run contract")
     results = {}
     for row in meta["entries"]:
-        path = run / row["id"] / "result.json"
-        results[row["id"]] = json.loads(path.read_text()) if path.is_file() else None
+        eid = component(row["id"], "recorded entry id")
+        if eid in results:
+            raise ValueError(f"duplicate recorded entry id {eid}")
+        path = run / eid / "result.json"
+        results[eid] = (read_object(path) if path.is_file() and row["outcome"] == "evaluated"
+                        and not row.get("identity_errors") else None)
     return run, meta, results
 
 
@@ -142,6 +211,8 @@ def outcome(result):
         return "not-evaluated"
     kinds = {r["id"]: r["kind"] for r in result["requirements"]}
     gates = [v["verdict"] for v in result["verdicts"] if kinds[v["requirement"]] == "gate"]
+    if not gates:
+        return "no-gates"
     return "gate-failed" if "fail" in gates else "gate-unmeasured" if "unmeasured" in gates else "gates-passed"
 
 
@@ -150,14 +221,14 @@ def write_report(run):
     rows, by_tag = [], {}
     for row in meta["entries"]:
         result = results[row["id"]]
-        o = outcome(result)
+        o = outcome(result) if result else (row["outcome"] if row["outcome"] in {"pending", "no-output"} else "not-evaluated")
         kinds = {r["id"]: r["kind"] for r in result["requirements"]} if result else {}
         counts = {}
         for v in (result or {}).get("verdicts", []):
             counts.setdefault(kinds[v["requirement"]], {}).setdefault(v["verdict"], 0)
             counts[kinds[v["requirement"]]][v["verdict"]] += 1
         rows.append({"id": row["id"], "problem": row["problem"], "outcome": o, "tags": row["tags"],
-                     "qualification": row.get("qualification", "-"), "delivered": row["delivered"], "counts": counts,
+                     "qualification": row.get("qualification", "not-checked"), "delivered": row["delivered"], "counts": counts,
                      "failed": [v["requirement"] for v in (result or {}).get("verdicts", []) if v["verdict"] == "fail"],
                      "unmeasured": [v["requirement"] for v in (result or {}).get("verdicts", []) if v["verdict"] == "unmeasured"]})
         for tag in row["tags"] or ["untagged"]:
@@ -174,16 +245,17 @@ def write_report(run):
     lines = [f"# {meta['collection']['name']}: {s['name']} {s['version']} (run {meta['run_id']})", "",
              f"Conditions: `{json.dumps(meta['conditions'], sort_keys=True)}`", "",
              "| Outcome | Entries |", "| --- | --- |"] + [f"| {k} | {v} |" for k, v in sorted(totals.items())]
-    lines += ["", "| Entry | Outcome | Gates pass/fail/unmeasured | Reporting pass/fail/unmeasured | Qualification | Failed | Not measured |",
-              "| --- | --- | --- | --- | --- | --- | --- |"]
+    lines += ["", "| Entry | Outcome | Gates pass/fail/unmeasured | Reporting pass/fail/unmeasured | Process pass/fail/unmeasured | Qualification | Failed | Not measured |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in rows:
-        g, rp = r["counts"].get("gate", {}), r["counts"].get("reporting", {})
-        lines.append(f"| {r['id']}{'' if r['delivered'] else ' (no output)'} | {r['outcome']} | {g.get('pass', 0)}/{g.get('fail', 0)}/{g.get('unmeasured', 0)} | "
-                     f"{rp.get('pass', 0)}/{rp.get('fail', 0)}/{rp.get('unmeasured', 0)} | {r['qualification']} | "
+        counts = ["-"] * 3 if not r["counts"] else [
+            "/".join(str(r["counts"].get(kind, {}).get(v, 0)) for v in ("pass", "fail", "unmeasured"))
+            for kind in ("gate", "reporting", "process")]
+        lines.append(f"| {r['id']} | {r['outcome']} | {' | '.join(counts)} | {r['qualification']} | "
                      f"{', '.join(r['failed']) or '-'} | {', '.join(r['unmeasured']) or '-'} |")
-    lines += ["", "| Tag | " + " | ".join(["gates-passed", "gate-failed", "gate-unmeasured", "not-evaluated"]) + " |",
-              "| --- | --- | --- | --- | --- |"]
-    lines += [f"| {t} | " + " | ".join(str(c.get(k, 0)) for k in ["gates-passed", "gate-failed", "gate-unmeasured", "not-evaluated"]) + " |"
+    columns = ["gates-passed", "gate-failed", "gate-unmeasured", "no-gates", "no-output", "not-evaluated", "pending"]
+    lines += ["", "| Tag | " + " | ".join(columns) + " |", "| --- |" + " --- |" * len(columns)]
+    lines += [f"| {t} | " + " | ".join(str(c.get(k, 0)) for k in columns) + " |"
               for t, c in sorted(by_tag.items())]
     lines += ["", f"_{report['note']}_", ""]
     (run / "report.md").write_text("\n".join(lines))
@@ -196,102 +268,144 @@ def cmd_report(args):
     return 0
 
 
-def compare_entry(base, cand):
-    """Per-requirement comparison under like conditions. Returns rows and entry-level notes."""
-    notes = []
+def compare_entry(base, cand, blockers=()):
+    """Return per-requirement transitions only for like-for-like evidence."""
+    notes = list(blockers)
     eb, ec = base["evaluation"], cand["evaluation"]
-    if eb["evaluator_sha256"] != ec["evaluator_sha256"]:
-        notes.append("evaluator changed: only requirements with identical definitions are compared")
+    for key in ("evaluator_sha256", "entry_sha256"):
+        if not eb.get(key) or eb.get(key) != ec.get(key):
+            notes.append(f"{key} differs or is missing")
+    if eb.get("problem", {}).get("identity") != ec.get("problem", {}).get("identity"):
+        notes.append("problem version differs")
     if eb["instance"]["parameters_sha256"] != ec["instance"]["parameters_sha256"]:
-        return [], notes + ["different problem instance: not comparable"], False
+        notes.append("different problem instance")
     if eb["qualification"]["status"] != ec["qualification"]["status"]:
-        notes.append(f"qualification status differs ({eb['qualification']['status']} -> {ec['qualification']['status']})")
-    defs_b = {r["id"]: (r, requirement_digest(r)) for r in base["requirements"]}
-    defs_c = {r["id"]: (r, requirement_digest(r)) for r in cand["requirements"]}
+        notes.append("qualification status differs")
+    defs_b = {r["id"]: r for r in base["requirements"]}
+    defs_c = {r["id"]: r for r in cand["requirements"]}
     vb = {v["requirement"]: v["verdict"] for v in base["verdicts"]}
     vc = {v["requirement"]: v["verdict"] for v in cand["verdicts"]}
     rows = []
     for rid in sorted(set(defs_b) | set(defs_c)):
-        kind = (defs_c.get(rid) or defs_b.get(rid))[0]["kind"]
-        if rid not in defs_b or rid not in defs_c or defs_b[rid][1] != defs_c[rid][1]:
+        b, c = defs_b.get(rid), defs_c.get(rid)
+        first, second = vb.get(rid), vc.get(rid)
+        if notes or not b or not c or requirement_digest(b) != requirement_digest(c) or first is None or second is None:
             change = "not-comparable"
-        elif vb[rid] == vc[rid]:
+        elif first == second:
             change = "unchanged"
-        elif vb[rid] == "pass":
-            change = "regression"  # pass -> fail, or pass -> unmeasured (evidence lost)
-        elif vc[rid] == "pass":
+        elif first == "pass":
+            change = "regression"
+        elif second == "pass":
             change = "improvement"
         else:
-            change = "changed"  # fail <-> unmeasured: neither is a pass
-        rows.append({"requirement": rid, "kind": kind, "baseline": vb.get(rid), "candidate": vc.get(rid), "change": change})
-    return rows, notes, True
+            change = "changed"
+        kind = "gate" if any(r and r["kind"] == "gate" for r in (b, c)) else (c or b)["kind"]
+        rows.append({"requirement": rid, "kind": kind, "baseline": first, "candidate": second, "change": change})
+    return rows, notes
+
+
+def compare_runs(mb, rb, mc, rc, policy):
+    violations, entries = [], []
+    blockers = []
+    if mb["collection"]["name"] != mc["collection"]["name"]:
+        blockers.append("runs are from different collections")
+        violations.extend(blockers)
+    cb, cc = mb["conditions"], mc["conditions"]
+    differing = sorted(k for k in cb.keys() | cc.keys()
+                       if k not in cb or k not in cc or entry.canonical_sha256(cb[k]) != entry.canonical_sha256(cc[k]))
+    for key in policy["conditions_must_match"]:
+        if key in differing or key not in cb or cb[key] is None:
+            message = f"condition {key!r} differs or is missing"
+            blockers.append(message)
+            if "condition-mismatch" in policy["fail_on"]:
+                violations.append(message)
+
+    rows_b = {r["id"]: r for r in mb["entries"]}
+    rows_c = {r["id"]: r for r in mc["entries"]}
+    for eid in sorted(rb.keys() | rc.keys()):
+        base, cand = rb.get(eid), rc.get(eid)
+        b = rows_b.get(eid, {}).get("outcome")
+        c = rows_c.get(eid, {}).get("outcome")
+        if c is None or (base is not None and c == "no-output"):
+            status, event = "missing-in-candidate", "missing-entry"
+        elif (b is not None and base is None and b != "no-output") or (cand is None and c != "no-output"):
+            status, event = "not-evaluated", "entry-not-evaluated"
+        elif c == "no-output":
+            status, event = "no-output", "no-output"
+        elif b is None or b == "no-output":
+            status, event = "new-in-candidate", "new-entry"
+        else:
+            left, right = (rows[eid].get("verifier_runtime_sha256") for rows in (rows_b, rows_c))
+            reasons = blockers if left and left == right else [*blockers, "verifier runtime differs or is missing"]
+            rows, notes = compare_entry(base, cand, reasons)
+            status = "not-comparable" if notes or any(r["change"] == "not-comparable" for r in rows) else "compared"
+            entries.append({"id": eid, "status": status, "notes": notes, "requirements": rows})
+            for r in rows:
+                event = f"gate-{r['change']}"
+                if r["kind"] == "gate" and event in policy["fail_on"]:
+                    violations.append(f"{eid}: {r['requirement']} {r['change']} ({r['baseline']} -> {r['candidate']})")
+            continue
+        entries.append({"id": eid, "status": status, "baseline_outcome": b, "candidate_outcome": c})
+        if event in policy["fail_on"]:
+            violations.append(f"{eid}: {status}")
+    return {"contract": COMPARISON, "baseline": {"system": mb["system"], "run_id": mb["run_id"], "conditions": cb},
+            "candidate": {"system": mc["system"], "run_id": mc["run_id"], "conditions": cc},
+            "differing_conditions": differing, "policy": policy, "entries": entries,
+            "violations": violations, "verdict": "fail" if violations else "pass"}
 
 
 def cmd_compare(args):
-    policy = {**DEFAULT_POLICY, **(json.loads(args.policy.read_text()) if args.policy else {})}
-    _, mb, rb = load_run(args.baseline)
-    _, mc, rc = load_run(args.candidate)
-    violations, entries = [], []
-    if mb["collection"]["name"] != mc["collection"]["name"]:
-        violations.append("runs are from different collections")
-    differing = sorted(k for k in set(mb["conditions"]) | set(mc["conditions"]) if mb["conditions"].get(k) != mc["conditions"].get(k))
-    for key in policy["conditions_must_match"]:
-        if key in differing and "condition-mismatch" in policy["fail_on"]:
-            violations.append(f"condition {key!r} differs: {mb['conditions'].get(key)!r} -> {mc['conditions'].get(key)!r}")
-    for eid in sorted(set(rb) | set(rc)):
-        base, cand = rb.get(eid), rc.get(eid)
-        if eid not in rc or (base is not None and cand is None):
-            entries.append({"id": eid, "status": "missing-in-candidate"})
-            if "missing-entry" in policy["fail_on"]:
-                violations.append(f"{eid}: no evaluated result in the candidate")
-            continue
-        if eid not in rb or base is None:
-            entries.append({"id": eid, "status": "new-in-candidate"})
-            continue
-        rows, notes, comparable = compare_entry(base, cand)
-        entries.append({"id": eid, "status": "compared" if comparable else "not-comparable", "notes": notes, "requirements": rows})
-        if not comparable and "gate-not-comparable" in policy["fail_on"]:
-            violations.append(f"{eid}: {'; '.join(notes)}")
-        for r in rows:
-            if r["kind"] == "gate" and r["change"] == "regression" and "gate-regression" in policy["fail_on"]:
-                violations.append(f"{eid}: gate {r['requirement']} regressed {r['baseline']} -> {r['candidate']}")
-            if r["kind"] == "gate" and r["change"] == "not-comparable" and "gate-not-comparable" in policy["fail_on"]:
-                violations.append(f"{eid}: gate {r['requirement']} has a different definition")
-    comparison = {"contract": COMPARISON, "baseline": {"system": mb["system"], "run_id": mb["run_id"], "conditions": mb["conditions"]},
-                  "candidate": {"system": mc["system"], "run_id": mc["run_id"], "conditions": mc["conditions"]},
-                  "differing_conditions": differing, "policy": policy, "entries": entries, "violations": violations,
-                  "verdict": "fail" if violations else "pass"}
-    out = Path(args.candidate) / f"compare-{mb['system']['name']}-{mb['system']['version']}-{mb['run_id']}.json"
-    out.write_text(json.dumps(comparison, indent=2) + "\n")
-    print(f"baseline {mb['system']['name']} {mb['system']['version']} -> candidate {mc['system']['name']} {mc['system']['version']}")
-    if differing:
-        print(f"conditions that differ: {', '.join(differing)}")
-    for e in entries:
+    policy = {**DEFAULT_POLICY, **(read_object(args.policy) if args.policy else {})}
+    if policy.keys() != DEFAULT_POLICY.keys() or any(
+        not isinstance(values, list) or any(not isinstance(v, str) or not v for v in values)
+        for values in policy.values()
+    ):
+        raise ValueError("policy expects fail_on and conditions_must_match lists")
+    if not set(policy["fail_on"]) <= POLICY_EVENTS:
+        raise ValueError("policy contains an unknown fail_on event")
+    baseline, mb, rb = load_run(args.baseline)
+    candidate, mc, rc = load_run(args.candidate)
+    comparison = compare_runs(mb, rb, mc, rc, policy)
+    if args.out:
+        if any(args.out.resolve().is_relative_to(run) for run in (baseline, candidate)):
+            raise ValueError("comparison output must be outside both runs")
+        with args.out.open("x") as f:
+            json.dump(comparison, f, indent=2)
+            f.write("\n")
+    if comparison["differing_conditions"]:
+        print("conditions that differ:", ", ".join(comparison["differing_conditions"]))
+    for e in comparison["entries"]:
         changes = [f"{r['requirement']}:{r['change']}" for r in e.get("requirements", []) if r["change"] != "unchanged"]
-        print(f"  {e['id']:44s} {e['status']:20s} {', '.join(changes) or ''} {'; '.join(e.get('notes', []))}")
-    print("policy:", "PASS" if not violations else "FAIL")
-    for v in violations:
-        print("  -", v)
-    print(f"comparison -> {out}")
-    return 1 if violations else 0
+        print(f"  {e['id']:44s} {e['status']:20s} {', '.join(changes)} {'; '.join(e.get('notes', []))}")
+    print("policy:", comparison["verdict"].upper())
+    for violation in comparison["violations"]:
+        print("  -", violation)
+    return int(comparison["verdict"] == "fail")
 
 
 def cmd_outputs_from_harbor(args):
+    trials = [p.parent for job in args.jobs for p in sorted(job.glob("*/config.json"))]
+    if not trials or (args.entry_id and len(trials) != 1):
+        raise ValueError("need Harbor trials; --entry-id requires exactly one")
+    outputs = {}
+    for trial in trials:
+        config = read_object(trial / "config.json")
+        name = component(args.entry_id or Path(config["task"]["path"]).name, "entry id")
+        target = args.to / name
+        if name in outputs or target.exists():
+            raise ValueError(f"{target} already has a trial; choose one trial per entry")
+        outputs[name] = trial
     args.to.mkdir(parents=True, exist_ok=True)
-    for job in args.jobs:
-        for trial in sorted(p.parent for p in Path(job).glob("*/config.json")):
-            config = json.loads((trial / "config.json").read_text())
-            name = Path(config["task"]["path"]).name
-            target = args.to / name
-            if target.exists():
-                sys.exit(f"{target} exists: one trial per entry")
-            workspace = trial / "artifacts" / "workspace"
-            shutil.copytree(workspace, target / "work") if workspace.is_dir() else (target / "work").mkdir(parents=True)
-            for item in ("agent/trajectory.json", "agent/codex.txt", "result.json"):
-                if (trial / item).is_file():
-                    (target / "evidence" / Path(item).parent).mkdir(parents=True, exist_ok=True)
-                    shutil.copy(trial / item, target / "evidence" / item)
-            print(f"  {name}: {trial.name}")
+    for name, trial in outputs.items():
+        target = args.to / name
+        workspace = trial / "artifacts" / "workspace"
+        if workspace.is_dir():
+            shutil.copytree(workspace, target / "work", symlinks=True)
+        trajectory = trial / "agent" / "trajectory.json"
+        if trajectory.is_file():
+            (target / "evidence").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(trajectory, target / "evidence" / "trajectory.json")
+        print(f"  {name}: {trial.name}" + ("" if workspace.is_dir() else " (no workspace)"))
     return 0
 
 
@@ -311,8 +425,10 @@ def main():
     c.add_argument("baseline", type=Path)
     c.add_argument("candidate", type=Path)
     c.add_argument("--policy", type=Path)
+    c.add_argument("--out", type=Path, help="write a new comparison JSON file")
     h = sub.add_parser("outputs-from-harbor")
     h.add_argument("jobs", nargs="+", type=Path)
+    h.add_argument("--entry-id", help="map a single trial to a named collection entry")
     h.add_argument("--to", type=Path, required=True)
     args = parser.parse_args()
     return {"check": cmd_check, "evaluate": cmd_evaluate, "report": cmd_report, "compare": cmd_compare,
@@ -320,4 +436,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ValueError, OSError, KeyError, subprocess.SubprocessError) as exc:
+        print(f"collection: {exc}", file=sys.stderr)
+        sys.exit(2)
