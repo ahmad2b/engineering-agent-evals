@@ -1,10 +1,5 @@
 import Link from "next/link";
 import { ArrowRight, Boxes, FlaskConical, GitCompareArrows, LibraryBig, PlugZap, ShieldCheck } from "lucide-react";
-import { catalogue, listEvaluations, qualificationSummary } from "@/lib/project";
-import { presentation } from "@/lib/presentation";
-import { allResults } from "@/lib/results";
-import { fmtDate } from "@/lib/summary";
-import { actionsEnabled } from "@/lib/trust";
 
 export const metadata = { title: { absolute: "Engineering Evals" } };
 
@@ -26,24 +21,62 @@ const GOALS = [
   { href: "/extend#integrate", icon: PlugZap, title: "Integrate into CI or a product", body: "Call the same evaluator from a pipeline or an application, without this workspace." },
 ];
 
-const FAQ = [
-  ["Does it call my model, or need API keys?", "No. You bring the work your system produced; the evaluator checks the work itself. Nothing here calls a model."],
-  ["Does the work have to come from AI?", "No. Work from an AI system, an engineer or another application is evaluated the same way, which is what makes the results comparable."],
-  ["Is a pass a certification?", "No. A result says which stated requirements were met, by which measurements, and how far the evaluator was tested. It is evidence for an engineering decision, not a sign-off."],
-  ["What does “qualified” mean?", "The evaluator was run on control cases built to pass or to trip specific requirements, and behaved as designed. Qualification covers the instances that were tested; other inputs are reported as within or outside the tested range."],
-  ["Why not one score?", "Engineering work fails on specific requirements. A single number hides whether a design is unsafe, unproven or merely different. Results stay per requirement."],
-  ["Where does my data go?", "Into your project folder on this machine. The workspace only adds new records there; it never edits or deletes them, and it never writes into the foundation."],
-  ["Do I need Docker?", "Only to run evaluations, because each evaluator runs in an isolated container with no network. Browsing problems and recorded results works without it."],
-  ["Can a coding agent use it?", "Yes. Every action here runs a command and shows it, and ./evals --help lists the same operations for scripts, CI and coding agents."],
+type Faq = { q: string; a: React.ReactNode };
+
+const FAQ: { group: string; intro: string; items: Faq[] }[] = [
+  { group: "Engineering questions", intro: "What the evaluation means for the work itself.", items: [
+    { q: "What is actually being evaluated: the answer or the work?",
+      a: "The work. The evaluator reads the deliverables an engineer would hand over (a solver deck, a summary, a bill of materials, a netlist, a release record) and checks each stated requirement against them. A correct number in a summary does not pass if the model behind it does not reproduce it." },
+    { q: "Who decides what counts as correct?",
+      a: "The problem does, before any work is evaluated. Every requirement is written down with its limit or tolerance, such as tip deflection at most 1 mm or a −3 dB frequency of 1000 Hz ± 3%, and the evaluator measures against exactly those. You can read them on each problem’s Requirements tab." },
+    { q: "How does it check a design: does it trust what the system reports?",
+      a: "No. It measures independently: it re-runs the submitted model in the engineering tool (for example CalculiX or ngspice), recomputes from the stated inputs, and compares what was reported against what it measured. When two instruments disagree, both readings are shown rather than averaged." },
+    { q: "Why should I trust the evaluator itself?",
+      a: "Because it is tested before it is used. Each evaluator is run on control cases: known-good designs, and designs broken on purpose in specific ways. It is qualified only when every control behaves as designed and every requirement is shown to fail when it should. The Evaluator trust tab shows every case and its outcome." },
+    { q: "Does a pass mean the design is safe to release?",
+      a: "No. A pass means the stated requirements were met, by the measurements shown, for an evaluator tested as far as its qualification says. It is evidence for an engineer’s decision, not a certification. Each result also lists what it does not measure." },
+    { q: "Can I use my own loads, dimensions and limits?",
+      a: "Where a problem is a problem type, yes. You enter the inputs, and the result states whether that exact instance was qualified, falls within the tested range, or lies outside it, so you know how much weight the result can carry." },
+    { q: "What happens when information is missing from the brief?",
+      a: "That is part of what is tested. Some problems deliberately withhold a decision-critical input, such as the load. Good engineering work records the design as unresolved instead of guessing, and the evaluator checks for exactly that." },
+    { q: "Can I evaluate work done by people, not just AI?",
+      a: "Yes. The evaluator never sees how the work was produced, so work from an engineer, an AI system or another application is judged by the same checks, which also makes them comparable." },
+    { q: "Which engineering is covered today?",
+      a: <>Structural beam design, release decisions and design revisions, and an electrical active-filter design package. You can add problems for your own domain; see <Link className="underline underline-offset-4" href="/extend">Extend and integrate</Link>.</> },
+  ] },
+  { group: "Building AI systems and agents", intro: "For teams developing models, agents and engineering products.", items: [
+    { q: "How do I evaluate my agent?",
+      a: "Run your agent on a problem the way you normally would, then upload what it produced. For a regular check, put the problems you care about in a collection and evaluate each version of your agent over it." },
+    { q: "How do I know whether a new version is actually better?",
+      a: "Compare two runs or two results. Changes are reported per requirement (regression, improvement, unchanged) and only like for like: if the evaluator, problem version, instance or run conditions differ, the comparison says so instead of claiming a change." },
+    { q: "Why is there no single score or leaderboard?",
+      a: "Because engineering work fails on specific requirements. One number would hide whether a version is unsafe, unproven or merely different. Results stay per requirement, with the measurements behind them." },
+    { q: "Does it call my model or need my API keys?",
+      a: "No. It never runs your system. You bring the work your system produced, so any model, agent framework or tool chain works." },
+    { q: "Does it judge the agent’s reasoning or only its output?",
+      a: "It judges the delivered work. A trajectory or logs can be stored alongside as execution evidence, kept apart from the work, but verdicts are about the deliverables." },
+    { q: "Can I block a release or a pull request on it?",
+      a: <>Yes. The same comparison runs in CI with a policy that fails on a regression, a missing entry or results that are not comparable, and a product can call an evaluator directly before releasing a design. See <Link className="underline underline-offset-4" href="/extend#integrate">integration</Link>.</> },
+    { q: "Can I add problems from our own domain?",
+      a: "Yes. Start from a working template, write the requirements and an evaluator, add control cases, and qualify it. It is then listed, evaluated and compared like the built-in problems." },
+    { q: "Can a coding agent set this up and run it?",
+      a: "Yes. Every action in the workspace runs a command and shows it, and ./evals --help lists the same operations for scripts, CI and coding agents." },
+  ] },
+  { group: "Technical details", intro: "Running it, data and isolation.", items: [
+    { q: "Where is my data stored?",
+      a: "In your project folder on this machine (~/engineering-evals by default). The workspace only adds new records there; it never edits or deletes them, and never writes into the foundation." },
+    { q: "Do I need Docker?",
+      a: "Only to run evaluations. Browsing problems, requirements and recorded results works without it. The first evaluation of a problem builds its evaluator image, which can take a few minutes; later ones reuse it." },
+    { q: "How is an evaluator isolated from the work?",
+      a: "Each evaluation runs in its own container with no network, no added privileges and resource limits. The work is sent in as files and the result comes back as a record; the evaluator cannot reach your system or the internet." },
+    { q: "What makes two results comparable?",
+      a: "The same evaluator, the same problem version, the same instance and the same run conditions. Each result records these identities, so comparability is checked from the records, never assumed." },
+    { q: "Who can open this workspace?",
+      a: "Only you, on this machine. It listens on the local address only, and each start creates a private link; requests without it, from another site or another host name are refused." },
+  ] },
 ];
 
 export default function Overview() {
-  const problems = catalogue().filter((p) => p.origin === "library");
-  const disciplines = [...new Set(problems.map((p) => presentation(p.name, { keywords: p.keywords }).discipline))];
-  const qualified = problems.filter((p) => { const q = qualificationSummary(p.record); return q && q.qualified > 0; }).length;
-  const results = allResults();
-  const agentRuns = results.filter((r) => r.origin === "historical").length;
-  const recent = actionsEnabled() ? listEvaluations().slice(0, 4) : [];
   return (
     <>
       <section className="max-w-[78ch]">
@@ -88,46 +121,26 @@ export default function Overview() {
         </ul>
       </section>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        <section aria-labelledby="today">
-          <h2 id="today" className="text-base font-semibold">Available today</h2>
-          <dl className="mt-3 divide-y rounded-md border text-sm">
-            {[
-              [`${problems.length} problems`, `${disciplines.join(" and ").toLowerCase()} engineering: design, design for your own inputs, release decisions and revisions`],
-              [`${qualified} of ${problems.length} qualified`, "evaluators tested with control cases before you rely on them"],
-              [`${agentRuns} recorded agent runs`, "real agent outputs you can open and compare"],
-              ["Your own work", "evaluate uploads with your own loads and limits where a problem accepts them"],
-              ["Collections", "evaluate system versions over a set of problems and compare them under a like-for-like policy"],
-              ["Your problems", "author, check and qualify new problems with the same tools"],
-            ].map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[10rem_minmax(0,1fr)] gap-4 px-4 py-2.5"><dt className="font-medium">{k}</dt><dd className="text-muted-foreground">{v}</dd></div>
-            ))}
-          </dl>
-          {recent.length ? <>
-            <h2 className="mt-8 text-base font-semibold">Your recent evaluations</h2>
-            <ul className="mt-3 divide-y rounded-md border text-sm">
-              {recent.map((e) => (
-                <li key={e.id}><Link href={`/evaluate/${e.id}`} className="flex items-baseline justify-between gap-4 px-4 py-2.5 hover:bg-muted/50">
-                  <span className="truncate">{presentation(e.submission.problem, {}).title}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{fmtDate(e.submission.created_utc)}</span>
-                </Link></li>
+      <section aria-labelledby="faq" className="mx-auto mt-16 max-w-3xl">
+        <h2 id="faq" className="text-center text-2xl font-semibold tracking-tight">Common questions</h2>
+        <p className="mt-2 text-center text-sm text-muted-foreground">Terms such as gate, instance and qualification are explained in the <Link href="/guide" className="underline underline-offset-4 hover:text-foreground">guide</Link>.</p>
+        {FAQ.map(({ group, intro, items }) => (
+          <div key={group} className="mt-10">
+            <h3 className="text-base font-semibold">{group}</h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">{intro}</p>
+            <div className="mt-3 divide-y rounded-md border">
+              {items.map(({ q, a }) => (
+                <details key={q} className="group">
+                  <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-3 text-[15px] font-medium marker:hidden hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                    <span aria-hidden="true" className="mt-0.5 inline-block text-muted-foreground transition-transform group-open:rotate-90">›</span>{q}
+                  </summary>
+                  <div className="px-4 pb-4 pl-10 text-sm leading-relaxed text-pretty text-muted-foreground">{a}</div>
+                </details>
               ))}
-            </ul>
-          </> : null}
-        </section>
-        <section aria-labelledby="faq">
-          <h2 id="faq" className="text-base font-semibold">Common questions</h2>
-          <div className="mt-3 divide-y rounded-md border">
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="group px-4 py-2.5">
-                <summary className="cursor-pointer list-none text-sm font-medium marker:hidden"><span className="mr-2 inline-block text-muted-foreground transition-transform group-open:rotate-90">›</span>{q}</summary>
-                <p className="mt-2 pl-4 text-sm text-pretty text-muted-foreground">{a}</p>
-              </details>
-            ))}
+            </div>
           </div>
-          <p className="mt-3 text-sm text-muted-foreground">Terms such as gate, instance and qualification are explained in the <Link href="/guide" className="underline underline-offset-4 hover:text-foreground">guide</Link>.</p>
-        </section>
-      </div>
+        ))}
+      </section>
     </>
   );
 }

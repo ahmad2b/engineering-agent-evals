@@ -79,6 +79,7 @@ Flat. There are no shadows or gradients. Use spacing, alignment and `border` fir
 - Almost no motion: colour transitions on hover, and the chevron that rotates on disclosure.
 - The STL viewer turns off orbit damping under `prefers-reduced-motion`.
 - Do not add decorative animation.
+- Scrolling is smooth (`scroll-behavior: smooth`, off under `prefers-reduced-motion`) and scrollbars are thin and theme-aware everywhere (`@app/globals.css`).
 
 ## Voice & Content Strategy
 
