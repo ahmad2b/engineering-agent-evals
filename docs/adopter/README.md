@@ -25,6 +25,8 @@ Keep private directories outside the checkout. Restrict access to private refere
 
 ## Choose your workflow
 
+- [MVP adoption and acceptance walkthrough](mvp-walkthrough.md) takes a team through every step below in order, with expected results and acceptance checks.
+
 - [Development and CI](development.md) covers collections, baseline outputs, comparison and review.
 - [Product integration and trust](product.md) runs a product from a separate directory using only an image and the contract.
 - [Author and qualify a problem](authoring.md) starts with a complete working verifier and controls.

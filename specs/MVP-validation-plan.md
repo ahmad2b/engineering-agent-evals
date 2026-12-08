@@ -156,7 +156,7 @@ V4 and V6 can run in parallel once V7 passes.
 ## 5. Remaining work (for whoever resumes)
 
 1. **Before the end-to-end walkthrough:** refresh the four remaining records (§2: parametric, stress-verified, sizing-verified, release-complete), regenerate the cards and re-run `collection.py check`.
-2. **The adopter walkthrough with Abdullah's team:** follow [examples/demo/README.md](../examples/demo/README.md) from a clean clone, and record time and interventions.
+2. **The adopter walkthrough with Abdullah's team:** they follow [docs/adopter/mvp-walkthrough.md](../docs/adopter/mvp-walkthrough.md) independently from a clean clone. §2.3 of the walkthrough performs step 1 (the four record refreshes). Their report covers time, interventions, differences from expected results and per-criterion verdicts. [examples/demo/](../examples/demo/README.md) remains the prepared alternative.
 3. **Public-release track, deferred:** D1–D6, V7 (R1 export), then V4, V5 and V6 on the artifact.
 
 ## 6. Demo-readiness results (observed 2026-12-08, on `main` with the frozen entry)
