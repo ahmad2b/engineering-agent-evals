@@ -149,3 +149,10 @@ Reuse these before creating new ones. Extract a component only when the same pat
 - Table markup repeats across pages. Extract a table primitive on the next table change.
 - There are no repeated-trial statistics: n = 1 per configuration.
 - Schematics cover beams only. Add a type when a family needs one, not before.
+
+## Adopter Evidence Views
+
+- **Workspace** is the entry point for owned data. Keep the collection → run → result path navigable in both directions. Keep the public problem library and Harbor history in their existing routes.
+- Show the latest **saved** qualification beside an entry and label current control records separately. A missing recorded qualification is an explicit state. The UI does not assign a current qualification to an unevaluated caller instance.
+- Use the existing requirement strip, verdict tokens and quantity gauges for standalone results. The qualification basis, tested ranges, input source and work and evidence hashes come from the same saved result. Give long identities and conditions room to wrap.
+- Show the saved policy, differences and incompatibility reasons before the per-requirement changes in a comparison. Without a matching comparison file, show side-by-side verdicts without change labels. Keep historical inputs and verdicts tied to the selected records.
