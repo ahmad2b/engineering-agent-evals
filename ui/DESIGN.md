@@ -14,11 +14,16 @@ Sections follow the [DESIGN.md](https://github.com/google-labs-code/design.md) o
 A refined, native-feeling engineering workspace. It is not a dashboard template.
 
 **Readers:**
-- Engineers and engineering AI teams who want to understand a problem.
-- People judging whether a grader can be trusted.
-- Anyone comparing systems, or deriving a new version of a problem.
+- Engineers and applied AI engineers who want to check engineering work, or a system that produces it.
+- Technical decision-makers deciding whether evidence supports a release or a new system version.
+- People judging whether an evaluator can be trusted.
+- Researchers working with historical trials and problem versions.
 
-**Primary journey (adopters):** start, explore the library, evaluate example or own work, then collections and comparison, then extension. Each is reachable directly from the top bar; nothing is a wizard. Research views (Harbor trials, derived versions, historical problems) keep their routes under **Research**.
+None of them should need to know the repository's layout, file names or development history to use the workspace. Identifiers (problem IDs, file paths, digests) stay available as secondary, monospaced detail.
+
+**Primary journey (adopters):** understand what this is (Overview), explore problems, evaluate example or own work, then collections and comparison, then extension. Each is reachable directly from the sidebar; nothing is a wizard. Research views (agent trials, problem versions, trial comparison) keep their routes under **Research**.
+
+**Work backwards from the question on each screen.** For every page, decide what the user is trying to find out, show that first, and disclose the rest by tab, section or link. Results never appear before the task they answer.
 
 **The job of every page:** within seconds, show what the problem is, what the system produced, how it performed against each limit, and where it failed. Detailed evidence stays one scroll or one click away, never in the way.
 
@@ -101,6 +106,9 @@ Reuse these before creating new ones. Extract a component only when the same pat
 | Quantities from a contract-v1 result | One gauge per requirement with a limit; rows are the measurements its verdict cites | `contractQuantities` in `@lib/engineering.ts` |
 | Problem parameters, schematic, legacy quantities | Per-family adapter that reads the family's own files | `@lib/engineering.ts` |
 | Buttons, inputs | shadcn/ui (base-nova) | `@components/ui/` |
+| Page header, kind and origin tags | Neutral outlined tags; title, description and actions | `@components/labels.tsx` |
+| Two results compared | Aligned requirement rows, foundation change labels | `@components/result-comparison.tsx` |
+| Application shell | Sidebar groups, theme switch, project path | `@components/app-shell.tsx` |
 | Icons | lucide, `aria-hidden`, with text beside them | — |
 
 **Visualisation rules:**
@@ -129,7 +137,7 @@ Reuse these before creating new ones. Extract a component only when the same pat
 - **Do** offer only what the system can do. Parameter edits are planned, not applied, because graders keep their own copies of parameters.
 - **Don't** show unmeasured as 0, as an empty bar, or in green.
 - **Don't** build a single score, a percentage of checks passed, or a ranking.
-- **Don't** use decorative badges, gradients, extra cards, sidebars, meaningless charts or explanatory filler.
+- **Don't** use decorative badges, gradients, meaningless charts or explanatory filler. Bordered blocks group related information (a summary column, a goal link); they are not decoration.
 - **Don't** add a new colour for emphasis. Reuse a state token, or use weight and spacing.
 - **Don't** hand-tune one page to fix a recurring problem. Change the shared component or this file.
 
@@ -160,13 +168,58 @@ Reuse these before creating new ones. Extract a component only when the same pat
 - Use the existing requirement strip, verdict tokens and quantity gauges for standalone results. The qualification basis, tested ranges, input source and work and evidence hashes come from the same saved result. Give long identities and conditions room to wrap.
 - Show the saved policy, differences and incompatibility reasons before the per-requirement changes in a comparison. Without a matching comparison file, show side-by-side verdicts without change labels. Keep historical inputs and verdicts tied to the selected records.
 
-## Navigation
+## Navigation and Information Architecture
 
-Top bar, in journey order: **Library** (`/`), **Evaluate** (`/evaluate`), **Collections** (`/workspace`), **Extend** (`/extend`), then **Research** (`/research`, muted, at the end). Research holds the full problem table with Harbor history, Runs and Compare, unchanged.
+Two route groups. **`(site)`** holds the homepage: an introduction with a plain top header and full width, because a sidebar beside an introduction makes it read as one more working screen. **`(app)`** holds every working screen behind one persistent sidebar (collapsible to icons, remembered; a drawer below `lg`), `@components/app-shell.tsx`. The sidebar is shared by all working screens rather than only the problem pages: moving between problems, evaluations and collections is the core loop, and it should never change the navigation under the user.
+
+| Group | Item | Route | Holds |
+| --- | --- | --- | --- |
+| — | Overview | `/` (site group, no sidebar) | What this is, how evaluation works, where to begin, common questions |
+| Evaluate | Problems | `/problems`, `/problems/[name]` | The curated problems, then each problem in five tabs |
+| Evaluate | Evaluations | `/evaluate`, `/evaluate/new`, `/evaluate/[id]`, `/jobs` | Single pieces of work and the jobs that evaluated them |
+| Evaluate | Collections | `/workspace…` | Sets of problems, system runs, run comparisons |
+| Build on it | Extend and integrate | `/extend` | Own problems; CI and product integration |
+| Build on it | Guide | `/guide` | The terms, and where things are |
+| Research | Problem versions, Agent trials, Trial comparison | `/research`, `/runs`, `/compare` | The research record, unchanged |
+
+**Comparisons have no top-level item.** A comparison only means something inside its context: two results of one problem (Problems → Results), or two runs of one collection (Collections). A global "Compare" page would be an empty shell that asks the user to rebuild that context.
+
+**One context, one place.** A problem's results, from every source, are on its Results tab. Collection pages link to each entry's problem; evaluation pages link to the problem's Results tab.
+
+## Overview (homepage)
+
+Introduction and entry point in one screen and a half: a one-paragraph statement of what and why; the evaluation loop (problem → system → work → independent evaluator → evidence → decisions) as an ordered strip; goal-based entry points (evaluate, compare versions, explore, trust, add a problem, integrate); a factual "available today" list computed from the records; and common questions as disclosures. No marketing copy, no screenshots of itself, no unverifiable claims.
+
+## Problem Page
+
+A header (human title, discipline, kind, objective, the ID as secondary text; Evaluate work and Compare results), then sticky tabs, each answering one question. The tab is in the URL (`?tab=`), so every section can be linked.
+
+| Tab | Question it answers | Contents |
+| --- | --- | --- |
+| Overview | What is this task, and where does it stand? | The task's opening statement, the schematic when an adapter exists, deliverables (the file layout of the valid control case); beside it, what is checked, evaluator trust and the latest result |
+| Definition | What exactly is given, and what must be produced? | The full statement as given to the system; inputs you can supply (problem types) or given parameters; fixed conditions; provided files, time limit, network |
+| Requirements | What is independently measured, and against what? | Requirements grouped by kind (must pass, reported values, process, objectives) with limits and failing controls; not measured; instruments as recorded in a result |
+| Results | What did systems produce, and how do two compare? | Selector for A and optional B; one result in full, or two aligned per requirement; all results with their origin |
+| Evaluator trust | Why should the evaluator be believed? | Qualification in words; tested instances; controls matrix; known limits; lineage; files and provenance; research tools |
+
+**Schematics draw stated parameters only.** The beam schematic reads the problem's template deck or `tests/parameters.json`; a dimension the system chooses is not drawn, and a withheld input is drawn as withheld (a dashed load labelled "load not given"). The stated limits sit under the schematic.
+
+**No empty panels.** A schematic, STL or parameter block appears only when real files supply it; otherwise the column is used by the next section. Never draw an engineering visual the problem's files do not support.
+
+**Names.** Problems are shown by a human title, discipline and kind from `@lib/presentation.ts`, written from each problem's statement and kept outside the problem folders (problem identity hashes `task.toml`, so titles there would change every record). A problem without an entry falls back to its folder name and description.
+
+## Results and Comparison
+
+- **Origin is always labelled** (`OriginTag`): *Your work* (evaluations and your collection runs), *Example work* (control cases), *Recorded agent run* (Harbor trials and the starter collection's re-evaluated agent outputs).
+- **A is the baseline.** Two results are ordered earlier → later unless the user swaps them. The header states "Changes from A (baseline) to B" with counts per change in words.
+- **Change labels come from the foundation.** `./evals compare-results` runs `collection.compare_entry`, the same like-for-like logic as run comparison. Records without evaluation identities, and pairs with a different evaluator, problem version, instance or qualification status, are *not comparable*: verdicts are still shown side by side, with the reasons, and no change is claimed.
+- **Change styles:** regression uses the fail tokens, improvement the pass tokens, changed is outlined, unchanged is muted, not comparable is hatched like unmeasured. Rows with a change are tinted so they can be scanned.
+- Each side shows its verdict and the measurements the verdict cites, with their instrument. No totals, percentages or rankings.
+- **Key measurements first.** Above the full table, the must-pass requirements with physical limits (≤, ≥, between) show each side's value, verdict and instrument, then the count of must-pass checks passed. Counts are words, not a score.
 
 ## Example and Own Data
 
-- Anything the foundation ships as a demonstration is labelled **Example** with a neutral outlined tag, in lists and at the top of its page: the starter collection's runs and comparison, and evaluations of a problem's control cases.
+- Anything the foundation ships as a demonstration is labelled **Example** with a neutral outlined tag, in lists and at the top of its page: the starter collection's runs and comparison, and evaluations of a problem's control cases. On a problem's Results tab the three origins use `OriginTag`.
 - The adopter's own records carry no tag. Never mix the two in one list without the tag.
 - Example work is chosen by control case name and its intended outcome ("built to fail `stress_limit`"), so a person knows what the example demonstrates before running it.
 

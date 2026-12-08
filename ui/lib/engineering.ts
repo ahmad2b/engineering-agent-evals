@@ -334,15 +334,16 @@ function bridgeView(p: Problem): ProblemView | null {
 
 function cantileverView(p: Problem): ProblemView | null {
   const tplRel = `problems/${p.name}/environment/beam_rect.inp`;
-  const tpl = readDeck(read(tplRel));
-  if (!tpl) return null;
+  // Sizing variations have no template deck: their stated inputs and limits are in tests/parameters.json.
+  const tpl = readDeck(read(tplRel)) ?? { nodes: [], section: undefined, elastic: undefined, loads: [], elements: [] };
   const solRel = `problems/${p.name}/solution/beam.inp`;
   const sol = readDeck(read(solRel));
   // Variations declare their inputs in tests/parameters.json; earlier versions only in the decks.
   const parRel = `problems/${p.name}/tests/parameters.json`;
   const par = json(parRel);
   const fromPar = (k: string) => (typeof par?.[k] === "number" ? par[k] : undefined);
-  const length = fromPar("length_mm") ?? Math.max(...tpl.nodes.map((n) => n.x));
+  const length = fromPar("length_mm") ?? (tpl.nodes.length ? Math.max(...tpl.nodes.map((n) => n.x)) : undefined);
+  if (length === undefined || !Number.isFinite(length)) return null;
   const load = sol?.loads[0];
   const loadN = fromPar("tip_load_n") ?? (load ? Math.abs(load.value) : undefined);
   const E = fromPar("youngs_modulus_mpa") ?? tpl.elastic?.[0];
@@ -358,6 +359,8 @@ function cantileverView(p: Problem): ProblemView | null {
     { label: "Young's modulus", value: E, unit: "MPa", source: src("youngs_modulus_mpa", tplRel), group: "Material" },
     { label: "Poisson's ratio", value: nu, source: src("poisson_ratio", tplRel), group: "Material" },
     { label: "Tip load", value: loadN, unit: "N", source: src("tip_load_n", solRel), group: "Load case" },
+    { label: "Maximum tip deflection", value: fromPar("max_tip_deflection_mm"), unit: "mm", source: parRel, group: "Limits" },
+    { label: "Maximum root stress", value: fromPar("max_root_stress_mpa"), unit: "MPa", source: parRel, group: "Limits" },
   ] as (Omit<Param, "value"> & { value?: number })[]).filter((x): x is Param => typeof x.value === "number" && Number.isFinite(x.value));
 
   const schematic = (nodes?: number[]): Schematic => ({

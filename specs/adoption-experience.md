@@ -364,3 +364,41 @@ No contract, evaluation code, problem or record changed. Hashing every file unde
 - Not fixed here: the client is frozen (D7). Record it for the R1 release notes.
 
 **Not verified:** Windows and macOS hosts; the first-ever start on a machine with no evaluator images (the build wait is shown, but its duration was not timed here); an outsider's walkthrough (planned next).
+
+### UI and UX iteration (2026-12-08)
+
+Driven by hands-on review: the workspace exposed the repository's structure instead of how engineers understand and judge work. The information architecture is now recorded in `ui/DESIGN.md` (Navigation and Information Architecture, Overview, Problem Page, Results and Comparison).
+
+**Implemented:**
+- **Two route groups.**
+  - The homepage (`(site)`) is a full-width introduction with a plain header: what this is and why, the evaluation loop, entry points by goal, what is available today (computed from records), and common questions.
+  - Every working screen (`(app)`) shares one collapsible sidebar: Overview; Evaluate (Problems, Evaluations, Collections); Build on it (Extend and integrate, Guide); Research (Problem versions, Agent trials, Trial comparison).
+  - Comparisons have no top-level item: they only mean something within a problem or a collection.
+- **Problems** (`/problems`):
+  - grouped by family and discipline;
+  - human titles, kind and objective, kept in `ui/lib/presentation.ts` outside the problem folders, because problem identity hashes `task.toml`;
+  - checks, evaluator qualification in words, and the number of recorded results.
+- **The problem page**, in five linkable tabs:
+  - Overview: the task first; the schematic from stated parameters with limit cards; deliverables from the valid control case; summaries of checks, trust and the latest result;
+  - Definition;
+  - Requirements, grouped by kind;
+  - Results: an A/B selector, single result, or comparison;
+  - Evaluator trust: qualification, tested instances, controls, provenance and research tools.
+- **Results from every source on one tab,** each labelled by origin: your work, example work, recorded agent run.
+- **Two-result comparison:**
+  - A is the baseline (earlier first, and swappable);
+  - key measurements come first (must-pass physical limits, plus the count of must-pass checks);
+  - then every requirement, with changes listed first.
+  - Change labels come from `./evals compare-results`, which calls `collection.compare_entry`. Pairs that are not like for like show their reasons and claim no change.
+- **The beam schematic now draws the sizing problems** from `tests/parameters.json`. A withheld load is drawn as "tip load not given".
+- **Smaller changes:** a Guide page of terms; human titles across the evaluation and collection flows; a compact tested-instances table.
+
+**Verified:**
+- 13 pages, all 5 tabs of all 16 problems, and every evaluation return 200 behind the launch key. Without the key, requests get 403.
+- Reviewed in the browser at 1440 px in dark and light themes, and at 375 px, on structural (stress-governed, missing load, parametric) and electrical problems. Cases covered:
+  - a regression (1.4 against 1.5);
+  - a pair that is not comparable (an original trial against its re-evaluation);
+  - a passing electrical result.
+- Lint, type-check and 14 unit tests pass. The build has no warnings.
+
+**Known, not fixed:** gauge tick labels can overlap when a limit range is narrow, as on the filter's cut-off (pre-existing, `components/quantity.tsx`). The Trial comparison view in Research is unchanged.

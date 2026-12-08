@@ -102,3 +102,8 @@ export function EntrySource({ entry, examples }: { entry: string; examples: { na
     </div>
   );
 }
+
+/** A native select that submits its GET form on change (with a submit button kept for no-JS and keyboard users). */
+export function AutoSubmitSelect(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return <select {...props} onChange={(e) => e.currentTarget.form?.requestSubmit()} />;
+}

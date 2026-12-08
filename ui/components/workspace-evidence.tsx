@@ -39,18 +39,19 @@ export function EvidenceFields({ values }: { values: Record<string, unknown> }) 
 export function QualificationRecord({ record }: { record: ControlRecord | null }) {
   const instances = Array.isArray(record?.instances) ? record.instances : [];
   return <>
-    <SectionTitle id="qualification">Qualification Controls</SectionTitle>
+    <SectionTitle id="qualification" count={instances.length}>Tested Instances</SectionTitle>
     {instances.length ? <>
-      <p className="mb-3 text-sm text-muted-foreground">Recorded controls for tested instances · {fmtDate(record?.date_utc)}. A different combination of inputs may fall within the recorded range even when it has no exact control suite.</p>
-      <EvidenceTable headers={["Tested Instance", "Inputs", "Cases", "Execution and Coverage"]}>
+      <p className="mb-3 max-w-[90ch] text-sm text-muted-foreground">Each instance is one set of inputs the evaluator was qualified on · recorded {fmtDate(record?.date_utc)}. Other inputs may fall within the tested range without an exact control suite.</p>
+      <EvidenceTable headers={["Instance", "Inputs", "Control cases", "Outcome"]}>
         {instances.map((i, index) => <tr key={i.parameters_sha256 ?? index}>
-          <td><span className="font-mono text-xs break-all">{i.parameters_sha256 ?? "No parameter digest"}</span><br /><span className="text-xs text-muted-foreground">{i.supplied ? "Caller inputs" : "Problem inputs"}</span></td>
-          <td><EvidenceFields values={i.inputs ?? { Inputs: null }} /></td>
+          <td className="whitespace-nowrap" title={i.parameters_sha256 ? `Parameters ${i.parameters_sha256}` : undefined}>{i.supplied ? "Caller inputs" : "Problem’s own"}</td>
+          <td>{i.inputs ? <ul className="flex flex-wrap gap-x-3 gap-y-1">{Object.entries(i.inputs).map(([k, v]) => <li key={k} className="text-xs"><span className="text-muted-foreground">{k}</span> <span className="font-mono">{typeof v === "object" ? JSON.stringify(v) : fmt(v)}</span></li>)}</ul>
+            : <span className="text-xs text-muted-foreground">The problem’s fixed instance</span>}</td>
           <td className="font-mono">{i.cases ?? "—"}</td>
-          <td>{i.all_ok === true ? "Expected control outcomes" : i.all_ok === false ? "Control mismatch" : "Outcome unavailable"}
+          <td>{i.all_ok === true ? "As designed" : i.all_ok === false ? <span className="text-fail">Control mismatch</span> : "Outcome unavailable"}
             <div className="mt-1 text-xs text-muted-foreground">{!Array.isArray(i.unverified_requirements) ? "Coverage unavailable"
-              : i.unverified_requirements.length ? "No verified failing control for " + i.unverified_requirements.join(", ")
-                : "Failing controls demonstrated for all judged requirements"}</div>
+              : i.unverified_requirements.length ? "No failing control for " + i.unverified_requirements.join(", ")
+                : "Every judged requirement shown to fail when it should"}</div>
           </td>
         </tr>)}
       </EvidenceTable>

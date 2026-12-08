@@ -6,6 +6,7 @@ import { ReadOnlyNote } from "@/components/workspace-actions";
 import { EvidenceTable, QualificationRecord, fieldClass, reviewLink } from "@/components/workspace-evidence";
 import { activeJob, docker, evaluatorStatus, findProblem, problemKey, type CatalogProblem } from "@/lib/project";
 import { fileHref, fmt, fmtDate } from "@/lib/summary";
+import { presentation } from "@/lib/presentation";
 import { actionsEnabled } from "@/lib/trust";
 import { queryValue, type WorkspaceParams } from "@/lib/workspace";
 
@@ -45,11 +46,12 @@ export default async function NewEvaluation({ searchParams }: { searchParams: Wo
   const running = enabled ? activeJob() : null;
   const instruction = p.links.find((l) => l.name === "instruction.md");
   return <>
-    <Link className={reviewLink} href="/evaluate">Evaluate</Link>
-    <h1 className="mt-2 font-mono text-xl font-semibold tracking-tight break-words">{p.name}</h1>
-    <p className="mt-1 max-w-[75ch] text-sm text-muted-foreground">{p.description}</p>
+    <Link className="text-sm text-muted-foreground hover:text-foreground hover:underline" href="/evaluate">Evaluations</Link>
+    <h1 className="mt-2 text-2xl font-semibold tracking-tight text-balance">Evaluate: {presentation(p.name, { description: p.description, keywords: p.keywords }).title}</h1>
+    <p className="mt-2 max-w-[80ch] text-[15px] text-muted-foreground">{presentation(p.name, { description: p.description, keywords: p.keywords }).objective}</p>
+    <p className="mt-1 font-mono text-xs text-muted-foreground">{p.name}</p>
     <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-      {p.origin === "library" ? <li><Link className={reviewLink} href={`/problems/${p.name}`}>Problem details</Link></li> : null}
+      {p.origin === "library" ? <li><Link className={reviewLink} href={`/problems/${p.name}`}>Problem, requirements and results</Link></li> : null}
       {p.links.map((l) => <li key={l.ref}><Link className={reviewLink} href={fileHref(l.ref)}>{l.name}</Link></li>)}
     </ul>
 

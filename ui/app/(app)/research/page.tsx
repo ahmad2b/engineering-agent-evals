@@ -4,7 +4,7 @@ import { allGradings, allProblems, allTrials, families } from "@/lib/repo";
 import { controlsSummary, outcome, trialHref } from "@/lib/summary";
 import { OutcomeLabel, Verdict } from "@/components/evidence";
 
-export const metadata = { title: "Research" };
+export const metadata = { title: "Problem versions" };
 
 export default function ResearchPage() {
   const problems = allProblems();
@@ -23,7 +23,7 @@ export default function ResearchPage() {
   return (
     <>
       <div className="mb-6 flex items-baseline gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">Research</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Problem versions</h1>
         <span className="font-mono text-xs text-muted-foreground tabular-nums">
           {problems.length} problems in {fams.length} families
         </span>
@@ -31,8 +31,8 @@ export default function ResearchPage() {
       <p className="-mt-3 mb-6 max-w-[72ch] text-sm text-muted-foreground">
         Every problem in the repository, including historical and derived versions, with Harbor agent trials.{" "}
         <Link href="/runs" className="underline underline-offset-4">Runs</Link> and{" "}
-        <Link href="/compare" className="underline underline-offset-4">Compare</Link> cover the trials. The adopter library is on the{" "}
-        <Link href="/" className="underline underline-offset-4">Library</Link> page.
+        <Link href="/compare" className="underline underline-offset-4">Compare</Link> cover the trials. The curated problems are on the{" "}
+        <Link href="/problems" className="underline underline-offset-4">Problems</Link> page.
       </p>
 
       <div className="overflow-x-auto rounded-md border">

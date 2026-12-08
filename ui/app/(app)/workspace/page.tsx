@@ -6,9 +6,11 @@ import { ActionForm, EntrySource } from "@/components/action-form";
 import { ExampleTag, ReadOnlyNote } from "@/components/workspace-actions";
 import { activeJob, catalogue, examplesIn, isExampleCollection, problemKey } from "@/lib/project";
 import { actionsEnabled } from "@/lib/trust";
+import { presentation } from "@/lib/presentation";
+import { PageHeader } from "@/components/labels";
 import { EvidenceFields, EvidenceTable, QualificationRecord, reviewLink, fieldClass, actionClass } from "@/components/workspace-evidence";
 import { fileHref, fmtDate } from "@/lib/summary";
-import { PROJECT, sources } from "@/lib/sources";
+import { PROJECT, ROOT, sources } from "@/lib/sources";
 import { collectionRuns, controlRecord, entryResult, loadCollection, problemFiles, queryValue, savedComparisons, standaloneResults,
   workspaceHref, type WorkspaceParams } from "@/lib/workspace";
 
@@ -21,8 +23,7 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
   const id = queryValue(query.collection);
   const settings = sources();
   if (!id) return <>
-    <h1 className="text-xl font-semibold tracking-tight">Collections</h1>
-    <p className="mt-2 max-w-[75ch] text-sm text-muted-foreground">A collection is a set of problems you evaluate each version of a system against, so versions can be compared requirement by requirement.</p>
+    <PageHeader title="Collections">A collection is a set of problems you evaluate each version of your system against. Each version becomes a run, and any two runs can be compared requirement by requirement.</PageHeader>
     {settings.error ? <div className="mt-4"><Callout>{settings.error}</Callout></div> : null}
     <SectionTitle id="collections">Collections</SectionTitle>
     <EvidenceTable headers={["Source", "Collection", "Entries"]}>
@@ -43,7 +44,7 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
       </label>
       <fieldset className="mt-4"><legend className="mb-2 text-sm">Problems</legend>
         <div className="grid gap-1.5 sm:grid-cols-2">{catalogue().map((p) => <label key={problemKey(p)} className="flex items-start gap-2 text-sm">
-          <input type="checkbox" name="problem" value={problemKey(p)} className="mt-1" /><span className="font-mono text-xs break-all">{p.name}{p.origin === "project" ? " (yours)" : ""}</span>
+          <input type="checkbox" name="problem" value={problemKey(p)} className="mt-1" /><span>{presentation(p.name, { description: p.description, keywords: p.keywords }).title}{p.origin === "project" ? " (yours)" : ""}</span>
         </label>)}</div>
       </fieldset>
     </ActionForm> : <ReadOnlyNote />}
@@ -107,7 +108,7 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
   const running = own ? activeJob() : null;
   return <>
     <Link href="/workspace" className={reviewLink}>Collections</Link>
-    <h1 className="mt-2 flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight">{collection.name}
+    <h1 className="mt-2 flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">{collection.name}
       {isExampleCollection(id) ? <ExampleTag title="Recorded runs of real agents, shipped with the foundation" /> : null}</h1>
     {isExampleCollection(id) ? <p className="mt-1 max-w-[75ch] text-sm text-muted-foreground">Example: recorded runs of real agents over the starter problems, with a saved comparison. Read-only; create your own collection to evaluate your system.</p> : null}
     {running ? <p className="mt-3 text-sm">A job is running: <Link className={reviewLink} href={`/jobs/${running.id}`}>{running.title}</Link>.</p> : null}
@@ -166,7 +167,8 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
       {collection.entries.map((e) => {
         const last = recent(e.entryId);
         return <tr key={e.entryId}>
-          <td><Link className={reviewLink} href={workspaceHref({ collection: id, entry: e.entryId })}>{e.entryId}</Link>
+          <td><Link className={reviewLink} href={workspaceHref({ collection: id, entry: e.entryId })}>{presentation(path.basename(e.dir), {}).title}</Link>
+            <div className="mt-0.5 font-mono text-xs text-muted-foreground">{e.entryId}{path.dirname(e.dir) === path.join(ROOT, "problems") ? <> · <Link className="hover:underline" href={`/problems/${path.basename(e.dir)}?tab=results`}>all results for this problem</Link></> : null}</div>
             {e.inputs ? <div className="mt-1 text-xs text-muted-foreground">Caller instance</div> : null}</td>
           <td>{e.tags?.join(" · ") || "—"}</td>
           <td>{last ? <Link className={reviewLink} href={workspaceHref({ collection: id, run: last.run.id }, "/run")}>{last.row.qualification}

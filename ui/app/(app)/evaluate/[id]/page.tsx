@@ -10,6 +10,7 @@ import { findProblem, getEvaluation, jobLog, problemKey } from "@/lib/project";
 import { fileHref, fmtDate } from "@/lib/summary";
 import { fileRef, listDirectory } from "@/lib/sources";
 import { resultFromRef } from "@/lib/workspace";
+import { presentation } from "@/lib/presentation";
 
 export const metadata = { title: "Evaluation" };
 
@@ -48,10 +49,11 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
   const identityFailed = !!result && e.job?.status === "finished" && e.job.exit_code === 1;
   return <>
     <AutoRefresh active={running} />
-    <Link className={reviewLink} href="/evaluate">Evaluate</Link>
-    <h1 className="mt-2 flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight break-words">
-      <span className="font-mono">{s.problem}</span>{s.source === "example" ? <ExampleTag /> : null}
+    <Link className="text-sm text-muted-foreground hover:text-foreground hover:underline" href="/evaluate">Evaluations</Link>
+    <h1 className="mt-2 flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight text-balance">
+      <span>{presentation(s.problem, {}).title}</span>{s.source === "example" ? <ExampleTag /> : null}
     </h1>
+    {s.origin === "library" ? <Link className="text-sm text-muted-foreground hover:text-foreground hover:underline" href={`/problems/${s.problem}?tab=results&a=${encodeURIComponent(e.resultRef ?? "")}`}>See it among this problem’s results</Link> : null}
     <p className="mt-1 text-sm text-muted-foreground">
       {s.source === "example" ? <>Example work: control case <span className="font-mono text-xs">{s.example_case}</span>{s.example_truth ? `, ${s.example_truth}` : ""}</> : s.label || "Your work"}
       {" "}· {fmtDate(s.created_utc)}

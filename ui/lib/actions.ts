@@ -73,7 +73,7 @@ export const uploads = (form: FormData, field: string) =>
 
 /** One of the foundation's own commands, synchronously (for quick staging steps). Returns stdout. */
 export function foundation(argv: string[]): Promise<string> {
-  return new Promise((resolve, reject) => execFile(PYTHON, argv, { cwd: ROOT, timeout: 60000 }, (error, stdout, stderr) => {
+  return new Promise((resolve, reject) => execFile(/* turbopackIgnore: true */ PYTHON, argv, { cwd: /* turbopackIgnore: true */ ROOT, timeout: 60000 }, (error, stdout, stderr) => {
     if (error) reject(new Refused((stderr || stdout || error.message).trim().split("\n").pop() ?? "Command failed"));
     else resolve(stdout);
   }));

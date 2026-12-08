@@ -8,6 +8,8 @@
   ./evals example-work <problem dir> <control case> <new dir>
                                                           a problem's control case as example work (work/, inputs.json)
   ./evals evaluator-status <problem dir> [--json]         is this problem's current evaluator image built?
+  ./evals compare-results <baseline result.json> <candidate result.json>
+                                                          one entry compared exactly as collection.py compare does
 
 Pass-through to the foundation's commands (same arguments as the scripts they name):
 
@@ -243,6 +245,28 @@ def cmd_evaluator_status(args):
     return 0
 
 
+def cmd_compare_results(args):
+    """Per-requirement changes between two results, from collection.compare_entry: the foundation's one implementation."""
+    sys.path.insert(0, str(SCRIPTS))
+    import collection  # noqa: E402
+    a, b = (json.loads(Path(f).read_text()) for f in (args.baseline, args.candidate))
+    legacy = [side for side, d in (("baseline", a), ("candidate", b))
+              if d.get("contract") != "engineering-evals/result@1" or not isinstance(d.get("evaluation"), dict)]
+    if legacy:
+        # Records written before the evaluation contract carry no evaluator, problem or instance identity.
+        ids = list(dict.fromkeys(r["id"] for d in (a, b) for r in d.get("requirements", [])))
+        verdicts = [{v["requirement"]: v["verdict"] for v in d.get("verdicts", [])} for d in (a, b)]
+        kinds = {r["id"]: r.get("kind") for d in (b, a) for r in d.get("requirements", [])}
+        rows = [{"requirement": i, "kind": kinds.get(i), "baseline": verdicts[0].get(i), "candidate": verdicts[1].get(i),
+                 "change": "not-comparable"} for i in ids]
+        notes = [f"{side} was recorded without evaluation identities, so like-for-like cannot be established" for side in legacy]
+    else:
+        rows, notes = collection.compare_entry(a, b)
+    status = "not-comparable" if notes or any(r["change"] == "not-comparable" for r in rows) else "compared"
+    print(json.dumps({"status": status, "notes": notes, "requirements": rows}, indent=2))
+    return 0
+
+
 def free_port(preferred):
     for port in [preferred, *range(preferred + 1, preferred + 20)]:
         with socket.socket() as s:
@@ -354,8 +378,11 @@ def main(argv):
     t = sub.add_parser("evaluator-status", help="is the problem's current evaluator image built?")
     t.add_argument("problem", type=Path)
     t.add_argument("--json", action="store_true")
+    c = sub.add_parser("compare-results", help="compare two results like-for-like")
+    c.add_argument("baseline", type=Path)
+    c.add_argument("candidate", type=Path)
     args = parser.parse_args(argv)
-    return {"start": cmd_start, "doctor": cmd_doctor, "new-collection": cmd_new_collection, "problems": cmd_problems,
+    return {"compare-results": cmd_compare_results, "start": cmd_start, "doctor": cmd_doctor, "new-collection": cmd_new_collection, "problems": cmd_problems,
             "example-work": cmd_example_work, "evaluator-status": cmd_evaluator_status}[args.command](args)
 
 

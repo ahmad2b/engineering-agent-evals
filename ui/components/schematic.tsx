@@ -68,7 +68,12 @@ export function Schematic({ s, caption }: { s: S; caption?: string }) {
               {n(s.loadN)} N
             </text>
           </g>
-        ) : null}
+        ) : (
+          <g className="text-muted-foreground">
+            <line x1={x(s.loadAt)} x2={x(s.loadAt)} y1={top - 52} y2={top - 4} stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#sch-arrow)" />
+            <text x={x(s.loadAt) - 9} y={top - 38} textAnchor="end" className="fill-muted-foreground font-mono text-[12px]">tip load not given</text>
+          </g>
+        )}
 
         {/* height */}
         {s.height ? (
@@ -102,5 +107,5 @@ export function Schematic({ s, caption }: { s: S; caption?: string }) {
 }
 
 function describe(s: S) {
-  return `${s.support === "cantilever" ? "Cantilever fixed at the left end" : "Simply supported member"}, ${s.length} mm long, ${s.loadN} N load at x = ${s.loadAt} mm${s.nodes?.length ? `, modelled with ${s.nodes.length} nodes` : ""}.`;
+  return `${s.support === "cantilever" ? "Cantilever fixed at the left end" : "Simply supported member"}, ${s.length} mm long, ${Number.isFinite(s.loadN) ? `${s.loadN} N load` : "a load whose value is not given"} at x = ${s.loadAt} mm${s.nodes?.length ? `, modelled with ${s.nodes.length} nodes` : ""}.`;
 }

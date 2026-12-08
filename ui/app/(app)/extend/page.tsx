@@ -9,7 +9,7 @@ export const metadata = { title: "Extend" };
 export default function ExtendPage() {
   const project = PROJECT ?? "~/engineering-evals";
   return <>
-    <h1 className="text-xl font-semibold tracking-tight">Extend</h1>
+    <h1 className="text-2xl font-semibold tracking-tight">Extend and integrate</h1>
     <p className="mt-2 max-w-[75ch] text-sm text-muted-foreground">
       When the library does not cover your engineering, add your own problem: a statement, its requirements, an evaluator that checks them,
       and controls that show the evaluator catches what it should. Authoring is code you review like any other; the workspace then
@@ -29,6 +29,10 @@ export default function ExtendPage() {
     <CommandLine command={`./evals qualify ${project}/problems/my-problem`} />
     <p className="mt-2 text-sm text-muted-foreground">Your problem then appears under <Link className={reviewLink} href="/">Library → Your Problems</Link>, with its qualification record and example work from its controls.</p>
 
+    <SectionTitle id="integrate">Integrate into CI or a product</SectionTitle>
+    <p className="mb-2 max-w-[75ch] text-sm">Every evaluator is a container image with one request and one result format, so a pipeline or an application calls it directly, without this workspace. Export an evaluator for another machine:</p>
+    <CommandLine command="./evals export <problem> evaluator.tar" />
+    <p className="mt-2 max-w-[75ch] text-sm text-muted-foreground">To gate a CI job on a collection, evaluate the baseline and candidate outputs in the same job and compare them (<code className="font-mono text-xs">examples/ci/</code>). A product example that holds or releases designs from the result is in <code className="font-mono text-xs">examples/product-integration/</code>.</p>
     <SectionTitle id="more">Going further</SectionTitle>
     <p className="mb-2 text-sm text-muted-foreground">These guides are in the foundation checkout.</p>
     <ul className="grid gap-2 text-sm">

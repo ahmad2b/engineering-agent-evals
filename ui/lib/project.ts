@@ -23,6 +23,7 @@ export type CatalogProblem = {
   origin: "library" | "project";
   dir: string;
   description: string;
+  keywords: string[];
   deliverables: string[];
   requirements: Requirement[];
   notMeasured: string[];
@@ -81,6 +82,7 @@ function load(name: string, origin: CatalogProblem["origin"]): CatalogProblem | 
   return {
     name, origin, dir,
     description: toml.task?.description ?? "",
+    keywords: Array.isArray(toml.task?.keywords) ? toml.task.keywords.map(String) : [],
     deliverables: artifacts.flatMap((a) => typeof a === "string" ? [path.basename(a)]
       : a && typeof a === "object" && "source" in a ? [`everything in ${String((a as { source: unknown }).source)}/`] : []),
     requirements: Array.isArray(reqs?.requirements) ? reqs.requirements : [],
@@ -113,6 +115,20 @@ export function findProblem(key: string): CatalogProblem | null {
 }
 
 export const problemKey = (p: Pick<CatalogProblem, "origin" | "name">) => p.origin === "library" ? p.name : `project/${p.name}`;
+
+/** Qualification in words. Evidence over tested cases, never a certification. */
+export function qualificationText(record: ControlRecord | null) {
+  const q = qualificationSummary(record);
+  if (!q) return { short: "Not qualified", long: "No qualification record: there is no recorded evidence yet that this evaluator accepts valid work and rejects invalid work." };
+  const all = q.qualified === q.instances;
+  const inst = `${q.instances} tested instance${q.instances === 1 ? "" : "s"}`;
+  return {
+    short: all ? `Qualified · ${inst}` : `${q.qualified} of ${inst} qualified`,
+    long: all
+      ? `On ${q.instances === 1 ? "its tested instance" : `each of ${q.instances} tested instances`}, all ${q.cases} control cases behaved as designed and every judged requirement was shown to fail when it should.`
+      : `${q.qualified} of ${q.instances} tested instances met that bar across ${q.cases} control cases; see the record for the rest.`,
+  };
+}
 
 export function qualificationSummary(record: ControlRecord | null) {
   const instances = Array.isArray(record?.instances) ? record.instances : [];
@@ -210,7 +226,7 @@ export function startJob(spec: { kind: JobKind; title: string; argv: string[]; o
     status: "running", started_utc: new Date().toISOString(), outcome: spec.outcome };
   const out = fs.openSync(path.join(dir, "log.txt"), "a");
   fs.writeSync(out, `$ ${job.command}\n(run from ${ROOT})\n\n`);
-  const child = spawn(PYTHON, spec.argv, { cwd: ROOT, stdio: ["ignore", out, out], env: { ...process.env, PYTHONUNBUFFERED: "1" } });
+  const child = spawn(/* turbopackIgnore: true */ PYTHON, spec.argv, { cwd: /* turbopackIgnore: true */ ROOT, stdio: ["ignore", out, out], env: { ...process.env, PYTHONUNBUFFERED: "1" } });
   fs.closeSync(out);
   job.pid = child.pid;
   writeJson(path.join(dir, "job.json"), job);
@@ -230,7 +246,7 @@ let dockerCache: { at: number; ok: boolean; detail: string } | null = null;
 
 export function docker(): Promise<{ ok: boolean; detail: string }> {
   if (dockerCache && Date.now() - dockerCache.at < 15000) return Promise.resolve(dockerCache);
-  return new Promise((resolve) => execFile("docker", ["info", "--format", "{{.ServerVersion}}"], { timeout: 8000 }, (error, stdout, stderr) => {
+  return new Promise((resolve) => execFile(/* turbopackIgnore: true */ "docker", ["info", "--format", "{{.ServerVersion}}"], { timeout: 8000 }, (error, stdout, stderr) => {
     dockerCache = { at: Date.now(), ok: !error, detail: error ? (stderr || error.message).trim().split("\n").pop() ?? "" : stdout.trim() };
     resolve(dockerCache);
   }));
@@ -239,7 +255,7 @@ export function docker(): Promise<{ ok: boolean; detail: string }> {
 export type EvaluatorStatus = { prepared: boolean; docker: boolean; image?: string; created?: string | null };
 
 export function evaluatorStatus(problem: CatalogProblem): Promise<EvaluatorStatus> {
-  return new Promise((resolve) => execFile(PYTHON, [path.join(ROOT, "scripts", "evals.py"), "evaluator-status", problem.dir, "--json"],
+  return new Promise((resolve) => execFile(/* turbopackIgnore: true */ PYTHON, [path.join(/* turbopackIgnore: true */ ROOT, "scripts", "evals.py"), "evaluator-status", problem.dir, "--json"],
     { timeout: 30000 }, (error, stdout) => {
       try { resolve(error ? { prepared: false, docker: false } : JSON.parse(stdout)); } catch { resolve({ prepared: false, docker: false }); }
     }));
