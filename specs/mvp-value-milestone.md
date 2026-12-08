@@ -1,6 +1,6 @@
 # From infrastructure to demonstrated value: assessment and proposed milestone (M3)
 
-**Status:** proposal for agreement; nothing implemented · **Date:** 2026-12-08 · Execution interoperability is frozen at the M2a slice.
+**Status:** §0–§7 are the first proposal. **§8 is the revised milestone for review, and supersedes §5–§7 where they differ.** · **Date:** 2026-12-08 · Execution interoperability is frozen at the M2a slice.
 
 ## 0. The short version
 
@@ -173,3 +173,74 @@ Revisits `system-centred-evaluation.md` with what exists now. No new architectur
 2. **Approve the calibration budget** (about 40–55 Codex trials), after the pre-registration and dry run.
 3. **Choose the two arms** for calibration: reasoning effort, or model versions. Effort is cheaper and something every team tunes.
 4. **Agree the variant list** in §2.3. Each is a new, qualified problem version; no existing problem changes.
+
+## 8. Revised milestone M3: a foundation teams can use to answer their own questions
+
+### Direction (agreed)
+
+There are two workstreams:
+- **Evaluation foundation:** teams evaluate, understand and continuously improve *their* systems, with our problems or their own.
+- **Open-source research:** representative problems, qualified evaluators and findings. It continues separately; its breadth is not a prerequisite for the foundation's usefulness.
+
+We do not set out to establish which agent is better. Deferred: the calibration trials, new problem variants, the capability vocabulary and research expansion.
+
+### What first principles change in the earlier proposal
+
+| Earlier proposal | Revised | Why |
+| --- | --- | --- |
+| Calibration first, then the experience | **The experience first**, then one small loop | The foundation must be useful on any team's problems. Its correctness does not depend on our library discriminating. |
+| Capability vocabulary v0 | **Use the adopter-defined tags** that collections already carry (`by_tag` in `run-report@1`) | Tags are the team's own grouping and work for private problems. A vocabulary of ours is a research artefact. |
+| Variants and calibration | **Deferred** | Research workstream |
+
+### Genuine blockers in the revised direction
+
+1. **The improvement loop needs a real system run.** No recorded run on the existing problems leaves anything to improve. The loop therefore needs a **small, pre-registered experiment of at most 12 Codex trials**. That is not the deferred calibration.
+   - **It does not require a failure:** the bridge has a measured quality objective (FE stiffness per volume, maximise), and an improvement in a measured objective with every must-pass check holding is a legitimate loop.
+   - If a must-pass check fails in v1, that becomes the loop's target instead.
+2. **Objectives are compared as values, never as verdicts.** The foundation correctly never calls a numeric difference an improvement. The experience must therefore show objective values side by side, with direction and reference, so the loop's result is visible without a false verdict.
+3. **Adoption with a team's own problem is not yet validated.** The adoption journey must include a private problem made with the authoring kit and evaluated by an external executor, not only our library.
+
+### Minimum remaining work, in dependency order
+
+| # | Work | Depends on | Notes |
+| --- | --- | --- | --- |
+| W1 | **Requalify** `cable-tray-bridge-corrected` and `sensor-pod-enclosure-corrected` on the current foundation (per-instance records, current entry), regenerate their cards, and add them to a **demo set**. | — | EngiWorld-derived (MIT; D3 open): included in the private demonstration, excluded from any public release until D3 is decided. Verifier layers are cached locally. |
+| W2 | **Attempts as a first-class view.** Runs of the same system, version and conditions are attempts. The grid and run views show *k of n* per problem and requirement. | — | Read-side only; `attempt` is already recorded (M2a) |
+| W3 | **Run performance overview** on the run page: coverage (delivered, missing, refused, not evaluated), outcomes per problem, by-tag counts (adopter tags), failures inventory (consistent first), objective values against reference, and qualification caveats. Ceiling notice when nothing fails. | W2 | Reuses the result summary and run page |
+| W4 | **Requirement-level drill-down completeness:** link the trajectory and evidence files from each result; show objectives with direction and reference. | — | Extends existing views |
+| W5 | **Version comparison with attempts and objectives:** foundation change labels when single attempts compare like for like; *k of n* per side when there are several attempts, with no change claimed unless consistent; objectives as values. | W2 | No new comparison semantics for single attempts. For several attempts, a **foundation** rule (`compare` across attempt groups) with tests. |
+| W6 | **Filter the grid by system,** so one team's versions read as a sequence. | W2 | Replaces a Systems index page |
+| W7 | **Loop experiment, at most 12 trials:** pre-registration (arms, attempts, bars, stop rule), a zero-cost dry run, v1 on the demo set's meaningful problems (bridge; filter; sensor-pod if time allows), one evidence-driven change to the system only, v2, comparison. | W1, W3–W5 | Needs budget approval |
+| W8 | **External adoption validation:** an unfamiliar engineer follows the docs to (a) evaluate an existing system through Harbor or a task pack, (b) add a private problem with the authoring kit and evaluate it with their own executor, (c) read findings, compare versions and repeat. First as a scripted rehearsal, then with a real outsider (V4). | W1–W6 | Records the time taken and every intervention |
+| W9 | **Docs:** one adopter path (`./evals start` → evaluate → findings → compare → repeat), linking the integration guide and authoring kit. | W8 | Replaces the superseded walkthrough |
+
+**Frozen:** execution interoperability (M2a), plus SDKs, APIs, servers, the agent-free migration of the other problems, R1 and D1–D6, product-specific features, cosmetic work.
+
+### Acceptance criteria for the MVP
+
+1. **Qualified demo set.** The bridge and sensor-pod corrected problems requalify on the current foundation (every control as designed, per-instance record). The demo set includes at least one multi-tool assignment and two disciplines.
+2. **Performance overview.** For any run, a viewer sees coverage, outcome per problem, by-tag counts and consistent failures, without opening a file. Each failure links down to value, limit, instrument, artifact and trajectory.
+3. **Attempts and comparison.**
+   - Repeated attempts show as *k of n*.
+   - A version comparison claims a change only like for like, and only when it is consistent across attempts.
+   - Objectives show values against reference, never a verdict of improvement.
+   - Tests cover the multi-attempt rule.
+4. **The loop.** One pre-registered loop of at most 12 trials is recorded end to end:
+   - the v1 evidence names what to change;
+   - the change is to the system only;
+   - the v2 comparison shows the targeted measure moving, with no must-pass regression.
+
+   A null result is reported, not hidden.
+5. **Adoption with the team's own material.** A private problem from the authoring kit, evaluated by an external executor, appears in the workspace with qualification, findings and comparison, without touching the foundation.
+6. **Unfamiliar engineer.** One outsider completes W8 unaided, or every intervention is recorded with its fix.
+7. **No regressions.** Contracts unchanged except documented optional fields; all tests, lint and build pass; historical records still render and validate.
+
+### Open questions for review
+
+1. The loop's arms. Proposal:
+   - **v1** = Codex at low reasoning effort (a realistic cost-saving configuration);
+   - **v2** = the same plus one evidence-driven instruction.
+
+   Or keep the effort fixed and change only the instruction.
+2. Include the sensor-pod problem in the loop (about 13 min per trial) or only in the qualified set?
+3. The multi-attempt comparison rule: "a change is claimed only if one side fails in every attempt and the other in none". Agree it, or prefer a different stated rule?
