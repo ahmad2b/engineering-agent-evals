@@ -37,5 +37,11 @@ result = json.loads(Path("records/demo/candidate/bad.compare.json").read_text())
 assert result["verdict"] == "fail"
 assert any(r["requirement"] == "stress_limit" and r["change"] == "regression"
            for e in result["entries"] for r in e.get("requirements", []))
-print("Rehearsal passed: identical work passed; the seeded stress regression failed.")
+print("Stored-run baseline: identical work passed; the seeded stress regression failed.")
 PY
+# Recommended pattern: the baseline is stored as outputs and re-evaluated in the same job as the candidate.
+"$here/gate.sh" collection.json valid valid conditions.json demo candidate outputs-good
+status=0
+"$here/gate.sh" collection.json valid regression conditions.json demo candidate outputs-bad || status=$?
+test "$status" -eq 1
+echo "Rehearsal passed: both baseline patterns pass identical work and fail the seeded stress regression."

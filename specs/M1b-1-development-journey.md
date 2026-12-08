@@ -1,6 +1,6 @@
 # M1b-1: Development journey (starter collection, agent route, CI gate)
 
-**Status:** implemented · **Branch:** `codex/M1b-1` · **Owns:** `scripts/collection.py`, `collections/`, `examples/ci/`, `tests/` (new foundation test suite) · **Reads:** everything else (see [specs/README.md](README.md) for frozen paths and rules)
+**Status:** integrated · **Branch:** `codex/M1b-1` · **Owns:** `scripts/collection.py`, `collections/`, `examples/ci/`, `tests/` (new foundation test suite) · **Reads:** everything else (see [specs/README.md](README.md) for frozen paths and rules)
 
 ## Objective
 
@@ -120,3 +120,32 @@ Implemented on `codex/M1b-1` from `b7d6fd9`. The collection CLI validates manife
 - **One run stores one trial per entry.** The pilot uses one trial per model and task. Use separate run IDs for repeats until adopters need variation reporting. Per-requirement verdicts are a usable release gate. Quantitative trends may later help diagnose shrinking margins where units, definitions and instruments agree.
 - **Collection storage stayed file-based.** Comparison JSON is opt-in through `--out` and stored outside both runs. Runtime build or invocation failures produce individual error records and a failing command; interrupted entries remain pending. The frozen build client still has shared Docker tags, so simultaneous builders for identically named but different packages can contend. The collection validates the returned identity before trusting the result.
 - The replay uses the existing public-development Harbor outputs. It made no model calls and shows no verdict difference across these recorded submissions. The outsider walkthrough, upgrade rehearsal, authoring rehearsal and release licensing remain integration work. No frozen implementation, shared document, or parallel workstream was changed. The load-revision qualification record is the only problem-file change, as requested in scope.
+
+## Integration review (Claude)
+
+**Independently verified:**
+- the fast suite (11 tests, the Docker test opt-in);
+- the committed comparison recomputed from the saved runs: PASS, only `model` differs, five comparable entries;
+- all ten replayed work digests match the source Harbor workspaces, and each result carries its trajectory as evidence with `qualified-instance`;
+- the CI rehearsal.
+
+Not repeated: the replay evaluations themselves, and the load-revision qualification. Their records validate and reproduce.
+
+**Material concern, resolved before merge.** Compare correctly refuses verdicts across different verifier runtimes, but that made the documented CI pattern ("store a trusted baseline run") unusable across machines:
+- Rebuilding the same tests folder with only file timestamps changed kept the fingerprint, though the image ID changed.
+- A no-cache rebuild, as any fresh CI runner does, changed the fingerprint. Every entry would be not comparable, and the gate would fail.
+
+`examples/ci/gate.sh` now accepts the baseline as stored outputs (recommended) and evaluates baseline and candidate in the same job. A stored run still works where runtimes match. The rehearsal covers both patterns; both pass identical work and fail the seeded regression.
+
+**Accepted as designed:**
+- absent work is `no-output`, distinct from graded empty work;
+- like-for-like blockers: evaluator, entry, problem version, instance, runtime, qualification status, must-match conditions;
+- pass to unmeasured is a regression, and fail ↔ unmeasured is a visible change;
+- the comparison is written only with `--out`, outside both runs;
+- runs are reserved before grading, and failed entries are recorded individually.
+
+**Future improvements (not blocking):**
+- **Cross-machine stored baselines.** Run collections against pinned, exported evaluator images instead of rebuilding. This needs a change to the frozen client; propose it in M2.
+- **Foundation upgrades re-baseline.** Comparisons also block on `entry_sha256`, so a foundation upgrade makes earlier runs not comparable. The outputs-baseline pattern absorbs this. Document it in the upgrade policy (M1b-3 docs).
+- Variability reporting across repeated trials, and quantitative trends with matching units and definitions.
+- The GitHub Actions example has not run on a hosted runner. That belongs to the final walkthrough.
