@@ -126,6 +126,10 @@ Think from first principles. Challenge assumptions, investigate existing solutio
 - **Provenance and splits:** recorded in each `task.toml` `[metadata]`. A family (an original plus its corrections and variations) is the split boundary. All current problems derive from public sources and are `development` data.
 - **Minimal infrastructure:** plain files and scripts. Abstractions are extracted only when repetition demands it ([ARCHITECTURE.md](ARCHITECTURE.md)).
 
+## Licence
+
+Apache-2.0 ([LICENSE](LICENSE)) applies to project-authored code, documentation and self-authored problems. Third-party material keeps its own terms ([NOTICE](NOTICE)). Some historical research packages, run records and experiments contain imported assets whose distribution rights are unresolved; they are kept here as research evidence and are not licensed by this project. See [docs/licensing.md](docs/licensing.md).
+
 ## Problems
 
 | Problem | Family | Kind | Parent |

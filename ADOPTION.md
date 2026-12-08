@@ -250,7 +250,12 @@ Revision 3 records the agreed direction. The test of the MVP is not a feature li
 - **A stored baseline run is comparable only on matching verifier runtimes,** and a fresh image build changes them. Gate against baseline outputs evaluated in the same job.
 - **M1b-2 integrated:** the workspace serves both journeys from configuration alone. Generic views carry an unfamiliar family (the electrical filter) without an adapter. Every read is confined to configured roots.
 - **M1b-3 integrated:** A9 met locally for adapting the template (11 s to full qualification; engineering judgement recorded separately). Authoring a new discipline and an outsider rehearsal remain. Six starter records predate the current foundation entry; they are sound evidence, but they are refreshed before external release.
-- Remaining: M1b-4 licensing, then the final walkthrough ([specs/README.md](specs/README.md)).
+- **M1b-4 integrated:**
+  - Apache-2.0 with a scoped NOTICE, and a per-asset distribution review.
+  - The starter packages contain no imported upstream files.
+  - Historical packages, raw run records and images stay held.
+  - External release goes through a curated source release (R1), not the research repository.
+- Remaining: the [final MVP validation plan](specs/MVP-validation-plan.md), which covers the record refresh, both journeys, A1, A4, A9, hosted CI and the release decisions.
 
 **Acceptance criteria:**
 

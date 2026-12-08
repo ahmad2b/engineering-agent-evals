@@ -2,6 +2,17 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-08 — M1b-4: licensing review integrated (Codex audit, independent review)
+
+- **Observed:**
+  - The starter packages and every foundation, example, documentation and UI path contain no byte-for-byte copy of an imported EngiWorld file.
+  - The starter briefs are newly written.
+  - Uncleared material is confined to the historical packages, `runs/`, `experiments/` and `submissions/`.
+  - All of it is already in the public repository's history, which has been public since 2026-12-07.
+- **Implication:**
+  - The independently adoptable product does not depend on any unresolved asset, so a curated source release is feasible without clearing the research history.
+  - The research repository's public history is a separate exposure. A visibility decision and legal review address it; a rewrite does not.
+
 ## 2026-12-08 — M1b-3: authoring kit integrated (Codex implementation, independent review)
 
 - **Observed:**

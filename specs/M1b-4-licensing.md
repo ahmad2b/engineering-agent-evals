@@ -1,6 +1,6 @@
 # M1b-4: Licence and per-asset review
 
-**Status:** implemented · **Branch:** `codex/M1b-4` · **Owns:** `LICENSE`, `NOTICE`, `docs/licensing.md` · **Reads:** everything (see [specs/README.md](README.md))
+**Status:** integrated (`5ee2382`) · **Branch:** `codex/M1b-4` · **Owns:** `LICENSE`, `NOTICE`, `docs/licensing.md` · **Reads:** everything (see [specs/README.md](README.md))
 
 ## Objective
 
@@ -75,3 +75,21 @@ Added the canonical [Apache-2.0 licence](../LICENSE), a [third-party notice](../
 - Both sensor tasks call the reference generation scripts unpublished. They are present at the pinned source under `_internal/`, though the local oracle uses the reference deliverables. Their provenance strengthens the generation claim and does not establish a grant for all outputs.
 - Prioritise a curated source release containing the foundation, self-authored material and reviewed generated problems. Omit unresolved historical assets and record payloads, including duplicates and history, from the proposed artifact. Build evaluator images locally until an artifact-specific binary licence/source process is ready. A full-checkout or image release still needs the documented rights and legal decisions.
 - The clean-machine walkthrough remains a separate adoption gate. Integration should keep the external release status blocked for affected artifacts until those decisions are made.
+
+## Integration review (Claude)
+
+Reviewed `ae7123c`, which is documentation only, and checked its central claims independently:
+- `LICENSE` is byte-identical to the canonical Apache-2.0 text.
+- `NOTICE` scopes the project licence and carries the EngiWorld, CalculiX-Examples and shadcn notices.
+- **Starter packages are free of imported files.** No byte-for-byte copy of an imported EngiWorld file (beam, bridge, sensor) appears in the starter packages or in any foundation, example, documentation or UI path.
+- **The starter beam briefs are new.** They do not reuse the upstream brief text.
+- **The starter generators** copy only project-authored files from the historical corrected package, and they delete the imported deck from their output.
+
+The audit's split into confirmed obligations, unresolved provenance and interpretations holds. No changes were needed.
+
+**What integration adds:**
+- a release-scope assessment: the smallest independently adoptable source release, R1, built by allowlist export;
+- the implications of the repository already being public;
+- the decisions needed.
+
+These are in the [final MVP validation plan](MVP-validation-plan.md). External release remains blocked as the audit states.
