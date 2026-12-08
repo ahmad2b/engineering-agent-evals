@@ -26,9 +26,10 @@ An evaluator image is a problem's verifier image (`tests/Dockerfile`) plus a fou
 
 ## Request
 
-An uncompressed tar containing exactly:
+An uncompressed tar containing:
 - `request.json`: `{"contract": "engineering-evals/evaluate-request@1", "inputs": {...}?, "inputs_source": "..."?}`. Unknown fields are rejected.
 - `work/`: the submitted work, a tree of regular files and directories of any depth. Nested deliverables keep their paths. The problem's grader decides which deliverables it reads (see its instruction).
+- `evidence/` (optional): observable execution evidence, such as a trajectory, logs or tool records. It is staged apart from the work (at `/evaluation/evidence`, announced to the grader as `EVALUATION_EVIDENCE`), so it never changes the work identity. It has its own identity in the result. Graders with `process` requirements may judge it. Otherwise it is recorded, not assessed, and the summary says so.
 
 The entry validates every member before writing it. It refuses:
 - links, devices and other non-regular entries;
@@ -40,7 +41,7 @@ A refused request grades nothing.
 
 **Inputs** are accepted only by a parameterised problem type, which declares them in `tests/instance.json` (`engineering-evals/instance@1`: names, types, units, validity ranges, the files they derive). Rules:
 - Unknown names and out-of-range values are rejected.
-- Omitted inputs take the problem's base values.
+- **A caller's instance states every essential input.** If any input is supplied, every declared input must be, unless the declaration marks it `"required": false`. The evaluator does not substitute the problem's own values for omitted engineering facts: grading against facts nobody supplied is the failure the missing-information problems test systems for. A request with no inputs evaluates the problem's own instance.
 - Derived references (for example the minimum feasible height) are computed **inside the evaluator** by the type's derivation, and may be checked by an independent solver there. A caller never supplies them.
 - `inputs_source` is a free-text label, recorded but not verified.
 
@@ -86,9 +87,17 @@ The status comes from the record carried in the image. It is evidence over teste
 
 A problem that is not parameterised can only be `qualified-instance` or `unqualified`.
 
-## Trust boundaries
+## Trust boundaries and isolation
 
-- The submitted work is untrusted. It is validated, staged, and read only by the grader, in a container with no network.
+- The submitted work and evidence are untrusted. They are validated (types, paths, limits), staged, and read only by the grader. Graders parse and solve submitted files with engineering tools, so the container is the boundary. Run it as `scripts/evaluate.py` does:
+  - `--network none`;
+  - `--cap-drop ALL`;
+  - `--security-opt no-new-privileges`;
+  - `--pids-limit 512`;
+  - the problem's declared verifier CPU and memory, with its timeout.
+
+  The image holds no credentials or other secrets, and the evaluator returns only the result, never the work.
+- **Residual risk:** graders run as root inside the container, and some verifiers run large CAD tools on submitted files. For work from parties you do not trust, add your own sandbox layer (a rootless or VM-backed runtime such as gVisor or Kata). Treat a crashed or timed-out evaluation as `evaluator-failure`, never as a pass.
 - Caller-supplied inputs are untrusted for safety (they are validated), but they are trusted as the engineering facts of the instance. The evaluator cannot know whether they reflect the customer's real requirement. Results and summaries therefore show the input source.
 - Graders, references and qualification records belong to the evaluator image. A caller who needs assurance pins the image ID (or loads a tar it verified) and checks the identities above.
 - A pass means the work met the stated requirements, by the instruments named, for this work. It is not certification or permission to release. Requirements reported `unmeasured`, and items listed in `not_measured`, are neither passed nor failed.

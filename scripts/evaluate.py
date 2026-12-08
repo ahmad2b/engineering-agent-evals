@@ -76,8 +76,8 @@ def build(problem):
     return docker("image", "inspect", "--format", "{{.Id}}", tag), verifier
 
 
-def request_tar(work, inputs=None, inputs_source=None):
-    """The request any caller sends: request.json plus work/ (regular files and directories only)."""
+def request_tar(work, inputs=None, inputs_source=None, evidence=None):
+    """The request any caller sends: request.json, work/ and optional evidence/ (regular files and directories only)."""
     work = Path(work).resolve()
     request = {"contract": entry.REQUEST_CONTRACT}
     if inputs:
@@ -90,10 +90,11 @@ def request_tar(work, inputs=None, inputs_source=None):
         info = tarfile.TarInfo("request.json")
         info.size = len(data)
         archive.addfile(info, io.BytesIO(data))
-        for path in [work, *sorted(work.rglob("*"))]:
+        trees = [("work", work)] + ([("evidence", Path(evidence).resolve())] if evidence else [])
+        for top, root, path in ((t, r, p) for t, r in trees for p in [r, *sorted(r.rglob("*"))]):
             if path.is_symlink() or not (path.is_file() or path.is_dir()):
                 raise SystemExit(f"refusing {path}: only regular files and directories can be submitted")
-            name = "work/" + path.relative_to(work).as_posix() if path != work else "work"
+            name = f"{top}/" + path.relative_to(root).as_posix() if path != root else top
             info = tarfile.TarInfo(name)
             if path.is_dir():
                 info.type, info.mode = tarfile.DIRTYPE, 0o755
@@ -105,8 +106,22 @@ def request_tar(work, inputs=None, inputs_source=None):
     return buffer.getvalue(), request
 
 
-def invoke(image, payload, timeout=3600):
-    proc = subprocess.run(["docker", "run", "--rm", "-i", "--network", "none", image], input=payload,
+ISOLATION = ["--network", "none", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pids-limit", "512"]
+
+
+def limits(problem):
+    """Resource limits declared by the problem's verifier (task.toml); the work is untrusted, so the caller sets them."""
+    verifier = tomllib.loads((Path(problem) / "task.toml").read_text()).get("verifier", {})
+    environment = verifier.get("environment", {})
+    flags = ["--cpus", str(environment.get("cpus", 2)), "--memory", f"{int(environment.get('memory_mb', 4096))}m"]
+    return flags, float(verifier.get("timeout_sec", 1800)) + 120
+
+
+def invoke(image, payload, timeout=3600, problem=None):
+    flags = []
+    if problem:
+        flags, timeout = limits(problem)
+    proc = subprocess.run(["docker", "run", "--rm", "-i", *ISOLATION, *flags, image], input=payload,
                           capture_output=True, timeout=timeout)
     try:
         response = json.loads(proc.stdout)
@@ -116,7 +131,7 @@ def invoke(image, payload, timeout=3600):
     return proc.returncode, response, proc.stderr
 
 
-def identity_errors(problem, response, work, request):
+def identity_errors(problem, response, work, request, evidence=None):
     """Checks a careful caller makes: the evaluator is this problem, and it graded exactly this work and these inputs."""
     evaluation = response.get("evaluation") or {}
     errors = []
@@ -126,6 +141,9 @@ def identity_errors(problem, response, work, request):
         errors.append("evaluator image was built from a different problem version; rebuild it")
     if (evaluation.get("work") or {}).get("sha256") != entry.tree_sha256(work, ignore_cache=False):
         errors.append("evaluated work differs from the submitted work")
+    reported = (evaluation.get("evidence") or {}).get("sha256")
+    if reported != (entry.tree_sha256(evidence, ignore_cache=False) if evidence else None):
+        errors.append("evaluated execution evidence differs from the submitted evidence")
     supplied = request.get("inputs")
     if (evaluation.get("instance") or {}).get("supplied_inputs_sha256") != (entry.canonical_sha256(supplied) if supplied else None):
         errors.append("evaluated inputs differ from the supplied inputs")
@@ -148,6 +166,7 @@ def main():
     r.add_argument("work", type=Path)
     r.add_argument("--inputs", type=Path, help="JSON object of instance inputs (parameterised problem types only)")
     r.add_argument("--inputs-source", help="where the inputs came from, recorded in the result")
+    r.add_argument("--evidence", type=Path, help="execution evidence folder (trajectory, logs), kept apart from the work")
     r.add_argument("--out", type=Path, help="output directory (default: <work>-evaluation)")
     args = parser.parse_args()
 
@@ -176,8 +195,8 @@ def main():
         sys.exit(f"{out} already has an evaluation; use a new output directory")
     out.mkdir(parents=True, exist_ok=True)
     inputs = json.loads(args.inputs.read_text()) if args.inputs else None
-    payload, request = request_tar(work, inputs, args.inputs_source)
-    code, response, log = invoke(image, payload)
+    payload, request = request_tar(work, inputs, args.inputs_source, args.evidence)
+    code, response, log = invoke(image, payload, problem=problem)
     (out / "verifier-log.txt").write_bytes(log[-200000:])
     if code or response.get("contract") == entry.ERROR_CONTRACT:
         (out / "error.json").write_text(json.dumps(response, indent=2) + "\n")
@@ -185,7 +204,7 @@ def main():
         return code or 3
     (out / "result.json").write_text(json.dumps(response, indent=2) + "\n")
     (out / "summary.md").write_text(entry.summary(response))
-    errors = identity_errors(problem, response, work, request)
+    errors = identity_errors(problem, response, work, request, args.evidence)
     for v in response["verdicts"]:
         print(f"{v['requirement']:28s} {v['verdict']:10s} {(v.get('evidence') or '')[:100]}")
     q = response["evaluation"]["qualification"]

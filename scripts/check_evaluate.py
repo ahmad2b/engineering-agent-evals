@@ -77,7 +77,7 @@ unsafe = {
     "not a tar": b"this is not a tar archive",
 }
 for name, payload in unsafe.items():
-    code, response, _ = invoke(image, payload)
+    code, response, _ = invoke(image, payload, problem=problem)
     kind = response.get("error", {}).get("kind")
     report(f"refuses: {name}", code == 2 and kind == "invalid-request", response.get("error", {}).get("message", ""))
 
@@ -87,16 +87,26 @@ with tempfile.TemporaryDirectory() as tmp:
     (work / "appendix" / "figures").mkdir(parents=True)
     (work / "appendix" / "figures" / "load-case.txt").write_text("nested deliverable\n")
     payload, request = request_tar(work)
-    code, cli, _ = invoke(image, payload)
+    code, cli, _ = invoke(image, payload, problem=problem)
     report("nested work evaluated", code == 0 and "verdicts" in cli, cli.get("error", {}).get("message", ""))
     if code == 0:
         report("work and evaluator identities match caller", not identity_errors(problem, cli, work, request),
                "; ".join(identity_errors(problem, cli, work, request)))
         report("nested file counted", cli["evaluation"]["work"]["files"] == sum(1 for p in work.rglob("*") if p.is_file()))
-        direct = subprocess.run(["docker", "run", "--rm", "-i", "--network", "none", image], input=payload,
+        direct = subprocess.run(["docker", "run", "--rm", "-i", "--network", "none", image], input=payload,  # no extra flags
                                 capture_output=True, timeout=1800)
         same = json.dumps(json.loads(direct.stdout), sort_keys=True) == json.dumps(cli, sort_keys=True)
         report("CLI client and direct image give identical results", same)
+        evidence = Path(tmp) / "evidence"
+        (evidence / "agent").mkdir(parents=True)
+        (evidence / "agent" / "trajectory.json").write_text('{"steps": []}\n')
+        payload_e, request_e = request_tar(work, None, None, evidence)
+        code_e, with_evidence, _ = invoke(image, payload_e, problem=problem)
+        recorded = (with_evidence.get("evaluation") or {}).get("evidence") or {}
+        report("execution evidence kept apart and identified", code_e == 0
+               and recorded.get("sha256") == entry.tree_sha256(evidence, ignore_cache=False)
+               and with_evidence["evaluation"]["work"] == cli["evaluation"]["work"]
+               and not identity_errors(problem, with_evidence, work, request_e, evidence))
         summary = subprocess.run(["docker", "run", "--rm", "-i", "--network", "none", image, "summary"],
                                  input=json.dumps(cli).encode(), capture_output=True).stdout.decode()
         report("image summary equals the host summary", summary == entry.summary(cli))
@@ -107,7 +117,7 @@ if args.inputs_cases:
             work = Path(tmp) / "work"
             shutil.copytree(args.work, work)
             payload, _ = request_tar(work, case["inputs"], f"check_evaluate: {case['name']}")
-            code, response, _ = invoke(image, payload)
+            code, response, _ = invoke(image, payload, problem=problem)
             got = response.get("error", {}).get("kind") if code else response["evaluation"]["qualification"]["status"]
             detail = response.get("error", {}).get("message", "") if code else response["evaluation"]["qualification"]["basis"]
             report(f"inputs: {case['name']} -> {case['expect']}", got == case["expect"], f"got {got}: {detail}")

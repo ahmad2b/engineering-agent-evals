@@ -37,12 +37,13 @@ fixtures = {p.parent.name: (p, json.loads(p.read_text())) for p in sorted(contro
 if not fixtures or set(args.cases) - fixtures.keys():
     parser.error("no controls found or an unknown case was selected")
 CASE_FILES = {"expected.json", "inputs.json"}
+EVIDENCE_DIR = "_evidence"  # a case's execution evidence, sent apart from its work
 
 
 def copy_tree(source, target):
     for path in sorted(source.rglob("*")):
         relative = path.relative_to(source)
-        if relative.as_posix() in CASE_FILES:
+        if relative.as_posix() in CASE_FILES or relative.parts[0] == EVIDENCE_DIR:
             continue
         if path.is_dir():
             (target / relative).mkdir(parents=True, exist_ok=True)
@@ -61,18 +62,20 @@ def stage(path, expected, work):
         shutil.rmtree(target) if target.is_dir() else target.unlink(missing_ok=True)
     copy_tree(case, work)
     inputs = json.loads((case / "inputs.json").read_text()) if (case / "inputs.json").is_file() else None
-    return inputs, {"fixture_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+    evidence = case / EVIDENCE_DIR if (case / EVIDENCE_DIR).is_dir() else None
+    return inputs, evidence, {"fixture_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                     "submission_sha256": entry.tree_sha256(work, ignore_cache=False),
-                    "inputs_sha256": entry.canonical_sha256(inputs) if inputs else None}
+                    "inputs_sha256": entry.canonical_sha256(inputs) if inputs else None,
+                    "evidence_sha256": entry.tree_sha256(evidence, ignore_cache=False) if evidence else None}
 
 
-def run_case(image, work, inputs, result_file):
-    payload, request = request_tar(work, inputs, "qualification control" if inputs else None)
-    code, response, log = invoke(image, payload, timeout=1800)
+def run_case(image, work, inputs, evidence, result_file):
+    payload, request = request_tar(work, inputs, "qualification control" if inputs else None, evidence)
+    code, response, log = invoke(image, payload, problem=problem)
     if code or response.get("contract") == entry.ERROR_CONTRACT:
         return None, [f"evaluation error ({code}): {response.get('error')} {log[-400:].decode(errors='replace')}"]
     result_file.write_text(json.dumps(response))
-    errors = check(result_file) + identity_errors(problem, response, work, request)
+    errors = check(result_file) + identity_errors(problem, response, work, request, evidence)
     return response, errors
 
 
@@ -116,9 +119,9 @@ current = {}
 for name, (path, expected) in fixtures.items():
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "work"
-        inputs, case_identity = stage(path, expected, work)
+        inputs, evidence, case_identity = stage(path, expected, work)
         if not args.cases or name in args.cases:
-            outcome, errors = run_case(image, work, inputs, Path(tmp) / "result.json")
+            outcome, errors = run_case(image, work, inputs, evidence, Path(tmp) / "result.json")
             rows[name] = verify(name, expected, outcome, errors, case_identity, image, verifier, runtime)
             print(f"{'OK' if rows[name]['ok'] else 'MISS'} {name:24s} {'; '.join(rows[name]['mismatches'])}", flush=True)
         execution = rows.get(name, {}).get("execution", {})

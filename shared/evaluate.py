@@ -44,6 +44,7 @@ STATEMENT = ("Evidence against the stated requirements, from the instruments nam
 HOME = Path(__file__).resolve().parent          # /opt/engineering-evals inside an evaluator image
 TESTS = Path(os.environ.get("EVALUATOR_TESTS", "/tests"))
 WORKSPACE = Path(os.environ.get("EVALUATOR_WORKSPACE", "/home/user/Desktop"))
+EVIDENCE = Path(os.environ.get("EVALUATOR_EVIDENCE", "/evaluation/evidence"))  # execution evidence, outside the work
 RESULT = Path("/logs/verifier/result.json")
 
 
@@ -82,6 +83,11 @@ def evaluator_sha256(tests):
     return tree_sha256(tests, exclude=set(declaration["derived_files"]) if declaration else ())
 
 
+def tree_record(root):
+    files = [p for p in Path(root).rglob("*") if p.is_file()]
+    return {"sha256": tree_sha256(root, ignore_cache=False), "files": len(files), "bytes": sum(p.stat().st_size for p in files)}
+
+
 def canonical_sha256(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -100,8 +106,8 @@ def member_path(name):
     return norm
 
 
-def read_request(stream, work):
-    """Stream the tar into work/, validating every member before it is written. Returns request.json."""
+def read_request(stream, staging):
+    """Stream the tar into staging/work and staging/evidence, validating every member before it is written."""
     request, seen, files, total = None, set(), 0, 0
     try:
         archive = tarfile.open(fileobj=stream, mode="r|")
@@ -117,16 +123,17 @@ def read_request(stream, work):
             if path == "request.json" and member.isreg():
                 request = json.loads(archive.extractfile(member).read(1_000_000))
                 continue
-            if path != "work" and not path.startswith("work/"):
-                raise RequestError(f"unexpected entry {path!r}: only request.json and work/ are accepted")
-            target = work / path[len("work"):].lstrip("/")
+            top = path.split("/", 1)[0]
+            if top not in ("work", "evidence"):
+                raise RequestError(f"unexpected entry {path!r}: only request.json, work/ and evidence/ are accepted")
+            target = staging / path
             if member.isdir():
                 target.mkdir(parents=True, exist_ok=True)
                 continue
             files += 1
             total += member.size
             if files > MAX_FILES or total > MAX_BYTES:
-                raise RequestError(f"work exceeds the limits ({MAX_FILES} files, {MAX_BYTES} bytes)")
+                raise RequestError(f"request exceeds the limits ({MAX_FILES} files, {MAX_BYTES} bytes)")
             target.parent.mkdir(parents=True, exist_ok=True)
             with archive.extractfile(member) as source, target.open("wb") as out:
                 shutil.copyfileobj(source, out)
@@ -151,6 +158,12 @@ def check_inputs(declaration, supplied, base):
     unknown = set(supplied) - set(spec)
     if unknown:
         raise RequestError(f"inputs not accepted by this problem type: {', '.join(sorted(unknown))}")
+    # A caller's instance must state every essential input. Substituting the problem's own values for an omitted
+    # input would grade the work against facts nobody supplied (the failure G3 tests systems for).
+    missing = sorted(n for n, rule in spec.items() if supplied and rule.get("required", True) and n not in supplied)
+    if missing:
+        raise RequestError("instance inputs missing: " + ", ".join(missing) + ". A caller instance states every essential "
+                           "input; the evaluator does not substitute the problem's own values.")
     effective = {name: base[name] for name in spec}
     for name, value in supplied.items():
         rule = spec[name]
@@ -244,17 +257,24 @@ def evaluate(stream):
         raise RuntimeError(f"{WORKSPACE} is not empty in the evaluator image")
     WORKSPACE.parent.mkdir(parents=True, exist_ok=True)
     shutil.rmtree(WORKSPACE, ignore_errors=True)
-    shutil.copytree(staging, WORKSPACE)
+    shutil.copytree(staging / "work", WORKSPACE) if (staging / "work").is_dir() else WORKSPACE.mkdir(parents=True)
+    evidence = None
+    if (staging / "evidence").is_dir():
+        shutil.rmtree(EVIDENCE, ignore_errors=True)
+        shutil.copytree(staging / "evidence", EVIDENCE)
+        evidence = tree_record(EVIDENCE)
+        evidence["path"] = str(EVIDENCE)
     shutil.rmtree(staging)
-    work_files = [p for p in WORKSPACE.rglob("*") if p.is_file()]
-    work = {"sha256": tree_sha256(WORKSPACE, ignore_cache=False), "files": len(work_files), "bytes": sum(p.stat().st_size for p in work_files)}
+    work = tree_record(WORKSPACE)
     parameters = TESTS / "parameters.json"
     parameters_sha = hashlib.sha256(parameters.read_bytes()).hexdigest() if parameters.is_file() else None
 
     RESULT.parent.mkdir(parents=True, exist_ok=True)
     RESULT.unlink(missing_ok=True)
     timeout = float(os.environ.get("EVALUATE_TIMEOUT", "3600"))
-    run = subprocess.run(["bash", str(TESTS / "test.sh")], stdout=sys.stderr, stderr=sys.stderr, timeout=timeout)
+    environment = dict(os.environ, EVALUATION_EVIDENCE=str(EVIDENCE) if evidence else "")
+    run = subprocess.run(["bash", str(TESTS / "test.sh")], stdout=sys.stderr, stderr=sys.stderr, timeout=timeout,
+                         env=environment)
     if not RESULT.is_file():
         raise RuntimeError(f"the verifier wrote no result (exit {run.returncode})")
     errors = check(str(RESULT))
@@ -275,6 +295,7 @@ def evaluate(stream):
                      "effective_inputs": effective or None, "parameters_sha256": parameters_sha,
                      "derivation": derivation},
         "work": work,
+        "evidence": evidence,
         "qualification": qualification(evaluator, parameters_sha, effective, supplied, HOME / "qualification" / "results.json"),
         "statement": STATEMENT,
     }
@@ -357,6 +378,12 @@ def summary(result):
         if instance.get("effective_inputs"):
             lines.append("  - " + ", ".join(f"{k} = {v:g}" if isinstance(v, (int, float)) else f"{k} = {v}"
                                             for k, v in sorted(instance["effective_inputs"].items())))
+    evidence = evaluation.get("evidence")
+    if evidence:
+        process = [v["requirement"] for v in verdicts if kinds[v["requirement"]] == "process"]
+        lines.append(f"- Execution evidence received: {evidence.get('files')} file(s), sha256 {str(evidence.get('sha256'))[:16]}…; "
+                     + (f"process requirements judged: {', '.join(process)}." if process else
+                        "this evaluator judges no process requirement, so the evidence is recorded, not assessed."))
     work = evaluation.get("work") or {}
     lines += [f"- Work evaluated: {work.get('files')} file(s), sha256 {str(work.get('sha256'))[:16]}…; evaluator "
               f"{str(evaluation.get('evaluator_sha256'))[:16]}…; grader {result.get('grader', {}).get('files_sha256', '')[:16]}…",

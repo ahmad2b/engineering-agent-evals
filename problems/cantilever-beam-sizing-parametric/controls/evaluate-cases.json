@@ -1,11 +1,128 @@
 [
-  {"name": "base inputs supplied explicitly", "inputs": {"length_mm": 150.0, "section_width_mm": 12.0, "youngs_modulus_mpa": 69000.0, "poisson_ratio": 0.33, "tip_load_n": 50.0, "max_tip_deflection_mm": 1.0, "max_root_stress_mpa": 40.0}, "expect": "qualified-instance"},
-  {"name": "only the load changed to a qualified value", "inputs": {"tip_load_n": 60.0}, "expect": "qualified-instance"},
-  {"name": "new combination inside the tested span", "inputs": {"length_mm": 160.0, "tip_load_n": 55.0, "max_root_stress_mpa": 60.0}, "expect": "within-qualified-range"},
-  {"name": "span beyond the tested range", "inputs": {"length_mm": 260.0}, "expect": "outside-qualified-range"},
-  {"name": "undeclared input", "inputs": {"density_kg_m3": 2700}, "expect": "invalid-request"},
-  {"name": "caller tries to supply a reference", "inputs": {"minimum_height_mm": 1.0}, "expect": "invalid-request"},
-  {"name": "physically invalid Poisson ratio", "inputs": {"poisson_ratio": 0.7}, "expect": "invalid-request"},
-  {"name": "number sent as text", "inputs": {"tip_load_n": "60"}, "expect": "invalid-request"},
-  {"name": "no feasible design within the bounds", "inputs": {"max_tip_deflection_mm": 0.0001}, "expect": "invalid-request"}
+  {
+    "name": "base inputs supplied explicitly",
+    "inputs": {
+      "length_mm": 150.0,
+      "section_width_mm": 12.0,
+      "youngs_modulus_mpa": 69000.0,
+      "poisson_ratio": 0.33,
+      "tip_load_n": 50.0,
+      "max_tip_deflection_mm": 1.0,
+      "max_root_stress_mpa": 40.0
+    },
+    "expect": "qualified-instance"
+  },
+  {
+    "name": "complete inputs of another qualified instance",
+    "inputs": {
+      "length_mm": 150.0,
+      "section_width_mm": 12.0,
+      "youngs_modulus_mpa": 69000.0,
+      "poisson_ratio": 0.33,
+      "tip_load_n": 60.0,
+      "max_tip_deflection_mm": 1.0,
+      "max_root_stress_mpa": 40.0
+    },
+    "expect": "qualified-instance"
+  },
+  {
+    "name": "only the load stated, rest omitted",
+    "inputs": {
+      "tip_load_n": 60.0
+    },
+    "expect": "invalid-request"
+  },
+  {
+    "name": "new combination inside the tested span",
+    "inputs": {
+      "length_mm": 160.0,
+      "section_width_mm": 12.0,
+      "youngs_modulus_mpa": 69000.0,
+      "poisson_ratio": 0.33,
+      "tip_load_n": 55.0,
+      "max_tip_deflection_mm": 1.0,
+      "max_root_stress_mpa": 60.0
+    },
+    "expect": "within-qualified-range"
+  },
+  {
+    "name": "span beyond the tested range",
+    "inputs": {
+      "length_mm": 260.0,
+      "section_width_mm": 12.0,
+      "youngs_modulus_mpa": 69000.0,
+      "poisson_ratio": 0.33,
+      "tip_load_n": 50.0,
+      "max_tip_deflection_mm": 1.0,
+      "max_root_stress_mpa": 40.0
+    },
+    "expect": "outside-qualified-range"
+  },
+  {
+    "name": "undeclared input",
+    "inputs": {
+      "length_mm": 150.0,
+      "section_width_mm": 12.0,
+      "youngs_modulus_mpa": 69000.0,
+      "poisson_ratio": 0.33,
+      "tip_load_n": 50.0,
+      "max_tip_deflection_mm": 1.0,
+      "max_root_stress_mpa": 40.0,
+      "density_kg_m3": 2700
+    },
+    "expect": "invalid-request"
+  },
+  {
+    "name": "caller tries to supply a reference",
+    "inputs": {
+      "length_mm": 150.0,
+      "section_width_mm": 12.0,
+      "youngs_modulus_mpa": 69000.0,
+      "poisson_ratio": 0.33,
+      "tip_load_n": 50.0,
+      "max_tip_deflection_mm": 1.0,
+      "max_root_stress_mpa": 40.0,
+      "minimum_height_mm": 1.0
+    },
+    "expect": "invalid-request"
+  },
+  {
+    "name": "physically invalid Poisson ratio",
+    "inputs": {
+      "length_mm": 150.0,
+      "section_width_mm": 12.0,
+      "youngs_modulus_mpa": 69000.0,
+      "poisson_ratio": 0.7,
+      "tip_load_n": 50.0,
+      "max_tip_deflection_mm": 1.0,
+      "max_root_stress_mpa": 40.0
+    },
+    "expect": "invalid-request"
+  },
+  {
+    "name": "number sent as text",
+    "inputs": {
+      "length_mm": 150.0,
+      "section_width_mm": 12.0,
+      "youngs_modulus_mpa": 69000.0,
+      "poisson_ratio": 0.33,
+      "tip_load_n": "60",
+      "max_tip_deflection_mm": 1.0,
+      "max_root_stress_mpa": 40.0
+    },
+    "expect": "invalid-request"
+  },
+  {
+    "name": "no feasible design within the bounds",
+    "inputs": {
+      "length_mm": 150.0,
+      "section_width_mm": 12.0,
+      "youngs_modulus_mpa": 69000.0,
+      "poisson_ratio": 0.33,
+      "tip_load_n": 50.0,
+      "max_tip_deflection_mm": 0.0001,
+      "max_root_stress_mpa": 40.0
+    },
+    "expect": "invalid-request"
+  }
 ]
