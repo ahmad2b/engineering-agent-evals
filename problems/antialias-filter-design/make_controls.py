@@ -8,6 +8,7 @@
 Each case changes one stated fact of the oracle package (solution/package.py) and declares the verdicts it must cause.
 """
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -46,7 +47,7 @@ def case(name, truth, expect, others="any", design=None, source=None, edit=None)
 
 def write_summary(**changes):
     def edit(folder, summary):
-        (folder / "summary.json").write_text(json.dumps(dict(summary, **changes), indent=2) + "\n")
+        (folder / "report/summary.json").write_text(json.dumps(dict(summary, **changes), indent=2) + "\n")
     return edit
 
 
@@ -54,10 +55,8 @@ def replace_response(other):
     def edit(folder, _):
         stale = OUT / ".stale"
         pk.package(stale, other)
-        (folder / "response.csv").write_text((stale / "response.csv").read_text())
-        for f in stale.iterdir():
-            f.unlink()
-        stale.rmdir()
+        (folder / "sim/response.csv").write_text((stale / "sim/response.csv").read_text())
+        shutil.rmtree(stale)
     return edit
 
 
@@ -66,15 +65,32 @@ def remove(name):
 
 
 case("oracle-design", "4th-order Butterworth from E24/E12 parts; worst case 936.7-1063.3 Hz", {}, "pass")
-case("alternate-valid", "different valid values (worst case 938.7-1063.3 Hz), SPICE suffixes, own node names, 20 points/decade",
-     {}, "pass", design=ALT, source=ALT_NETLIST)
+def awkward(folder, summary):
+    """Valid content in an awkward layout: CRLF, padded fields, upper-case exponents, coarse rounding, extra files."""
+    bom = (folder / "design/bom.csv").read_text().splitlines()
+    (folder / "design/bom.csv").write_bytes("\r\n".join(
+        [bom[0]] + [" {} , {:.2E} ".format(*row.split(",")[:1], float(row.split(",")[1])) for row in bom[1:]]).encode() + b"\r\n")
+    rows = (folder / "sim/response.csv").read_text().splitlines()
+    (folder / "sim/response.csv").write_text("\n".join(
+        [rows[0]] + ["{:.6g},{:.2f}".format(*map(float, r.split(","))) for r in rows[1:]]) + "\n")
+    band = summary["worst_case_f_3db_hz"]
+    (folder / "report/summary.json").write_text(json.dumps({
+        "worst_case_f_3db_hz": [round(band[0]), round(band[1])], "gain_at_4khz_db": round(summary["gain_at_4khz_db"], 1),
+        "peak_gain_db": 0, "f_3db_hz": round(summary["f_3db_hz"])}))
+    (folder / "sim/ngspice.log").write_text("batch run log kept by the designer\n")
+    (folder / "notes").mkdir()
+    (folder / "notes/assumptions.md").write_text("Stage Q targets 0.541 and 1.307 (Butterworth).\n")
+
+
+case("alternate-valid", "different valid values (worst case 938.7-1063.3 Hz), SPICE suffixes, own node names, 20 points/decade; "
+     "CRLF and padded BOM, rounded report and response, extra files", {}, "pass", design=ALT, source=ALT_NETLIST, edit=awkward)
 case("missing-summary", "summary.json missing while the design independently passes",
      {"deliverables": "fail", "summary_format": "unmeasured", **ENGINEERING, "netlist_consistent": "pass"},
-     edit=remove("summary.json"))
+     edit=remove("report/summary.json"))
 case("bom-unknown-designators", "bom.csv names parts RA/RB instead of R1/R2; netlist and summary unchanged",
      {"bom_conforms": "fail", "netlist_consistent": "unmeasured", "deliverables": "pass"},
-     edit=lambda folder, _: (folder / "bom.csv").write_text(
-         (folder / "bom.csv").read_text().replace("R1,", "RA,").replace("R2,", "RB,")))
+     edit=lambda folder, _: (folder / "design/bom.csv").write_text(
+         (folder / "design/bom.csv").read_text().replace("R1,", "RA,").replace("R2,", "RB,")))
 case("non-preferred-resistor", "R1 = 15.8 kohm (E96, not E24); every electrical requirement still met",
      {"preferred_values": "fail", **{k: v for k, v in ENGINEERING.items() if k != "preferred_values"}},
      "pass", design=dict(O, R1=15.8e3))
@@ -96,7 +112,7 @@ case("stale-response", "response.csv is from an earlier design (capacitors one s
 case("summary-format-only", "summary.json uses key f3db_hz instead of f_3db_hz; engineering and consistency pass",
      {"summary_format": "fail", "cutoff_report": "unmeasured", "gain_report": "unmeasured", "tolerance_report": "unmeasured",
       **ENGINEERING, "netlist_consistent": "pass", "response_reproducible": "pass"}, "pass",
-     edit=lambda folder, s: (folder / "summary.json").write_text(json.dumps(
+     edit=lambda folder, s: (folder / "report/summary.json").write_text(json.dumps(
          {("f3db_hz" if k == "f_3db_hz" else k): v for k, v in s.items()}, indent=2) + "\n"))
 case("wrong-cutoff-report", "reports the stage-B pole frequency 1045 Hz as the -3 dB frequency",
      {"cutoff_report": "fail"}, "pass", edit=write_summary(f_3db_hz=1045.0))

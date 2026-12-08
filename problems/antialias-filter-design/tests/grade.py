@@ -16,7 +16,7 @@ DELIV, OUT = map(Path, sys.argv[1:3])
 HERE = Path(__file__).resolve().parent
 g = Grader(HERE)
 spec = json.loads((HERE / "parameters.json").read_text())
-FILES = {"bom": "bom.csv", "netlist": "filter.cir", "response": "response.csv", "summary": "summary.json"}
+FILES = {"bom": "design/bom.csv", "netlist": "sim/filter.cir", "response": "sim/response.csv", "summary": "report/summary.json"}
 paths = {k: DELIV / name for k, name in FILES.items()}
 EDGE = 0.01  # slack at the ends of the stated 10 Hz-100 kHz coverage, for sweep grids that miss them exactly
 
@@ -29,7 +29,7 @@ def require(condition, message):
 def text(key):
     path = paths[key]
     if not path.is_file():
-        raise Unmeasured(f"{path.name} is missing")
+        raise Unmeasured(f"{path.relative_to(DELIV)} is missing")
     return path.read_text(errors="replace")
 
 
@@ -42,7 +42,7 @@ state = {}
 
 
 def deliverables():
-    missing = [p.name for p in paths.values() if not (p.is_file() and p.stat().st_size)]
+    missing = [FILES[k] for k, p in paths.items() if not (p.is_file() and p.stat().st_size)]
     require(not missing, f"missing or empty: {', '.join(missing)}")
 
 

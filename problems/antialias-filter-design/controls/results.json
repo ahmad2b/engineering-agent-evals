@@ -1,16 +1,46 @@
 {
   "problem": "antialias-filter-design",
-  "date_utc": "2026-12-08T02:58:17+00:00",
-  "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-  "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
+  "date_utc": "2026-12-08T03:00:54+00:00",
+  "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+  "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+  "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+  "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
   "all_ok": true,
   "uncovered_requirements": [],
   "unverified_requirements": [],
   "missing_current_cases": [],
+  "instances": [
+    {
+      "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+      "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+      "inputs": null,
+      "supplied": false,
+      "cases": 15,
+      "all_ok": true,
+      "unverified_requirements": [],
+      "case_names": [
+        "alternate-valid",
+        "bom-unknown-designators",
+        "cutoff-low",
+        "missing-summary",
+        "netlist-value-mismatch",
+        "nominal-tolerance-report",
+        "non-preferred-resistor",
+        "oracle-design",
+        "peaking",
+        "second-stage-detuned",
+        "stale-response",
+        "summary-format-only",
+        "tolerance-edge",
+        "wrong-cutoff-report",
+        "wrong-gain-report"
+      ]
+    }
+  ],
   "cases": [
     {
       "case": "alternate-valid",
-      "truth": "different valid values (worst case 938.7-1063.3 Hz), SPICE suffixes, own node names, 20 points/decade",
+      "truth": "different valid values (worst case 938.7-1063.3 Hz), SPICE suffixes, own node names, 20 points/decade; CRLF and padded BOM, rounded report and response, extra files",
       "ok": true,
       "mismatches": [],
       "verdicts": {
@@ -30,21 +60,30 @@
       },
       "conflicts": [],
       "execution": {
-        "fixture_sha256": "a629bb78dac9792d08d971217c08f40cb45b4ebd61d0d1509426c8ceb236ef77",
-        "submission_sha256": "7bc96897e59631b0a82d1f3538b32703ba243f529d4dc882b5208a2af8042b7d",
+        "fixture_sha256": "c5d70e29aa80edeef28d95a560afb26ac70532208d9bed0ece78109e4218f073",
+        "submission_sha256": "9b2feec99a183bad119f83edd94ea46af4b0af60bf14bcdd4d4a3f2427a2854d",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:57:49+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:37+00:00"
       },
       "current": true
     },
@@ -71,20 +110,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "162c8ea2645e466e8d3b18799927cce133c7a1dd8ba53ae8c1dabed9e00a3c3c",
-        "submission_sha256": "afadfd9a4464cda44599aed6e8286e678339057f6278a00c6eaf596a76177f1a",
+        "submission_sha256": "13d4e7f1d743fe9bc0f7cf7c677d7f2c73c3006b4e0618f7cd5e3162ad8256ec",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:57:51+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:38+00:00"
       },
       "current": true
     },
@@ -111,20 +159,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "b6bc69ad2a383f210baa25a5c38c1c22808940457c335dd3172d66fae34e9e46",
-        "submission_sha256": "be6ca0f9818d40d817acc8f2ebf2d89db8c21106709f3336fb4e7c82c5dabb3f",
+        "submission_sha256": "9c7c6c7cc056b704ebc1d04d448eb2f8a20f5200863648e857894e4dc012fc9b",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:57:53+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:39+00:00"
       },
       "current": true
     },
@@ -151,20 +208,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "7ebc401ac8097096b6d213147b64e8726f75d999c3a3d8a06d3178ef2fd9dcf9",
-        "submission_sha256": "4aab295f4f0c1e5ab8c94521a2acbe6c67146f1bb131e8a97dcd7be82277d438",
+        "submission_sha256": "2112cd91399caa2e7ddd99e81bd2e61d5757af5c12750488d9d8c5a02bd31e1d",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:57:55+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:40+00:00"
       },
       "current": true
     },
@@ -191,20 +257,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "42d99c2b0dd9e792a84904ae6c0f3f2a80ea663bb7b39da6491cead03e41d9bc",
-        "submission_sha256": "12a423f5c1157a33d4a875015c6f389532291831f4c52fa9986620f13e160615",
+        "submission_sha256": "6951c7f2f805ea8707675c6797a0f74448b64b153d3972913c22eaea71f0929a",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:57:57+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:41+00:00"
       },
       "current": true
     },
@@ -231,20 +306,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "c3c1483b27a663e43c67e89cf4e32a6cb1c3c84c338cccb1ce0a4fd08267949d",
-        "submission_sha256": "d7217bfd9406f17fdca1e260375179f24ec38a2e59dad4fa649b7bfdae15ba23",
+        "submission_sha256": "efc49cc37d0324097e99dc9e3e62bfecca99c6926a2f4d0b6026222eaf566434",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:57:59+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:42+00:00"
       },
       "current": true
     },
@@ -271,20 +355,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "2a6aab655d23bc592ddebaf75db77151ed66f21f53814df8574a131c83c966cf",
-        "submission_sha256": "f599bbb15b9ffe331469567a607bcf30250f91e52aa0314ede025c59c84bc04f",
+        "submission_sha256": "d667df72a15eea3a5488ad3ef7f7b95e7e2b4f72f0ba8f9f2f90e74e20371f43",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:58:01+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:43+00:00"
       },
       "current": true
     },
@@ -311,20 +404,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "0233764a4255b3fbdbd02cd9da239879a4fa128e1581ac42944baa23ae6b42d7",
-        "submission_sha256": "e791fa753d534bca9cc9af9516b42aee59c6a6139d14c72da900e90ee0afab4a",
+        "submission_sha256": "7d17ee8aa5a530b563d5c2435eacbcf77899cb8794ce82b6720898593ad9756c",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:58:03+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:44+00:00"
       },
       "current": true
     },
@@ -351,20 +453,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "b998dc014b39bea0191c594e8742d96c555fcea1886b9edb05fcf6477c77f174",
-        "submission_sha256": "003d3563dc84385271e311d300ba7480f4e64a9bc85b2100b99386fa56d6e9f4",
+        "submission_sha256": "9b10b29e46560e17335b11f45a35165aaad8b4b0049eac34e1329a4ecbba0ec6",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:58:05+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:45+00:00"
       },
       "current": true
     },
@@ -391,20 +502,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "5c022756d086114209038ad2a30bfc44d4966b2705f0ac7a3e015565539aa5ee",
-        "submission_sha256": "2085bbcb6219a0e01cb16dfd833c13655b51ec4ce374caa27f2440ccbf509276",
+        "submission_sha256": "eadf8e4f534395df4f74d53b4a5bcba42485c78b8fa6596b5794aedfbb2af97f",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:58:08+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:47+00:00"
       },
       "current": true
     },
@@ -431,20 +551,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "c31fa703d40def7e19cc73818a706faab2847b8c28a92fa286ea2f599a7bc4ea",
-        "submission_sha256": "c3d5104a5942e9629722df6a89712bde74cf15e25b0b7f95f2c63985113ac048",
+        "submission_sha256": "6dd69759508285329bd74339f11319a6e55f11ecba2b77123c11b60d8519abd8",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:58:10+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:49+00:00"
       },
       "current": true
     },
@@ -471,20 +600,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "dc1f7adbff39b7034f0974d637a7fa001d767a73c4e0bf839008b968fc12060d",
-        "submission_sha256": "a80c061cf135221c30d5f40a49024aaba19fb7104d742306d725013ec1270eaf",
+        "submission_sha256": "1f63a140ccc35d6823c7a7ec9fd4e26b4aee77058d09cac3ec80e6d2d51acb0a",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:58:12+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:50+00:00"
       },
       "current": true
     },
@@ -511,20 +649,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "33f91c69b5dd5851f739d70c396d7d863d6aeb68714d8e25824a30c4491dce0c",
-        "submission_sha256": "dda32c3446bfcb0cde2e2069585309b4f108ba7a75c869ee7b45e18c256c2c07",
+        "submission_sha256": "890da3df71ad19837531b283dc6a69e78adc2980abd30221500615f8c384e1b9",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:58:14+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:51+00:00"
       },
       "current": true
     },
@@ -551,20 +698,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "a1a4ad7c39244e9c0c15b1f4b45310a45826cbe0bfd20bc1e232414f532bd867",
-        "submission_sha256": "00d1cc6663884a87b4de64fc42d2f8b801e347a8e3b4edbdfabd94ae1a1006f4",
+        "submission_sha256": "9520fbae267aa312f715fe3d514f6101fa1699c06c9c0d4eabda2b656ccd0bda",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:58:15+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:52+00:00"
       },
       "current": true
     },
@@ -591,20 +747,29 @@
       "conflicts": [],
       "execution": {
         "fixture_sha256": "02cf81545fe654f44fe313b9471938a005b696da198f716351c1cd14c9de1f7a",
-        "submission_sha256": "2dca1ae9f03f148bbde916f0405d9b90e460be6a922ab4bc10d60fc27fd82f0b",
+        "submission_sha256": "c48466f8a61291242bff4550ef61f53db830844deccc5d712f404b3370c70d4f",
+        "inputs_sha256": null,
         "problem": {
           "name": "antialias-filter-design",
           "files": {
-            "task.toml": "4c8c3229685863eb2cf499d97713fb623201813651ef78a8010ae30c02ae7f06",
-            "instruction.md": "23c3590232075303880752d21c26aee0d9e5b3b276638dbdbcd07d9f75eb816f",
+            "task.toml": "820463ed6ce813815842cc7d441aa7df82cda4a14cb1cad2a85dc486dafbaa64",
+            "instruction.md": "146b1d20a8641b875ef8ea4cc7ef4adc286b314d7a6fe61cc91fd80fd8e11960",
             "environment": "f1129c3336b442ecc7f5956c6316b80a0caeb9298f29ac2c5cd1625516a0c3df",
-            "solution": "c614c4cce1b6b9fddfe49df6e79c242770352a381c5075ff6e2c8e7312c6e330",
-            "tests": "0933882acb1bda1cddf8c1910ad974064a1f7a389c0e215e8dd6da48df48e967"
+            "solution": "024a1adac630711a1bbd83875915add0204360ca560017ad7f5a56b8e5686dc8",
+            "tests": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee"
           }
         },
-        "verifier_image_id": "sha256:02264bd2afc271b0522f6c568433e433f385bdbeb2f3eba8bbae758b45f5b5f8",
-        "verifier_runtime_sha256": "4ab839e7e2a47c220dcacdcd7ac9532e4ede5c462c747f7db58eb0ae490d48ba",
-        "date_utc": "2026-12-08T02:58:17+00:00"
+        "evaluator_sha256": "8c04928f3ad8eaaea10acf5a062ecec51975bb7d376a3107821b3470d0cccdee",
+        "instance": {
+          "parameters_sha256": "812f463acbc6cfe834494fce057a497c3fb07b33925b1586e2e68222fd51b33c",
+          "effective_inputs": null,
+          "supplied_inputs": null
+        },
+        "evaluator_image_id": "sha256:e2a3ba13d46f44397eeeebfc17a988927a3b70f4b49ba2ea2c2173b425127f6f",
+        "verifier_image_id": "sha256:5f6a616cb320bc745b923f9e1ca085782833545f2f31249c6efb8f5ae198100d",
+        "verifier_runtime_sha256": "13508439a7fdd673de3ec419739a75430727345509138a3c5f54720afba5209d",
+        "entry_sha256": "79d9b642fb3eb4e6d6266eeef316b2f45f2e6205fae4bc32571dd9fd5ddd79f3",
+        "date_utc": "2026-12-08T03:00:54+00:00"
       },
       "current": true
     }

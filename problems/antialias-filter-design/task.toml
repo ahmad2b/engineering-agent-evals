@@ -1,10 +1,9 @@
 schema_version = "1.4"
 
 artifacts = [
-  "/home/user/Desktop/bom.csv",
-  "/home/user/Desktop/filter.cir",
-  "/home/user/Desktop/response.csv",
-  "/home/user/Desktop/summary.json",
+  "/home/user/Desktop/design",
+  "/home/user/Desktop/sim",
+  "/home/user/Desktop/report",
   { source = "/home/user/Desktop", destination = "workspace" },
 ]
 

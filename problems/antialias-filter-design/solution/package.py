@@ -82,13 +82,14 @@ def analytic_f3(v):
 
 def package(out, v, source=None):
     """Write the four deliverables for design v; source overrides the netlist text. Returns the summary."""
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "bom.csv").write_text("designator,value\n" + "".join(f"{d},{v[d]:g}\n" for d in ORDER))
+    for sub in ("design", "sim", "report"):
+        (out / sub).mkdir(parents=True, exist_ok=True)
+    (out / "design/bom.csv").write_text("designator,value\n" + "".join(f"{d},{v[d]:g}\n" for d in ORDER))
     source = source or netlist(v)
-    (out / "filter.cir").write_text(source)
+    (out / "sim/filter.cir").write_text(source)
     rows = simulate(source)
     rows = [r for r in rows if r[0] >= 10 * (1 - 1e-6)]
-    (out / "response.csv").write_text("frequency_hz,gain_db\n" + "".join(f"{f:.6g},{gdb:.6f}\n" for f, gdb in rows))
+    (out / "sim/response.csv").write_text("frequency_hz,gain_db\n" + "".join(f"{f:.6g},{gdb:.6f}\n" for f, gdb in rows))
     full = simulate(netlist(v, 200))
     corners = []
     for signs in itertools.product((-1, 1), repeat=8):
@@ -96,7 +97,7 @@ def package(out, v, source=None):
     summary = {"f_3db_hz": round(crossing(full), 3), "peak_gain_db": round(max(g for _, g in full), 4),
                "gain_at_4khz_db": round(at(full, 4000), 3),
                "worst_case_f_3db_hz": [round(min(corners), 2), round(max(corners), 2)]}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (out / "report/summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     return summary
 
 

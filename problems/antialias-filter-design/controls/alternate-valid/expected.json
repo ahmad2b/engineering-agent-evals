@@ -1,5 +1,5 @@
 {
-  "truth": "different valid values (worst case 938.7-1063.3 Hz), SPICE suffixes, own node names, 20 points/decade",
+  "truth": "different valid values (worst case 938.7-1063.3 Hz), SPICE suffixes, own node names, 20 points/decade; CRLF and padded BOM, rounded report and response, extra files",
   "expect": {},
   "others": "pass"
 }
