@@ -1,6 +1,6 @@
 # M1b-4: Licence and per-asset review
 
-**Status:** ready · **Branch:** `codex/M1b-4` · **Owns:** `LICENSE`, `NOTICE`, `docs/licensing.md` · **Reads:** everything (see [specs/README.md](README.md))
+**Status:** implemented · **Branch:** `codex/M1b-4` · **Owns:** `LICENSE`, `NOTICE`, `docs/licensing.md` · **Reads:** everything (see [specs/README.md](README.md))
 
 ## Objective
 
@@ -50,3 +50,28 @@ The starter collection is not presented as externally ready until this lands (AD
 | 2 | Every starter-collection problem and every image toolchain has a licensing row with a verified source link | `docs/licensing.md` |
 | 3 | Blocking items, if any, are listed with options | `docs/licensing.md` |
 | 4 | Exported evaluator image obligations are stated | `docs/licensing.md` |
+
+## Implementation report
+
+Added the canonical [Apache-2.0 licence](../LICENSE), a [third-party notice](../NOTICE) and the [distribution review](../docs/licensing.md). Based on `06497e1`, including the M1b-3 authoring template. The review documents release gates. It does not approve external release.
+
+| # | Result | Evidence |
+| --- | --- | --- |
+| 1 | Met for identified included source | `cmp` matched LICENSE byte-for-byte to the ASF text. NOTICE embeds the MIT texts from the pinned EngiWorld repository and shadcn registry source, and Martin Kraska’s notice from the identified CalculiX-Examples repository. Unverified material is explicitly held. The CalculiX notice records the ancestry without asserting a match to an exact deck. |
+| 2 | Met for the inventory; per-asset clearance is partial | Seven starter package rows cover all eight entries, with nine remaining historical problem rows. Reviewed the tracked Docker recipes and principal toolchains against primary sources. Exact package and binary-layer samples corroborate the recorded terms. The review states which transitives and source/notice bundles still need to be checked for a concrete release image or workspace build. |
+| 3 | Met | The release-blocker table distinguishes imported CAD and beam assets, historical evidence and submissions, model records and training, exported images, and prebuilt workspace bundles. Each has a clearance, replacement or exclusion route. |
+| 4 | Met | The export section documents the exact-layer inventory, notice and corresponding-source obligations, as well as potential combined-work and network terms. Inspected an existing antialias evaluator without running the grader. Its package copyright file is present, while the project licence and NOTICE are absent from the evaluator layer. |
+
+### Verification
+
+- Compared Git blob IDs against EngiWorld’s pinned tree and instruction text against each pinned task manifest. Exact matching found copied inputs, checkers and reference files in packages and record trees; the sensor reference PCB matches after the upstream-declared CRLF conversion. The reference [CalculiX-Examples tree](https://github.com/calculix/CalculiX-Examples/tree/316273e9105e44ce7e3ee05059dac1bc3f256a69) has MIT terms and neither exact beam deck. This does not exclude an adapted or historic ancestor.
+- Compared the four tracked workspace components with shadcn’s base-nova registry outputs, allowing final newline normalization. Matched Blender and FreeCAD release checksums to the pinned sensor recipes.
+- Read package copyright files and component notices from existing beam, antialias, corrected bridge and sensor images in offline disposable containers. In particular, the TetGen 0.8.4 installed wheel contains both its MIT wrapper licence and the native AGPL-3.0-or-later licence. No evaluator or model run was launched.
+- Checked local file links and reconciled the package table with the starter manifest and the tracked problem inventory. Compared the committed licence bytes and notice text to upstream. No problem, history, image recipe or existing execution record was changed.
+
+### Corrections and handover
+
+- The source fields in the bridge and sensor `task.toml` files record an MIT repository-level provenance. The upstream grant explicitly identifies original code and preserves separate terms for bundled components. Future versions should identify the rights for individual asset classes and reference the exact notices. Original task text, mesh, scene and input bytes need scoped confirmation before publication. The beam field should describe CalculiX-Examples as a cited upstream lineage until the exact imported decks are traced.
+- Both sensor tasks call the reference generation scripts unpublished. They are present at the pinned source under `_internal/`, though the local oracle uses the reference deliverables. Their provenance strengthens the generation claim and does not establish a grant for all outputs.
+- Prioritise a curated source release containing the foundation, self-authored material and reviewed generated problems. Omit unresolved historical assets and record payloads, including duplicates and history, from the proposed artifact. Build evaluator images locally until an artifact-specific binary licence/source process is ready. A full-checkout or image release still needs the documented rights and legal decisions.
+- The clean-machine walkthrough remains a separate adoption gate. Integration should keep the external release status blocked for affected artifacts until those decisions are made.
