@@ -26,6 +26,7 @@ Pass-through to the foundation's commands (same arguments as the scripts they na
 
   ./evals build|describe|summary|export|run ...           scripts/evaluate.py (the evaluation operation)
   ./evals collection check|evaluate|report|compare ...    scripts/collection.py (collections, runs, comparison)
+  ./evals compare-versions --a RUN... --b RUN...          two versions' attempts: pass counts and change classes (JSON)
   ./evals new-problem|lint|qualify|card ...               authoring: new_problem, lint_problem, check_controls, problem_card
 
 Your project (default ~/engineering-evals, or EVALS_PROJECT) holds everything you create: evaluations, collections,
@@ -43,6 +44,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import tomllib
 import webbrowser
@@ -54,6 +56,7 @@ SCRIPTS = ROOT / "scripts"
 PASS = {
     **{c: ("evaluate.py", c) for c in ("build", "describe", "summary", "export", "run")},
     "collection": ("collection.py", None),
+    "compare-versions": ("collection.py", "compare-versions"),
     "new-problem": ("new_problem.py", None),
     "lint": ("lint_problem.py", None),
     "qualify": ("check_controls.py", None),
@@ -376,6 +379,10 @@ def cmd_interop(argv):
     h.add_argument("jobs", nargs="+", type=Path); h.add_argument("--set", required=True)
     h.add_argument("--system", required=True); h.add_argument("--version", required=True)
     h.add_argument("--outputs-dir", type=Path, help="where to write the converted outputs (default: in your project)")
+    h.add_argument("--map", action="append", default=[], metavar="TASK=ENTRY",
+                   help="evaluate a Harbor task's deliverables against another entry (recorded as a condition)")
+    h.add_argument("--condition", action="append", default=[], metavar="KEY=VALUE",
+                   help="adopter-declared execution condition Harbor does not record (for example service_tier=priority)")
     r = sub.add_parser("runs").add_subparsers(dest="action", required=True)
     ri = r.add_parser("import"); ri.add_argument("run", type=Path); ri.add_argument("--set", required=True)
     rr = r.add_parser("reevaluate"); rr.add_argument("run", type=Path); rr.add_argument("--set", required=True); rr.add_argument("--run-id")
@@ -396,10 +403,17 @@ def cmd_interop(argv):
             code, _ = interop.evaluate_outputs(resolve(args.set), args.outputs, args.run_id)
             return code
         elif args.group == "harbor":
-            dest = args.outputs_dir or ensure_project(project) / "harbor-imports" / time.strftime("%Y%m%dT%H%M%S")
+            dest = args.outputs_dir
+            if not dest:  # unique even for imports started within the same second
+                base = ensure_project(project) / "harbor-imports"
+                base.mkdir(parents=True, exist_ok=True)
+                dest = Path(tempfile.mkdtemp(prefix=time.strftime("%Y%m%dT%H%M%S-"), dir=base))
+                dest.rmdir()
             manifest = resolve(args.set)
             codes = 0
-            for a in interop.harbor_outputs(args.jobs, manifest, dest, args.system, args.version):
+            mapping = dict(m.split("=", 1) for m in args.map)
+            declared = dict(c.split("=", 1) for c in args.condition)
+            for a in interop.harbor_outputs(args.jobs, manifest, dest, args.system, args.version, mapping, declared):
                 code, run = interop.evaluate_outputs(manifest, Path(a["outputs"]))
                 codes |= code
                 print(f"attempt {a['attempt']}: run -> {run}")

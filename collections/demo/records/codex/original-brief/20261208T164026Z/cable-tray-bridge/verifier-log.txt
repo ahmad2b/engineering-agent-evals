@@ -1,0 +1,1 @@
+{"problem": "cable-tray-bridge-corrected", "summary": {"gate": {"pass": 10, "fail": 1}, "reporting": {"fail": 1}, "objective": {"measured": 1}}}

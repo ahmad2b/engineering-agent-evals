@@ -1,6 +1,6 @@
 # From infrastructure to demonstrated value: assessment and proposed milestone (M3)
 
-**Status:** §0–§7 are the first proposal. **§8 is the revised milestone for review, and supersedes §5–§7 where they differ.** · **Date:** 2026-12-08 · Execution interoperability is frozen at the M2a slice.
+**Status:** §0–§7 are the first proposal and §8 its revision. **§9 is the agreed scope being implemented; it supersedes both where they differ.** · **Date:** 2026-12-08 · Execution interoperability is frozen at the M2a slice.
 
 ## 0. The short version
 
@@ -244,3 +244,68 @@ We do not set out to establish which agent is better. Deferred: the calibration 
    Or keep the effort fixed and change only the instruction.
 2. Include the sensor-pod problem in the loop (about 13 min per trial) or only in the qualified set?
 3. The multi-attempt comparison rule: "a change is claimed only if one side fails in every attempt and the other in none". Agree it, or prefer a different stated rule?
+
+## 9. Agreed scope (2026-12-08)
+
+### Product boundary
+
+- **The foundation** evaluates systems, presents trustworthy evidence and enforces **evaluation comparability**: the same problem version, evaluator and instance, and recorded runtime.
+- **The adopter** declares system identity, version and execution conditions, and decides how to improve their system.
+- **Comparing different agents is as valid as comparing versions of one.** Differing conditions are shown, never forbidden. Comparability is about the evaluation, not about running the same agent.
+- **There is no mandatory improvement experiment.** Comparison is demonstrated with existing runs that differ meaningfully. More trials only if that evidence proves insufficient.
+
+### Repeated attempts
+
+- Runs with the same system, version and conditions are **attempts of one version**.
+- For each problem and requirement, show **pass counts per side** (*k of n*).
+- Classify each change (foundation rule, with tests):
+
+| Class | Meaning |
+| --- | --- |
+| Consistent improvement | A never passes; B always passes |
+| Consistent regression | The reverse |
+| Partial improvement | B passes more often than A, but not always |
+| Partial regression | The reverse |
+| Unchanged | Same outcome in every attempt on both sides |
+| Variable | Equal pass counts with mixed outcomes |
+| Not comparable | The evaluation is not like for like |
+
+- No statistical significance is claimed.
+- Objectives show their values per attempt, never a verdict.
+
+### Work (minimum for a coherent MVP)
+
+1. **Requalify** `cable-tray-bridge-corrected` and `sensor-pod-enclosure-corrected` (previous records kept as `results-before-requalification.json`). Add both to a **demo set**, for private demonstration only until D3. No new agent trials.
+2. **Foundation:** an attempt-group comparison (`./evals compare-versions`) implementing the rule above. **Harbor import gains an entry mapping**, so existing deliverables can be evaluated against a named entry.
+3. **Demo evidence from existing runs:** re-evaluate the recorded Codex bridge deliverables (original brief, corrected brief) and the sensor-pod deliverables against the corrected problems. Each run declares the brief the agent saw as a condition.
+4. **Experience:**
+   - a run overview (coverage, outcomes, adopter tags, failures, objectives, ceiling notice);
+   - evidence and trajectory links from results;
+   - a version comparison by attempt groups;
+   - the grid filtered by system.
+5. **External adoption rehearsal:** a fresh project with the team's own problem (authoring kit) plus a library problem, an external executor, the workspace, and a version comparison. Times and interventions recorded. Then an outsider (V4), by the team.
+6. **Docs:** one adopter path.
+
+### Acceptance (replaces §8)
+
+1. Both problems requalify, with every control as designed and a per-instance record. The earlier records are retained.
+2. For any run, the overview answers coverage, outcomes, by-tag counts, failures (value, limit, instrument) and objectives without opening files. Each result links its submitted work and evidence.
+3. A version comparison across attempt groups shows *k of n*, classifies changes by the stated rule, includes partial changes, marks variable outcomes, and shows objective values. Tests cover every class.
+4. The demo set shows a meaningful difference between two real runs of the same problem (the bridge), with evidence down to the FE measurement.
+5. The rehearsal evaluates a team's own problem and an external executor's outputs into the workspace without changing the foundation.
+6. No regressions: contracts unchanged except optional fields; tests, lint and build pass.
+
+### Course correction and outcome (2026-12-08)
+
+**Focus moved from problem upkeep to the foundation.** Requalification and new problems are research-side work. The MVP proves the foundation with problems that already evaluate cleanly and with runs that already exist. Items 1 and 3 above are narrowed accordingly.
+
+| Item | Outcome |
+| --- | --- |
+| 1 | `cable-tray-bridge-corrected` requalified (14 cases, all as designed). Sensor-pod requalification is **deferred** and its earlier record restored. **Known foundation defect:** the evaluator runs as root with `--cap-drop ALL`, so it cannot write a workspace under a home directory owned by another user with mode 0700 (sensor-pod's verifier image). Every case was reported as an evaluator failure, none as a wrong verdict. |
+| 2 | Done: `compare-versions`, `harbor import --map/--condition`, shipped collections resolvable by name. Fixed: two Harbor imports started in the same second collided on their staging folder. |
+| 3 | Two shipped collections from recorded runs only, with no new trials. Earlier attempts whose agent never started (setup, network and authentication failures of the executor) are excluded. **`demo`:** one Codex run per brief; physical deflection gate 0 of 1 → 1 of 1 (0.113 mm against ≤ 0.03 mm); stiffness per volume 0.017 → 0.051. **`model-upgrade`:** gpt-6.1 vs gpt-6.2 on three release problems; every requirement unchanged (ceiling). |
+| 4 | Done; verified in the browser (collection grid, run overview, version comparison). |
+| 5 | Done in a fresh project: own problem plus library problem, scripted external executor, comparison showing a consistent regression. No foundation change needed. The outsider (V4) remains for the team. |
+| 6 | `docs/adopter/README.md`: "Compare versions of your system". |
+
+Acceptance 1 is met for the bridge only. Acceptance 4 is met with one attempt per side, so changes are counted as k of n with n = 1 and nothing more is claimed.

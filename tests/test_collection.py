@@ -180,3 +180,76 @@ class DockerJourneyTest(unittest.TestCase):
             subprocess.run(["bash", str(ROOT / "examples/ci/rehearse.sh")], cwd=tmp,
                            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}, check=True)
         self.assertEqual(status(), before)
+
+
+def objective_result(verdict="pass", stiffness=0.05):
+    r = result(verdict)
+    r["requirements"].append({"id": "stiffness", "kind": "objective", "statement": "Maximise stiffness per volume",
+                              "limit": {"direction": "maximize", "quantity": "stiffness_per_volume"}})
+    r["measurements"] = [{"id": "fe_stiffness", "quantity": "stiffness_per_volume", "value": stiffness, "instrument": "3D FE"}]
+    r["verdicts"].append({"requirement": "stiffness", "verdict": "measured", "measurements": ["fe_stiffness"]})
+    return r
+
+
+class VersionComparisonTests(unittest.TestCase):
+    """Attempt groups: k of n per requirement, consistent and partial changes, variable outcomes, objectives as values."""
+
+    def side(self, verdicts, conditions=None, stiffness=None):
+        runs = []
+        for i, v in enumerate(verdicts):
+            res = objective_result(v, stiffness[i]) if stiffness else result(v)
+            runs.append((metadata({"beam": "evaluated"}, conditions), {"beam": res}))
+        return runs
+
+    def change(self, a, b, requirement="stress", a_opts=None, b_opts=None):
+        report = collection.compare_versions(self.side(a, **(a_opts or {})), self.side(b, **(b_opts or {})))
+        entry = report["entries"][0]
+        return report, next(r for r in entry["requirements"] if r["requirement"] == requirement)
+
+    def test_classes_follow_the_stated_rule(self):
+        cases = [
+            (["fail", "fail", "fail"], ["pass", "pass", "pass"], "consistent-improvement"),
+            (["pass", "pass"], ["fail", "fail"], "consistent-regression"),
+            (["fail", "fail", "fail"], ["pass", "fail", "pass"], "partial-improvement"),
+            (["pass", "pass", "pass"], ["pass", "fail", "pass"], "partial-regression"),
+            (["pass", "pass"], ["pass", "pass"], "unchanged"),
+            (["pass", "fail"], ["fail", "pass"], "variable"),
+            (["fail"], ["pass"], "consistent-improvement"),  # single attempts: same as the run comparison's labels
+        ]
+        for a, b, expected in cases:
+            with self.subTest(a=a, b=b):
+                _, row = self.change(a, b)
+                self.assertEqual(row["change"], expected)
+                self.assertEqual(row["a"]["passed"], a.count("pass"))
+                self.assertEqual(row["a"]["attempts"], len(a))
+                self.assertEqual(row["b"]["passed"], b.count("pass"))
+
+    def test_objectives_are_values_never_verdicts(self):
+        _, row = self.change(["pass", "pass"], ["pass", "pass"], requirement="stiffness",
+                             a_opts={"stiffness": [0.04, 0.041]}, b_opts={"stiffness": [0.05, 0.052]})
+        self.assertEqual(row["change"], "values")
+        self.assertEqual(row["a"]["values"], [0.04, 0.041])
+        self.assertEqual(row["b"]["values"], [0.05, 0.052])
+        self.assertEqual(row["direction"], "maximize")
+
+    def test_evaluation_identity_differences_are_not_comparable(self):
+        a = self.side(["pass", "pass"])
+        b = self.side(["fail", "fail"])
+        b[1][1]["beam"]["evaluation"]["evaluator_sha256"] = "other"
+        report = collection.compare_versions(a, b)
+        entry = report["entries"][0]
+        self.assertEqual(entry["status"], "not-comparable")
+        self.assertTrue(all(r["change"] == "not-comparable" for r in entry["requirements"]))
+
+    def test_declared_conditions_may_differ_and_are_shown(self):
+        report = collection.compare_versions(self.side(["pass"], conditions={"agent": "codex"}),
+                                             self.side(["fail"], conditions={"agent": "other-agent"}))
+        self.assertEqual(report["differing_conditions"], ["agent"])
+        self.assertEqual(report["entries"][0]["status"], "compared")
+
+    def test_missing_outputs_are_counted_not_hidden(self):
+        a = self.side(["pass", "pass"])
+        b = self.side(["pass"]) + [(metadata({"beam": "no-output"}), {"beam": None})]
+        report = collection.compare_versions(a, b)
+        entry = report["entries"][0]
+        self.assertEqual(entry["b"], {"attempts": 2, "evaluated": 1, "no_output": 1, "not_evaluated": 0})

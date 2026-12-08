@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse as parseToml } from "smol-toml";
 import type { Requirement } from "./repo";
-import { fileRef, listDirectory, PROJECT, readFile, readJson, ROOT } from "./sources";
+import { fileRef, listDirectory, PROJECT, readFile, readJson, ROOT, sources } from "./sources";
 import type { ControlRecord } from "./workspace";
 
 export const PYTHON = process.env.EVALS_PYTHON || "python3";
@@ -297,4 +297,5 @@ export function listEvaluations() {
 }
 
 /** The example label belongs to anything the foundation ships as a demonstration. */
-export const isExampleCollection = (id: string) => id === "starter";
+/** Shipped with the foundation (starter, demo), unless the project has its own collection of that name. */
+export const isExampleCollection = (id: string) => sources().collections[id] === path.join(/* turbopackIgnore: true */ ROOT, "collections", id, "collection.json");

@@ -2,7 +2,7 @@ import "server-only";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { GraderRecord, Requirement } from "./repo";
-import { fileRef, fileStat, listDirectory, readJson, readRef, sources } from "./sources";
+import { fileRef, fileStat, listDirectory, readJson, readRef, safePath, sources } from "./sources";
 
 type Fields = Record<string, unknown>;
 type Identity = { sha256?: string; files?: number; bytes?: number };
@@ -240,3 +240,27 @@ export function workspaceHref(params: Record<string, string>, section = "") {
 
 export type WorkspaceParams = Promise<Record<string, string | string[] | undefined>>;
 export const queryValue = (value: string | string[] | undefined) => typeof value === "string" ? value : "";
+
+/** The submitted work and execution evidence kept with a result, wherever the record retains them. Read-only links. */
+export function retainedFiles(resultRef: string) {
+  const file = safePath(resultRef);
+  if (!file) return { work: [], evidence: [] };
+  const dir = path.dirname(file);
+  const roots = { work: [path.join(dir, "submission", "work"), path.join(dir, "..", "work")],
+    evidence: [path.join(dir, "submission", "evidence"), path.join(dir, "..", "evidence")] };
+  const list = (base: string) => {
+    const out: { name: string; ref: string }[] = [];
+    const walk = (d: string) => {
+      for (const e of listDirectory(d)) {
+        if (out.length >= 80) return;
+        const loc = path.join(d, e.name);
+        if (e.isDirectory()) walk(loc);
+        else { const ref = fileRef(loc); if (ref) out.push({ name: path.relative(base, loc), ref }); }
+      }
+    };
+    walk(base);
+    return out;
+  };
+  const first = (candidates: string[]) => { for (const c of candidates) { const l = list(c); if (l.length) return l; } return []; };
+  return { work: first(roots.work), evidence: first(roots.evidence) };
+}

@@ -368,6 +368,102 @@ def compare_runs(mb, rb, mc, rc, policy):
             "violations": violations, "verdict": "fail" if violations else "pass"}
 
 
+def compare_versions(side_a, side_b):
+    """Compare two attempt groups (lists of (run meta, results)) requirement by requirement.
+
+    A version is identified by its declarer; its runs are attempts. Conditions may differ between the two sides (a
+    different agent is a valid comparison) and are reported, never blocking. Evaluation comparability is enforced:
+    every result of an entry must be like for like with the first one (compare_entry), and evaluated on one recorded
+    runtime. Per requirement it reports pass counts (k of n) and a class:
+      consistent-improvement / consistent-regression  one side never passes, the other always does
+      partial-improvement / partial-regression        pass counts differ otherwise
+      unchanged                                       every attempt on both sides has the same verdict
+      variable                                        equal pass counts with mixed outcomes
+      values                                          objectives: measured values per attempt, never a verdict
+      not-comparable                                  the evaluation is not like for like
+    No statistical significance is claimed."""
+    def conditions(side):
+        return [m.get("conditions", {}) for m, _ in side]
+    ca, cb = conditions(side_a), conditions(side_b)
+    keys = sorted({k for c in ca + cb for k in c})
+    differing = [k for k in keys if len({entry.canonical_sha256(c.get(k)) for c in ca + cb}) > 1]
+    entry_ids = sorted({eid for side in (side_a, side_b) for _, results in side for eid in results})
+    entries = []
+    for eid in entry_ids:
+        def tally(side):
+            rows = [next((r for r in m["entries"] if r["id"] == eid), None) for m, _ in side]
+            outs = [results.get(eid) for _, results in side]
+            return {"attempts": sum(1 for r in rows if r), "evaluated": sum(1 for o in outs if o),
+                    "no_output": sum(1 for r in rows if r and r.get("outcome") == "no-output"),
+                    "not_evaluated": sum(1 for r, o in zip(rows, outs) if r and not o and r.get("outcome") != "no-output")}, \
+                   [o for o in outs if o], [r.get("verifier_runtime_sha256") for r, o in zip(rows, outs) if r and o]
+        ta, ra, rta = tally(side_a)
+        tb, rb, rtb = tally(side_b)
+        allres = ra + rb
+        notes, incomparable = [], set()
+        if allres:
+            ref = allres[0]
+            for other in allres[1:]:
+                rows, n = compare_entry(ref, other)
+                notes.extend(x for x in n if x not in notes)
+                incomparable.update(r["requirement"] for r in rows if r["change"] == "not-comparable")
+            if len({x for x in rta + rtb if x} ) > 1 or (any(x is None for x in rta + rtb) and any(rta + rtb)):
+                notes.append("verifier runtime differs or is missing")
+        defs = {r["id"]: r for res in allres for r in res["requirements"]}
+        requirements = []
+        for rid, req in defs.items():
+            def verdicts(results):
+                return [next((v["verdict"] for v in res["verdicts"] if v["requirement"] == rid), None) for res in results]
+            va, vb = verdicts(ra), verdicts(rb)
+            row = {"requirement": rid, "kind": req["kind"], "statement": req.get("statement"),
+                   "a": {"attempts": len(va), "passed": va.count("pass"), "verdicts": va},
+                   "b": {"attempts": len(vb), "passed": vb.count("pass"), "verdicts": vb}}
+            if notes or rid in incomparable:
+                row["change"] = "not-comparable"
+            elif req["kind"] == "objective":
+                def values(results):
+                    out = []
+                    for res in results:
+                        v = next((x for x in res["verdicts"] if x["requirement"] == rid), {})
+                        ms = {m["id"]: m for m in res.get("measurements", [])}
+                        cited = [ms[i].get("value") for i in v.get("measurements", []) if i in ms]
+                        out.append(cited[0] if cited else None)
+                    return out
+                row.update(change="values", direction=(req.get("limit") or {}).get("direction"))
+                row["a"]["values"], row["b"]["values"] = values(ra), values(rb)
+            elif not va or not vb:
+                row["change"] = "not-evaluated"
+            else:
+                pa, pb = row["a"]["passed"] / len(va), row["b"]["passed"] / len(vb)
+                if len(set(va + vb)) == 1:
+                    row["change"] = "unchanged"
+                elif pa == 0 and pb == 1:
+                    row["change"] = "consistent-improvement"
+                elif pa == 1 and pb == 0:
+                    row["change"] = "consistent-regression"
+                elif pb > pa:
+                    row["change"] = "partial-improvement"
+                elif pb < pa:
+                    row["change"] = "partial-regression"
+                else:
+                    row["change"] = "variable"
+            requirements.append(row)
+        entries.append({"id": eid, "status": "not-comparable" if notes else "compared" if allres else "not-evaluated",
+                        "notes": notes, "a": ta, "b": tb, "requirements": requirements})
+    side = lambda s: {"systems": sorted({f"{m['system']['name']} {m['system']['version']}" for m, _ in s}),  # noqa: E731
+                      "runs": [m["run_id"] for m, _ in s]}
+    return {"contract": "engineering-evals/version-comparison@1", "a": side(side_a), "b": side(side_b),
+            "differing_conditions": differing, "entries": entries,
+            "note": "Pass counts per side; no statistical significance is claimed. Objectives are values, not verdicts."}
+
+
+def cmd_compare_versions(args):
+    side_a = [load_run(r)[1:] for r in args.a]
+    side_b = [load_run(r)[1:] for r in args.b]
+    print(json.dumps(compare_versions(side_a, side_b), indent=2))
+    return 0
+
+
 def cmd_compare(args):
     policy = {**DEFAULT_POLICY, **(read_object(args.policy) if args.policy else {})}
     if policy.keys() != DEFAULT_POLICY.keys() or any(
@@ -441,12 +537,15 @@ def main():
     c.add_argument("candidate", type=Path)
     c.add_argument("--policy", type=Path)
     c.add_argument("--out", type=Path, help="write a new comparison JSON file")
+    v = sub.add_parser("compare-versions", help="attempt groups: pass counts and change classes per requirement (JSON)")
+    v.add_argument("--a", nargs="+", type=Path, required=True, help="runs of the first version (its attempts)")
+    v.add_argument("--b", nargs="+", type=Path, required=True, help="runs of the second version")
     h = sub.add_parser("outputs-from-harbor")
     h.add_argument("jobs", nargs="+", type=Path)
     h.add_argument("--entry-id", help="map a single trial to a named collection entry")
     h.add_argument("--to", type=Path, required=True)
     args = parser.parse_args()
-    return {"check": cmd_check, "evaluate": cmd_evaluate, "report": cmd_report, "compare": cmd_compare,
+    return {"check": cmd_check, "evaluate": cmd_evaluate, "report": cmd_report, "compare": cmd_compare, "compare-versions": cmd_compare_versions,
             "outputs-from-harbor": cmd_outputs_from_harbor}[args.command](args) or 0
 
 

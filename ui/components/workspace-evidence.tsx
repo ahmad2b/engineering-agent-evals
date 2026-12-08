@@ -126,12 +126,10 @@ export function headline(g: GraderRecord) {
  * The overall reading, then what failed, by how much: each failed or unmeasured must-pass check with its measured value,
  * limit and instrument, all from the record. Nothing is computed beyond counting verdicts.
  */
-export function ResultSummary({ g }: { g: GraderRecord }) {
+/** Must-pass checks that did not pass, each with the value, limit and instrument the record holds. One implementation. */
+export function failureLines(g: GraderRecord) {
   const kinds = new Map(g.requirements.map((r) => [r.id, r]));
   const gates = g.verdicts.filter((v) => kinds.get(v.requirement)?.kind === "gate");
-  const failed = gates.filter((v) => v.verdict === "fail");
-  const unmeasured = gates.filter((v) => v.verdict !== "fail" && v.verdict !== "pass");
-  const passed = gates.length - failed.length - unmeasured.length;
   const quantities = isContract(g) ? contractQuantities(g) : [];
   const line = (requirement: string) => {
     const r = kinds.get(requirement);
@@ -140,6 +138,24 @@ export function ResultSummary({ g }: { g: GraderRecord }) {
     return { label: q?.label ?? r?.statement ?? requirement, statement: r?.statement, value: reading?.value !== undefined ? `${fmt(reading.value)} ${q?.unit ?? ""}`.trim() : null,
       limit: contractLimitText(r?.limit), instrument: reading?.instrument };
   };
+  const failed = gates.filter((v) => v.verdict === "fail");
+  const unmeasured = gates.filter((v) => v.verdict !== "fail" && v.verdict !== "pass");
+  return { gates, failed, unmeasured, line };
+}
+
+/** Objectives: the measured value per instrument against the reference the record holds. Values, never verdicts. */
+export function objectiveLines(g: GraderRecord) {
+  if (!isContract(g)) return [];
+  return contractQuantities(g).filter((q) => q.role === "objective").map((q) => ({
+    label: q.label, unit: q.unit, direction: q.direction,
+    readings: q.readings.map((r) => ({ instrument: r.instrument, value: r.value })),
+    reference: q.reference ? { value: q.reference.value, label: q.reference.label } : null,
+  }));
+}
+
+export function ResultSummary({ g }: { g: GraderRecord }) {
+  const { gates, failed, unmeasured, line } = failureLines(g);
+  const passed = gates.length - failed.length - unmeasured.length;
   const tone = failed.length ? "border-l-fail" : unmeasured.length ? "border-l-unmeasured" : "border-l-pass";
   return (
     <section aria-label="Summary" className={`rounded-md border border-l-4 ${tone} p-4`}>

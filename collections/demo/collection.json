@@ -1,0 +1,15 @@
+{
+  "contract": "engineering-evals/collection@1",
+  "name": "Bridge design: two briefs",
+  "entries": [
+    {
+      "id": "cable-tray-bridge",
+      "problem": "../../problems/cable-tray-bridge-corrected",
+      "tags": [
+        "structural",
+        "design-optimisation",
+        "physical-verification"
+      ]
+    }
+  ]
+}

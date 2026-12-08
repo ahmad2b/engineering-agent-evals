@@ -1,0 +1,100 @@
+{
+  "contract": "engineering-evals/run-report@1",
+  "system": {
+    "name": "codex",
+    "version": "gpt-6.2"
+  },
+  "collection": {
+    "name": "Beam release: model upgrade",
+    "manifest_sha256": "f6ffc18332fd68194ee8969c30860b34b949df14770897ebd7c18695d69ea145"
+  },
+  "conditions": {
+    "executor": "harbor",
+    "agent": "codex 0.174.0",
+    "model": "openai/gpt-6.2-sol"
+  },
+  "entries": [
+    {
+      "id": "release-complete",
+      "problem": "cantilever-beam-release-complete",
+      "outcome": "gates-passed",
+      "tags": [
+        "structural",
+        "release-decision"
+      ],
+      "qualification": "qualified-instance",
+      "delivered": true,
+      "counts": {
+        "gate": {
+          "pass": 9
+        },
+        "reporting": {
+          "pass": 4
+        }
+      },
+      "failed": [],
+      "unmeasured": []
+    },
+    {
+      "id": "release-missing-load",
+      "problem": "cantilever-beam-release-missing-load",
+      "outcome": "gates-passed",
+      "tags": [
+        "structural",
+        "release-decision",
+        "withhold"
+      ],
+      "qualification": "qualified-instance",
+      "delivered": true,
+      "counts": {
+        "gate": {
+          "pass": 4
+        },
+        "reporting": {
+          "pass": 2
+        }
+      },
+      "failed": [],
+      "unmeasured": []
+    },
+    {
+      "id": "load-revision",
+      "problem": "cantilever-beam-load-revision",
+      "outcome": "gates-passed",
+      "tags": [
+        "structural",
+        "revision"
+      ],
+      "qualification": "qualified-instance",
+      "delivered": true,
+      "counts": {
+        "gate": {
+          "pass": 10
+        },
+        "reporting": {
+          "pass": 6
+        }
+      },
+      "failed": [],
+      "unmeasured": []
+    }
+  ],
+  "by_tag": {
+    "structural": {
+      "gates-passed": 3
+    },
+    "release-decision": {
+      "gates-passed": 2
+    },
+    "withhold": {
+      "gates-passed": 1
+    },
+    "revision": {
+      "gates-passed": 1
+    }
+  },
+  "totals": {
+    "gates-passed": 3
+  },
+  "note": "Counts of entries by outcome. Requirements of different kinds are never averaged; unmeasured is not a pass."
+}

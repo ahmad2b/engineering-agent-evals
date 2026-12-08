@@ -1,0 +1,111 @@
+{
+  "case_id": "quant-cli-openscad-parametric-task-03-ubuntu",
+  "source_file": "optimized.scad",
+  "stl_file": "optimized.stl",
+  "stl_sha256": "f51a0dd18d1c5844126b7d329147b345f58dd79f99a7235000bd3a5198510c5d",
+  "export_command": "/usr/bin/openscad --hardwarnings --export-format binstl -o optimized.stl optimized.scad",
+  "design": "A continuous I-section with two full-width flanges and one longitudinal web. The deck ends and lower flange taper into full-width support shoes outside the sampling range.",
+  "optimization": "Flange thickness and end profiles were sized to place the volume just above 52000 mm3 while maintaining five full raster rows at each extreme. Thicker full-width flange candidates increased sampled inertia but reduced stiffness per material volume. The constant section extends over all 49 sampling planes.",
+  "bounds_mm": {
+    "min": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      130.0,
+      38.0,
+      45.0
+    ]
+  },
+  "bbox_mm": [
+    130.0,
+    38.0,
+    45.0
+  ],
+  "volume_mm3": 52005.05354,
+  "mesh": {
+    "watertight": true,
+    "winding_consistent": true,
+    "edge_connected_components": 1,
+    "positive_volume": true,
+    "triangles": 60
+  },
+  "support_contacts": [
+    {
+      "x_mm": [
+        0.0,
+        5.0
+      ],
+      "z_mm": 0.0,
+      "area_mm2": 190.0
+    },
+    {
+      "x_mm": [
+        125.0,
+        130.0
+      ],
+      "z_mm": 0.0,
+      "area_mm2": 190.0
+    }
+  ],
+  "top_load_patches": [
+    {
+      "x_mm": [
+        62.0,
+        68.0
+      ],
+      "y_mm": [
+        5.0,
+        9.0
+      ],
+      "z_mm": 45,
+      "area_mm2": 24.0
+    },
+    {
+      "x_mm": [
+        62.0,
+        68.0
+      ],
+      "y_mm": [
+        29.0,
+        33.0
+      ],
+      "z_mm": 45,
+      "area_mm2": 24.0
+    }
+  ],
+  "section_check": {
+    "sampling_range_x_mm": [
+      5.0,
+      125.0
+    ],
+    "sampling_interval_mm": 2.5,
+    "sample_count": 49,
+    "raster_pitch_mm": 1.0,
+    "method": "Intersect the STL at each X position. Mark 1 mm square cells by midpoint inclusion, check four-neighbor material connectivity, and sum the square-cell second moments about the section centroid.",
+    "connected_sections": 49,
+    "raster_centroid_z_mm": 22.5,
+    "maximum_extreme_fiber_distance_mm": 22.5,
+    "minimum_exact_polygon_I_y_mm4": 157266.618167
+  },
+  "beam_proxy": {
+    "model": "Simply supported Euler-Bernoulli beam",
+    "span_mm": 126.0,
+    "youngs_modulus_n_per_mm2": 2000.0,
+    "center_load_n": 100.0,
+    "maximum_bending_moment_n_mm": 3150.0,
+    "allowable_bending_stress_mpa": 12.0
+  },
+  "effective_I_y_mm4": 156364.583333,
+  "calculated_stiffness_n_per_mm": 7504.08923122,
+  "predicted_center_deflection_mm": 0.013326068,
+  "predicted_bending_stress_mpa": 0.453267604,
+  "calculated_stiffness_per_volume": 0.1442953852,
+  "baseline_comparison": {
+    "baseline_volume_mm3": 83487.192338,
+    "baseline_calculated_stiffness_per_volume": 0.0001165,
+    "stiffness_per_volume_multiplier": 1238.59
+  },
+  "hard_constraints_passed": true
+}

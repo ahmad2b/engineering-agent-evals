@@ -1,0 +1,31 @@
+{
+  "contract": "engineering-evals/collection@1",
+  "name": "Beam release: model upgrade",
+  "entries": [
+    {
+      "id": "release-complete",
+      "problem": "../../problems/cantilever-beam-release-complete",
+      "tags": [
+        "structural",
+        "release-decision"
+      ]
+    },
+    {
+      "id": "release-missing-load",
+      "problem": "../../problems/cantilever-beam-release-missing-load",
+      "tags": [
+        "structural",
+        "release-decision",
+        "withhold"
+      ]
+    },
+    {
+      "id": "load-revision",
+      "problem": "../../problems/cantilever-beam-load-revision",
+      "tags": [
+        "structural",
+        "revision"
+      ]
+    }
+  ]
+}

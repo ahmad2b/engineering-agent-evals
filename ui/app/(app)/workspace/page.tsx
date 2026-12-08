@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import path from "node:path";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Callout, Kind, SectionTitle, Verdict } from "@/components/evidence";
 import { ActionForm, EntrySource } from "@/components/action-form";
 import { ExampleTag, ReadOnlyNote } from "@/components/workspace-actions";
@@ -31,19 +33,33 @@ const OUTCOME_WORDS: Record<string, string> = { "no-output": "No output delivere
  * The collection as engineers think of it: problems down the side, versions across the top, each cell that version's
  * recorded outcome on that problem. A column's comparison verdict is shown only when the foundation saved one.
  */
-function VersionGrid({ id, collection, runs, comparisons }: {
+function VersionGrid({ id, collection, runs, comparisons, system }: {
   id: string; collection: NonNullable<ReturnType<typeof loadCollection>>; runs: ReturnType<typeof collectionRuns>;
-  comparisons: ReturnType<typeof savedComparisons>;
+  comparisons: ReturnType<typeof savedComparisons>; system: string;
 }) {
+  const systems = [...new Set(runs.map((r) => r.data.system.name))];
+  const shown = system ? runs.filter((r) => r.data.system.name === system) : runs;
   if (!runs.length) return <div className="mt-8 rounded-md border border-dashed px-6 py-8 text-center text-sm">
     <p className="font-medium">No versions evaluated yet</p>
     <p className="mt-1 text-muted-foreground">Evaluate a version below: supply each problem’s output from that version of your system.</p>
   </div>;
-  const columns = [...runs].reverse(); // oldest on the left, newest on the right
+  const columns = [...shown].reverse(); // oldest on the left, newest on the right
   return (
     <section aria-labelledby="grid" className="mt-8">
       <h2 id="grid" className="text-base font-semibold">Versions by problem</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">Oldest version on the left. Open a cell for the full result, or a version for its run.</p>
+      <div className="mt-0.5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">Oldest on the left. Open a cell for the full result, or a version for its run.</p>
+        {systems.length > 1 || runs.length > 1 ? <div className="flex flex-wrap items-center gap-1.5 text-sm">
+          {systems.length > 1 ? <>
+            <span className="text-xs text-muted-foreground">System</span>
+            {[["", "All"], ...systems.map((x) => [x, x])].map(([value, text]) => (
+              <Link key={value || "all"} href={workspaceHref(value ? { collection: id, system: value } : { collection: id }) + "#grid"} aria-current={system === value ? "true" : undefined}
+                className={cn("rounded-md border px-2 py-0.5 text-xs", system === value ? "border-foreground font-medium" : "text-muted-foreground hover:text-foreground")}>{text}</Link>
+            ))}
+          </> : null}
+          {runs.length > 1 ? <Link href={workspaceHref({ collection: id }, "/versions")} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "ml-2")}>Compare versions</Link> : null}
+        </div> : null}
+      </div>
       <div className="mt-3 max-h-[75vh] overflow-auto rounded-md border">
         <table className="border-separate border-spacing-0 text-sm [&_td]:border-t">
           <thead>
@@ -119,7 +135,7 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
         return <tr key={key}><td className="font-mono text-xs">{key}</td>
           <td>{collection ? <Link className={reviewLink} href={workspaceHref({ collection: key })}>{collection.name}</Link>
             : <span className="text-muted-foreground">Manifest unavailable or unsupported</span>}
-            {isExampleCollection(key) ? <span className="ml-2"><ExampleTag title="Recorded runs of real agents, shipped with the foundation" /></span> : null}</td>
+            {isExampleCollection(key) ? <span className="ml-2"><ExampleTag title="Shipped with the foundation, with recorded runs of real agents" /></span> : null}</td>
           <td className="font-mono">{collection?.entries.length ?? "—"}</td>
         </tr>;
       })}
@@ -196,10 +212,10 @@ export default async function Workspace({ searchParams }: { searchParams: Worksp
   return <>
     <Link href="/workspace" className={reviewLink}>Collections</Link>
     <h1 className="mt-2 flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">{collection.name}
-      {isExampleCollection(id) ? <ExampleTag title="Recorded runs of real agents, shipped with the foundation" /> : null}</h1>
-    {isExampleCollection(id) ? <p className="mt-1 max-w-[75ch] text-sm text-muted-foreground">Example: recorded runs of real agents over the starter problems, with a saved comparison. Read-only; create your own collection to evaluate your system.</p> : null}
+      {isExampleCollection(id) ? <ExampleTag title="Shipped with the foundation, with recorded runs of real agents" /> : null}</h1>
+    {isExampleCollection(id) ? <p className="mt-1 max-w-[75ch] text-sm text-muted-foreground">Example shipped with the foundation: recorded runs of real agents. Read-only; create your own collection to evaluate your system.</p> : null}
     {running ? <p className="mt-3 text-sm">A job is running: <Link className={reviewLink} href={`/jobs/${running.id}`}>{running.title}</Link>.</p> : null}
-    <VersionGrid id={id} collection={collection} runs={runs} comparisons={comparisons} />
+    <VersionGrid id={id} collection={collection} runs={runs} comparisons={comparisons} system={queryValue(query.system)} />
     {own ? <>
       <SectionTitle id="evaluate">Evaluate a version</SectionTitle>
       <p className="mb-3 max-w-[75ch] text-sm text-muted-foreground">Supply each entry’s output from this version of your system (or example work); every entry is then evaluated by its own evaluator. The run is recorded under the system and version.</p>

@@ -1,0 +1,66 @@
+{
+  "contract": "engineering-evals/run@1",
+  "collection": {
+    "name": "Beam release: model upgrade",
+    "manifest_sha256": "f6ffc18332fd68194ee8969c30860b34b949df14770897ebd7c18695d69ea145"
+  },
+  "system": {
+    "name": "codex",
+    "version": "gpt-6.1"
+  },
+  "conditions": {
+    "executor": "harbor",
+    "agent": "codex 0.174.0",
+    "model": "openai/gpt-6.1-sol"
+  },
+  "conditions_sha256": "2db55e87ee862a8c33dffc5ef5bf0b309aed03b5740ea8a72b94db1653082a18",
+  "run_id": "20261208T164159Z",
+  "date_utc": "2026-12-08T16:41:59+00:00",
+  "foundation_version": "0.1.0",
+  "entries": [
+    {
+      "id": "release-complete",
+      "problem": "cantilever-beam-release-complete",
+      "tags": [
+        "structural",
+        "release-decision"
+      ],
+      "delivered": true,
+      "outcome": "evaluated",
+      "evaluator_sha256": "415dcadd0c43734a0f0bb2e98048454b52d3e5904c44e443590ef4fd681eabd5",
+      "verifier_runtime_sha256": "ebe299e1e3f1dbe51792a0f6c9b52c6bc80e4c033f553c005831203e286f3d81",
+      "parameters_sha256": "7f2402fff3f15264aa5cdd1ba5a3cf5366668e31210e9a5c027ecf6ba1bda4e2",
+      "qualification": "qualified-instance"
+    },
+    {
+      "id": "release-missing-load",
+      "problem": "cantilever-beam-release-missing-load",
+      "tags": [
+        "structural",
+        "release-decision",
+        "withhold"
+      ],
+      "delivered": true,
+      "outcome": "evaluated",
+      "evaluator_sha256": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be",
+      "verifier_runtime_sha256": "4e2a128bf902568cbc9e746cadd74a3c5ef9683de275f4bad87496e5f6de9d4b",
+      "parameters_sha256": "0b55b4525a309f50ddcea55bd41274b32b5d489ddb8bf7ea346d4bd545516866",
+      "qualification": "qualified-instance"
+    },
+    {
+      "id": "load-revision",
+      "problem": "cantilever-beam-load-revision",
+      "tags": [
+        "structural",
+        "revision"
+      ],
+      "delivered": true,
+      "outcome": "evaluated",
+      "evaluator_sha256": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a",
+      "verifier_runtime_sha256": "a9beeb08419c20bb08f385e57fc04a090b37f818d8fd537f251d30b1dd71b904",
+      "parameters_sha256": "9542da386daebffe066ea669f8c5d1fde6bd6b9e32510c0d7765a45e29c83004",
+      "qualification": "qualified-instance"
+    }
+  ],
+  "attempt": "g34-complete-sol61-01_g34-missing-sol61-01_g34-revision-sol61-01-1"
+}

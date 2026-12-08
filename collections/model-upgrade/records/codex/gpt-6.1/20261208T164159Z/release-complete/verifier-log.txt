@@ -1,0 +1,1 @@
+{"problem": "cantilever-beam-release-complete", "summary": {"gate": {"pass": 9}, "reporting": {"pass": 4}}}

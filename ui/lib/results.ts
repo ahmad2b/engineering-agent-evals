@@ -89,6 +89,26 @@ export function compareResults(a: string, b: string): Promise<ResultComparison |
     }));
 }
 
+export type VersionSide = { attempts: number; passed: number; verdicts: (string | null)[]; values?: (number | null)[] };
+export type VersionComparison = {
+  contract: string;
+  a: { systems: string[]; runs: string[] }; b: { systems: string[]; runs: string[] };
+  differing_conditions: string[];
+  entries: { id: string; status: string; notes: string[];
+    a: { attempts: number; evaluated: number; no_output: number; not_evaluated: number };
+    b: { attempts: number; evaluated: number; no_output: number; not_evaluated: number };
+    requirements: { requirement: string; kind: string; statement?: string; change: string; direction?: string; a: VersionSide; b: VersionSide }[] }[];
+};
+
+/** Two versions' attempts compared by the foundation (collection.compare_versions): pass counts and change classes. */
+export function compareVersions(a: string[], b: string[]): Promise<VersionComparison | null> {
+  return new Promise((resolve) => execFile(/* turbopackIgnore: true */ PYTHON,
+    [path.join(/* turbopackIgnore: true */ ROOT, "scripts", "collection.py"), "compare-versions", "--a", ...a, "--b", ...b],
+    { timeout: 60000, maxBuffer: 32 * 1024 * 1024 }, (error, stdout) => {
+      try { resolve(error ? null : JSON.parse(stdout)); } catch { resolve(null); }
+    }));
+}
+
 /** Gate verdict counts, as words, never as a score. */
 export function gateCounts(g: GraderRecord) {
   const kinds = new Map(g.requirements.map((r) => [r.id, r.kind]));

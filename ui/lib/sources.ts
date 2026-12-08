@@ -64,6 +64,8 @@ export const sources = cache((): Settings => {
   }
   const starter = path.join(ROOT, "collections", "starter", "collection.json");
   const collections: Record<string, string> = { starter };
+  // Other collections shipped with the foundation (for example the demo set); a project collection of the same name wins.
+  for (const slug of listCollections(ROOT)) collections[slug] = path.join(/* turbopackIgnore: true */ ROOT, "collections", slug, "collection.json");
   const projectReal = PROJECT ? realDirectory(PROJECT) : null;
   if (PROJECT && projectReal) {
     roots.push({ namespace: PROJECT_NAMESPACE, dir: PROJECT, real: projectReal });

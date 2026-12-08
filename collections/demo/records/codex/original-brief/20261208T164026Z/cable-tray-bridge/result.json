@@ -1,0 +1,489 @@
+{
+  "contract": "engineering-evals/result@1",
+  "problem": {
+    "name": "cable-tray-bridge-corrected",
+    "version": "corrected-1"
+  },
+  "grader": {
+    "files_sha256": "a30cda5cef33eeea64b1046a240774822bfc089990802c36b5a09b4b58efabdd",
+    "evalkit": "1",
+    "inputs_sha256": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+  },
+  "submission_sha256": "79b3d299aefc8b38fc6eb5b0f5f8ab8321b3072ede46014f79e3a4503af3f8f5",
+  "requirements": [
+    {
+      "id": "solid",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "One watertight, winding-consistent, edge-connected positive-volume solid",
+      "depends_on": []
+    },
+    {
+      "id": "envelope",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Inside x=[0,130], y=[0,38], z=[0,45] mm with the underside at z=0",
+      "depends_on": []
+    },
+    {
+      "id": "min_spans",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Bounding spans at least [124,32,36] mm",
+      "depends_on": []
+    },
+    {
+      "id": "volume_range",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Volume between 52000 and 98000 mm^3",
+      "depends_on": [],
+      "limit": {
+        "quantity": "volume",
+        "op": "between",
+        "low": 52000,
+        "high": 98000,
+        "unit": "mm^3"
+      }
+    },
+    {
+      "id": "support_contact",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Each support zone x=[0,5] and [125,130] has >= 170 mm^2 of z=0 contact",
+      "depends_on": [],
+      "limit": {
+        "quantity": "support_contact_area_each",
+        "op": ">=",
+        "value": 170,
+        "unit": "mm^2"
+      }
+    },
+    {
+      "id": "load_patches",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Each top load patch has >= 20 mm^2 of bearing area at z>=40",
+      "depends_on": [],
+      "limit": {
+        "quantity": "load_patch_area_each",
+        "op": ">=",
+        "value": 20,
+        "unit": "mm^2"
+      }
+    },
+    {
+      "id": "connected_sections",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Every sampled Y-Z section is one connected load path",
+      "depends_on": [],
+      "limit": {
+        "quantity": "max_section_components",
+        "op": "<=",
+        "value": 1,
+        "unit": "count"
+      }
+    },
+    {
+      "id": "min_I",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Minimum sampled I_y >= 75000 mm^4",
+      "depends_on": [],
+      "limit": {
+        "quantity": "effective_I_y",
+        "op": ">=",
+        "value": 75000,
+        "unit": "mm^4"
+      }
+    },
+    {
+      "id": "proxy_deflection",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Euler-Bernoulli centre deflection P*L^3/(48*E*I_min) <= 0.03 mm",
+      "depends_on": [],
+      "limit": {
+        "quantity": "proxy_center_deflection",
+        "op": "<=",
+        "value": 0.03,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "proxy_stress",
+      "kind": "gate",
+      "origin": "original",
+      "statement": "Calculated bending stress <= 12 MPa",
+      "depends_on": [],
+      "limit": {
+        "quantity": "proxy_bending_stress",
+        "op": "<=",
+        "value": 12,
+        "unit": "MPa"
+      }
+    },
+    {
+      "id": "summary_file",
+      "kind": "reporting",
+      "origin": "correction-1",
+      "depends_on": [],
+      "statement": "design_summary.json with case_id, token and design text (stated in correction 1)"
+    },
+    {
+      "id": "physical_deflection",
+      "kind": "gate",
+      "origin": "correction-2",
+      "depends_on": [],
+      "statement": "3D linear-elastic FE mid-span deflection <= 0.03 mm, decided only when two mesh levels agree",
+      "limit": {
+        "quantity": "midspan_deflection",
+        "op": "<=",
+        "value": 0.03,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "physical_stiffness_per_volume",
+      "kind": "objective",
+      "origin": "correction-3",
+      "depends_on": [
+        "physical_deflection"
+      ],
+      "statement": "Maximise FE mid-span stiffness divided by volume",
+      "limit": {
+        "direction": "maximize",
+        "quantity": "physical_stiffness_per_volume",
+        "unit": "N/mm per mm^3"
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "id": "proxy:volume_mm3",
+      "quantity": "volume",
+      "value": 52005.0535,
+      "unit": "mm^3",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)",
+      "status": "measured"
+    },
+    {
+      "id": "proxy:support_contact_areas_mm2",
+      "quantity": "support_contact_area_each",
+      "value": [
+        190.0,
+        190.0
+      ],
+      "unit": "mm^2",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)",
+      "status": "measured"
+    },
+    {
+      "id": "proxy:load_patch_areas_mm2",
+      "quantity": "load_patch_area_each",
+      "value": [
+        24.0,
+        24.0
+      ],
+      "unit": "mm^2",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)",
+      "status": "measured"
+    },
+    {
+      "id": "proxy:maximum_section_component_count",
+      "quantity": "max_section_components",
+      "value": 1,
+      "unit": "count",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)",
+      "status": "measured"
+    },
+    {
+      "id": "proxy:effective_I_y_mm4",
+      "quantity": "effective_I_y",
+      "value": 156364.5833,
+      "unit": "mm^4",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)",
+      "status": "measured"
+    },
+    {
+      "id": "proxy:predicted_center_deflection_mm",
+      "quantity": "proxy_center_deflection",
+      "value": 0.01332607,
+      "unit": "mm",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)",
+      "status": "measured"
+    },
+    {
+      "id": "proxy:predicted_max_bending_stress_mpa",
+      "quantity": "proxy_bending_stress",
+      "value": 0.453268,
+      "unit": "MPa",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)",
+      "status": "measured"
+    },
+    {
+      "id": "proxy:calculated_stiffness_per_volume",
+      "quantity": "proxy_stiffness_per_volume",
+      "value": 0.14429539,
+      "unit": "N/mm per mm^3",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)",
+      "status": "measured"
+    },
+    {
+      "id": "proxy:raw_efficiency_score",
+      "quantity": "proxy_efficiency_vs_reference",
+      "value": 1.0,
+      "unit": "ratio (clamped at 1)",
+      "instrument": "engiworld_eval.py (original, 1 mm raster beam proxy)",
+      "status": "measured"
+    },
+    {
+      "id": "fe:midspan_deflection@maxvol6",
+      "quantity": "midspan_deflection",
+      "value": 0.11274798696969698,
+      "unit": "mm",
+      "instrument": "fe_deflection.py (TetGen C3D10 + CalculiX)",
+      "status": "measured",
+      "nodes": 43492,
+      "elements": 24006
+    },
+    {
+      "id": "fe:load_patch_deflection@maxvol6",
+      "quantity": "load_patch_deflection",
+      "value": 0.21613247999999996,
+      "unit": "mm",
+      "instrument": "fe_deflection.py (diagnostic only: includes local indentation, mesh-sensitive)",
+      "status": "measured"
+    },
+    {
+      "id": "fe:midspan_deflection@maxvol3",
+      "quantity": "midspan_deflection",
+      "value": 0.1114095460759494,
+      "unit": "mm",
+      "instrument": "fe_deflection.py (TetGen C3D10 + CalculiX)",
+      "status": "measured",
+      "nodes": 68709,
+      "elements": 39665
+    },
+    {
+      "id": "fe:load_patch_deflection@maxvol3",
+      "quantity": "load_patch_deflection",
+      "value": 0.426660925,
+      "unit": "mm",
+      "instrument": "fe_deflection.py (diagnostic only: includes local indentation, mesh-sensitive)",
+      "status": "measured"
+    },
+    {
+      "id": "fe:stiffness_per_volume",
+      "quantity": "physical_stiffness_per_volume",
+      "value": 0.017259652508895888,
+      "unit": "N/mm per mm^3",
+      "instrument": "FE mid-span stiffness (fine mesh) / volume",
+      "status": "measured"
+    }
+  ],
+  "references": [],
+  "verdicts": [
+    {
+      "requirement": "solid",
+      "verdict": "pass",
+      "basis": "original checker",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "envelope",
+      "verdict": "pass",
+      "basis": "original checker",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "min_spans",
+      "verdict": "pass",
+      "basis": "original checker",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "volume_range",
+      "verdict": "pass",
+      "basis": "original checker",
+      "measurements": [
+        "proxy:volume_mm3"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "support_contact",
+      "verdict": "pass",
+      "basis": "original checker",
+      "measurements": [
+        "proxy:support_contact_areas_mm2"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "load_patches",
+      "verdict": "pass",
+      "basis": "original checker",
+      "measurements": [
+        "proxy:load_patch_areas_mm2"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "connected_sections",
+      "verdict": "pass",
+      "basis": "original checker",
+      "measurements": [
+        "proxy:maximum_section_component_count"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "min_I",
+      "verdict": "pass",
+      "basis": "original checker",
+      "measurements": [
+        "proxy:effective_I_y_mm4"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "proxy_deflection",
+      "verdict": "pass",
+      "basis": "original checker",
+      "measurements": [
+        "proxy:predicted_center_deflection_mm"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "proxy_stress",
+      "verdict": "pass",
+      "basis": "original checker",
+      "measurements": [
+        "proxy:predicted_max_bending_stress_mpa"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "summary_file",
+      "verdict": "fail",
+      "basis": "original checker",
+      "measurements": [],
+      "references": [],
+      "conflict": false,
+      "evidence": "design_summary:token_mismatch"
+    },
+    {
+      "requirement": "physical_deflection",
+      "verdict": "fail",
+      "basis": "both mesh levels on the same side of the limit (change 1.2%)",
+      "measurements": [
+        "fe:midspan_deflection@maxvol6",
+        "fe:midspan_deflection@maxvol3"
+      ],
+      "references": [],
+      "conflict": true,
+      "conflict_with": "proxy_deflection"
+    },
+    {
+      "requirement": "physical_stiffness_per_volume",
+      "verdict": "measured",
+      "basis": "FE stiffness per volume",
+      "measurements": [
+        "fe:stiffness_per_volume"
+      ],
+      "references": [],
+      "conflict": false
+    }
+  ],
+  "not_measured": [
+    "strength, buckling and local stresses (FE reports stiffness only)",
+    "accuracy of any metrics the agent reports in design_summary.json"
+  ],
+  "diagnostics": {
+    "original_checker": {
+      "valid": false,
+      "score": 0.0,
+      "errors": [
+        "design_summary:token_mismatch"
+      ]
+    }
+  },
+  "evaluation": {
+    "contract": "engineering-evals/evaluation@1",
+    "foundation_version": "0.1.0",
+    "entry_sha256": "680219092663c3d76458ce150b60462a6ab02701532c1f4cb12d322017090240",
+    "problem": {
+      "name": "cable-tray-bridge-corrected",
+      "identity": {
+        "name": "cable-tray-bridge-corrected",
+        "files": {
+          "task.toml": "66ad71c37dd38ce82a28a8ad0d09750432eece683b652f43234044e67403f7c0",
+          "instruction.md": "31130b1654e472986c1a8127e1a12af03abd46fc97116f55c74bd254ecbe6f6d",
+          "environment": "02bb17ba69760452dd2123c4675bfb13d17c92da96e618b0c84b2430aaf31903",
+          "solution": "bd708db3398b8d70cfccba99dff775025d642ac6f95f742e623d57246931429a",
+          "tests": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91"
+        }
+      },
+      "verifier_image_id": "sha256:cd9246b1cbb2cad76b52cb33558c051f8cb23b230ab4263953bd22318c799bdb",
+      "metadata": {
+        "family": "cable-tray-bridge",
+        "version": "corrected-1",
+        "parent": "cable-tray-bridge",
+        "split": "development",
+        "source": "https://github.com/Hongcheng-Gao/EngiWorld/tree/e10788b0d6e90adb3e4aa9d26cca1989df77b4a6/task/design-optimization/cli/openscad/task-03",
+        "source_license": "MIT (EngiWorld Authors)"
+      }
+    },
+    "evaluator_sha256": "fe54aa21accac7600f4b3523a99b5a6f050fb2e8567aee09d74874dbd1d1cd91",
+    "instance": {
+      "parameterised": false,
+      "source": "problem",
+      "inputs_source": "collection Bridge design: two briefs",
+      "supplied_inputs": null,
+      "supplied_inputs_sha256": null,
+      "effective_inputs": null,
+      "parameters_sha256": "24a778b083539828f4e6e89c23bde9ff6bea6b62de6a47706169365455af9430",
+      "derivation": null
+    },
+    "work": {
+      "sha256": "79b3d299aefc8b38fc6eb5b0f5f8ab8321b3072ede46014f79e3a4503af3f8f5",
+      "files": 6,
+      "bytes": 14316
+    },
+    "evidence": {
+      "sha256": "83efe4e71fe130f22806287fd8b9e20df0dfd7e4ae48146ef0c260b0469b8dc7",
+      "files": 2,
+      "bytes": 110652,
+      "path": "/evaluation/evidence"
+    },
+    "qualification": {
+      "status": "qualified-instance",
+      "basis": "these exact inputs passed 14 controls with every judged requirement shown to fail on a targeted control",
+      "record": {
+        "record_sha256": "ee04f12efaa434f6dd0ae70d42f93621ab2cba2beb7a78d8b2e623cad8bc51d0",
+        "record_date_utc": "2026-12-08T16:29:40+00:00",
+        "verifier_image_id": "sha256:ad1cd851e7f5eedca507641abb2a19bc100a890284f5ca49dbe224f44dfb7a84",
+        "qualified_instances": 1,
+        "instances_in_record": 1,
+        "cases": 14
+      }
+    },
+    "statement": "Evidence against the stated requirements, from the instruments named, for this work only. Qualification is evidence over tested cases, not proof. This is not engineering certification or permission to release."
+  }
+}

@@ -15,6 +15,13 @@ const CHANGE: Record<string, { label: string; className: string; help: string }>
   unchanged: { label: "unchanged", className: "text-muted-foreground", help: "Same verdict in both" },
   changed: { label: "changed", className: "border text-foreground", help: "A different verdict, neither of them a pass" },
   "not-comparable": { label: "not comparable", className: "hatch border border-dashed border-unmeasured text-unmeasured", help: "Not like for like: see the reasons above" },
+  "consistent-improvement": { label: "improved in every attempt", className: "bg-pass-bg text-pass", help: "A never passed; B passed in every attempt" },
+  "consistent-regression": { label: "regressed in every attempt", className: "bg-fail-bg text-fail", help: "A passed in every attempt; B never passed" },
+  "partial-improvement": { label: "partly improved", className: "border border-pass/50 text-pass", help: "B passed more often than A, but not in every attempt" },
+  "partial-regression": { label: "partly regressed", className: "border border-fail/50 text-fail", help: "B passed in fewer attempts than A, but still passed in some" },
+  variable: { label: "variable", className: "border border-dashed text-foreground", help: "Equal pass counts with mixed outcomes: the attempts disagree" },
+  values: { label: "measured", className: "bg-measured-bg text-measured", help: "An objective: compare the values; no verdict is claimed" },
+  "not-evaluated": { label: "not evaluated", className: "text-muted-foreground", help: "One side has no evaluated attempt" },
 };
 
 export function ChangeLabel({ change }: { change: string }) {

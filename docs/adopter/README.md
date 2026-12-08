@@ -33,10 +33,36 @@ This uses a known valid beam. Look for passing gates and the qualification statu
 
 Keep private directories outside the checkout. Restrict access to private references and controls to the evaluator owner.
 
+## Compare versions of your system
+
+You own the improvement loop: what you change, how you run it and what you conclude. The foundation evaluates what each version produced and keeps it comparable.
+
+1. **Declare each run** in `run-meta.json` (or with `harbor import --system --version --condition KEY=VALUE`):
+   - system name and version;
+   - conditions such as model, framework or brief;
+   - a unique attempt id.
+
+   Versions may be different agents entirely. Repeated attempts of a version are separate runs with the same system and version.
+2. **Evaluate** with `./evals evaluate-outputs` or `./evals harbor import`. Each run keeps its submitted work and evidence.
+3. **Compare** in the workspace (a collection's *Compare versions*), or run:
+   ```sh
+   ./evals compare-versions --a <runs of A> --b <runs of B>
+   ```
+   Per requirement, it reports pass counts (k of n) for each side and a change:
+   - improved or regressed in every attempt;
+   - partly improved or regressed;
+   - variable;
+   - unchanged.
+
+   Objectives are shown as measured values. Requirements are compared only where the evaluation is like for like (problem, evaluator and instance); otherwise they are marked not comparable. Declared conditions that differ are shown, never blocking. No statistical significance is claimed.
+
+Two shipped collections show this with recorded runs:
+- **`demo`:** one agent on two briefs for a bridge. The physical deflection gate improves, and stiffness per volume roughly triples.
+- **`model-upgrade`:** two model versions on three release-decision problems. Every requirement passes for both, which is a ceiling worth seeing before trusting a "no change" result.
+
 ## Choose your workflow
 
 - [Command-line walkthrough](mvp-walkthrough.md) takes a team through the same journeys from a terminal, with expected results and acceptance checks.
-
 - [Evaluate any system](../../examples/interop/README.md): task packs out, outputs back, from Harbor or any runtime, with portable run records.
 - [Development and CI](development.md) covers collections, baseline outputs, comparison and review.
 - [Product integration and trust](product.md) runs a product from a separate directory using only an image and the contract.

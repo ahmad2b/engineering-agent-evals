@@ -1,0 +1,62 @@
+{
+  "contract": "engineering-evals/run-report@1",
+  "system": {
+    "name": "codex",
+    "version": "corrected-brief"
+  },
+  "collection": {
+    "name": "Bridge design: two briefs",
+    "manifest_sha256": "81708c166db7e73577e6f0905f669cc3862eacf7d0f7b0aa2ed29e668872e329"
+  },
+  "conditions": {
+    "executor": "harbor",
+    "agent": "codex 0.174.0",
+    "model": "openai/gpt-6.2-sol",
+    "task_given": {
+      "cable-tray-bridge": "cable-tray-bridge"
+    },
+    "brief": "corrected"
+  },
+  "entries": [
+    {
+      "id": "cable-tray-bridge",
+      "problem": "cable-tray-bridge-corrected",
+      "outcome": "gates-passed",
+      "tags": [
+        "structural",
+        "design-optimisation",
+        "physical-verification"
+      ],
+      "qualification": "qualified-instance",
+      "delivered": true,
+      "counts": {
+        "gate": {
+          "pass": 11
+        },
+        "reporting": {
+          "pass": 1
+        },
+        "objective": {
+          "measured": 1
+        }
+      },
+      "failed": [],
+      "unmeasured": []
+    }
+  ],
+  "by_tag": {
+    "structural": {
+      "gates-passed": 1
+    },
+    "design-optimisation": {
+      "gates-passed": 1
+    },
+    "physical-verification": {
+      "gates-passed": 1
+    }
+  },
+  "totals": {
+    "gates-passed": 1
+  },
+  "note": "Counts of entries by outcome. Requirements of different kinds are never averaged; unmeasured is not a pass."
+}

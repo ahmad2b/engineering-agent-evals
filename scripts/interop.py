@@ -233,10 +233,19 @@ def reevaluate(run: Path, manifest: Path, run_id=None):
 
 # ---------- Harbor ----------
 
-def harbor_outputs(jobs, manifest: Path, dest: Path, system: str, version: str):
-    """Harbor job folders -> one outputs folder per attempt (Harbor sample), each with run-meta.json."""
+def harbor_outputs(jobs, manifest: Path, dest: Path, system: str, version: str, entry_map=None, declared=None):
+    """Harbor job folders -> one outputs folder per attempt (Harbor sample), each with run-meta.json.
+
+    entry_map {task name: entry id} evaluates deliverables of a task against a different, declared entry (for example
+    work done on an earlier problem version). The task the agent was actually given is recorded as a condition."""
     _, entries, _ = collection.load_collection(manifest)
     by_problem = {e["problem"].name: e["id"] for e in entries}
+    known = {e["id"] for e in entries}
+    for task, entry_id in (entry_map or {}).items():
+        if entry_id not in known:
+            raise ValueError(f"--map {task}={entry_id}: no such entry in the set")
+        by_problem[task] = entry_id
+    task_given = {entry_id: task for task, entry_id in (entry_map or {}).items()}
     trials = {}
     for job in jobs:
         for config in sorted(Path(job).glob("*/config.json")):
@@ -278,14 +287,15 @@ def harbor_outputs(jobs, manifest: Path, dest: Path, system: str, version: str):
         attempt = collection.component(f"{prefix}-{k + 1}", "attempt")
         meta = {"contract": RUN_META, "system": {"name": system, "version": version}, "attempt": attempt,
                 "conditions": {"executor": "harbor", "agent": " ".join(x for x in (agent.get("name"), agent.get("version")) if x),
-                               **({"model": "/".join(x for x in (model.get("provider"), model.get("name")) if x)} if model else {})}}
+                               **({"model": "/".join(x for x in (model.get("provider"), model.get("name")) if x)} if model else {}),
+                               **({"task_given": task_given} if task_given else {}), **(declared or {})}}
         (folder / "run-meta.json").write_text(json.dumps(meta, indent=2) + "\n")
         out.append({"attempt": attempt, "outputs": str(folder)})
     return out
 
 
 def resolve_set(value: str, project: Path | None = None) -> Path:
-    """A set is a collection manifest path, 'starter', or the slug of a collection in the project."""
+    """A set is a collection manifest path, or the name of a collection in the project or shipped with the foundation."""
     path = Path(value)
     if path.is_file():
         return path.resolve()
@@ -295,4 +305,6 @@ def resolve_set(value: str, project: Path | None = None) -> Path:
         return ROOT / "collections" / "starter" / "collection.json"
     if project and (project / "collections" / value / "collection.json").is_file():
         return project / "collections" / value / "collection.json"
+    if (ROOT / "collections" / value / "collection.json").is_file():  # shipped with the foundation
+        return ROOT / "collections" / value / "collection.json"
     raise ValueError(f"unknown evaluation set: {value}")

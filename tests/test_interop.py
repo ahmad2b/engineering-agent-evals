@@ -217,6 +217,21 @@ class Interop(unittest.TestCase):
         self.assertFalse((third / BEAM.name / "work").exists())
         self.assertIn("AgentTimeoutError", (third / BEAM.name / "evidence/exception.txt").read_text())
 
+    def test_harbor_import_can_map_a_task_to_a_named_entry(self):
+        """Deliverables recorded for one problem version can be evaluated against another entry, when declared."""
+        job = self.root / "jobs/old"
+        t = job / "bridge__x"
+        (t / "artifacts/workspace").mkdir(parents=True)
+        (t / "artifacts/workspace/beam.inp").write_text("*NODE\n")
+        (t / "config.json").write_text(json.dumps({"task": {"path": "/elsewhere/problems/some-original-problem"}}))
+        (t / "result.json").write_text(json.dumps({"started_at": "2026-12-07T10:00:00Z", "agent_execution": {"started_at": "x"},
+                                                   "agent_info": {"name": "codex", "version": "0.174.0"}}))
+        attempts = interop.harbor_outputs([job], self.manifest((BEAM,)), self.root / "mapped", "codex", "v",
+                                          entry_map={"some-original-problem": BEAM.name})
+        self.assertTrue((Path(attempts[0]["outputs"]) / BEAM.name / "work/beam.inp").is_file())
+        meta = interop.read_run_meta(Path(attempts[0]["outputs"]) / "run-meta.json")
+        self.assertEqual(meta["conditions"]["task_given"], {BEAM.name: "some-original-problem"})
+
     # T7
     def test_outputs_check_reports_missing_deliverables_without_blocking(self):
         outputs = self.root / "outputs"

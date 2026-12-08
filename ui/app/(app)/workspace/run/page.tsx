@@ -6,6 +6,8 @@ import { Tag } from "@/components/labels";
 import { buttonVariants } from "@/components/ui/button";
 import { presentation } from "@/lib/presentation";
 import { gateCounts } from "@/lib/results";
+import { failureLines, objectiveLines } from "@/components/workspace-evidence";
+import { fmt } from "@/lib/summary";
 import { fileHref, fmtDate } from "@/lib/summary";
 import { errorWords, qualificationWords } from "@/lib/words";
 import { collectionRuns, entryResult, loadCollection, queryValue, runProvenance, runReport, workspaceHref, type WorkspaceParams } from "@/lib/workspace";
@@ -36,6 +38,22 @@ export default async function RunPage({ searchParams }: { searchParams: Workspac
   const missing = rows.length - allPass - failing;
   const conditions = Object.entries(run.data.conditions ?? {});
   const previous = runs[runs.indexOf(run) + 1]; // runs are newest first
+  const attempts = runs.filter((x) => x.data.system.name === run.data.system.name && x.data.system.version === run.data.system.version).reverse();
+  const href = (ref: string) => workspaceHref({ collection: id, run: run.id, file: ref }, "/result");
+  const failures = rows.flatMap(({ row, entry, saved }) => {
+    if (!saved) return [];
+    const title = presentation(entry ? path.basename(entry.dir) : row.problem, {}).title;
+    const f = failureLines(saved.result);
+    return [...f.failed, ...f.unmeasured].map((v) => ({ entry: row.id, title, requirement: v.requirement, verdict: v.verdict, href: href(saved.ref), ...f.line(v.requirement) }));
+  });
+  const objectives = rows.flatMap(({ row, entry, saved }) => saved ? objectiveLines(saved.result).map((o) => ({ ...o, entry: row.id,
+    title: presentation(entry ? path.basename(entry.dir) : row.problem, {}).title })) : []);
+  const tagRows = [...new Set(rows.flatMap((r) => (r.row as { tags?: string[] }).tags ?? []))].map((tag) => {
+    const members = rows.filter((r) => ((r.row as { tags?: string[] }).tags ?? []).includes(tag));
+    const pass = members.filter((r) => r.counts && !r.counts.fail && !r.counts.unmeasured).length;
+    const fail = members.filter((r) => r.counts?.fail).length;
+    return { tag, total: members.length, pass, fail, other: members.length - pass - fail };
+  });
   const other = previous ?? runs.find((r) => r.id !== run.id);
   return <>
     <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
@@ -63,6 +81,52 @@ export default async function RunPage({ searchParams }: { searchParams: Workspac
       <div className="px-4 py-3"><dt className="text-xs text-muted-foreground">With a failed check</dt><dd className={`mt-0.5 text-lg font-semibold ${failing ? "text-fail" : ""}`}>{failing}</dd></div>
       <div className="px-4 py-3"><dt className="text-xs text-muted-foreground">Unmeasured or no output</dt><dd className="mt-0.5 text-lg font-semibold">{missing}</dd></div>
     </dl>
+
+    {attempts.length > 1 ? <p className="mt-3 text-sm text-muted-foreground">Attempt {run.data.attempt ?? run.data.run_id} of {attempts.length} recorded for this version:{" "}
+      {attempts.map((x, i) => <span key={x.id}>{i ? ", " : ""}{x.id === run.id ? <span className="font-medium text-foreground">{x.data.attempt ?? x.data.run_id}</span>
+        : <Link className="underline underline-offset-4" href={workspaceHref({ collection: id, run: x.id }, "/run")}>{x.data.attempt ?? x.data.run_id}</Link>}</span>)}.{" "}
+      <Link className="underline underline-offset-4" href={workspaceHref({ collection: id }, "/versions")}>Compare versions</Link></p> : null}
+
+    {!failing && !missing ? <div className="mt-4 rounded-md border border-dashed px-4 py-3 text-sm">
+      <span className="font-medium">No must-pass check failed in this run.</span> This set does not separate this version from a perfect one on these problems.
+      Compare it with another version or system, look at objectives below, or evaluate harder problems.</div> : null}
+
+    {failures.length ? <section aria-labelledby="failures" className="mt-8">
+      <h2 id="failures" className="text-base font-semibold">What failed</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">Every must-pass check that did not pass, with what the evaluator measured. Open a problem for its full evidence and submitted work.</p>
+      <ul className="mt-3 divide-y rounded-md border">
+        {failures.map((f) => <li key={`${f.entry}-${f.requirement}`} className="grid gap-x-4 gap-y-1 px-4 py-3 text-sm sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+          <Link href={f.href} className="font-medium hover:underline">{f.title}</Link>
+          <div className="min-w-0">
+            <span className={f.verdict === "fail" ? "text-fail" : "text-unmeasured"}>{f.verdict === "fail" ? "fail" : "unmeasured"}</span>{" · "}
+            <span className="font-medium">{f.label}</span>{f.value ? <span className="font-mono tabular-nums"> {f.value}</span> : null}
+            {f.limit ? <span className="text-muted-foreground"> · limit <span className="font-mono">{f.limit}</span></span> : null}
+            {f.instrument ? <span className="text-muted-foreground"> · {f.instrument}</span> : null}
+          </div>
+        </li>)}
+      </ul>
+    </section> : null}
+
+    {objectives.length ? <section aria-labelledby="objectives" className="mt-8">
+      <h2 id="objectives" className="text-base font-semibold">Objectives</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">Measured quality beyond pass or fail. Values against the problem’s reference; judge them yourself.</p>
+      <ul className="mt-3 divide-y rounded-md border">
+        {objectives.map((o) => <li key={`${o.entry}-${o.label}`} className="grid gap-x-4 gap-y-1 px-4 py-3 text-sm sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+          <span className="font-medium">{o.title}</span>
+          <div>{o.label} <span className="text-muted-foreground">({o.direction === "minimize" ? "lower is better" : "higher is better"})</span>:{" "}
+            {o.readings.map((r, i) => <span key={i} className="font-mono tabular-nums">{i ? ", " : ""}{r.value === undefined ? "unmeasured" : fmt(r.value)}{o.unit ? ` ${o.unit}` : ""}<span className="font-sans text-muted-foreground"> {r.instrument}</span></span>)}
+            {o.reference ? <span className="text-muted-foreground"> · {o.reference.label} {fmt(o.reference.value)}</span> : null}</div>
+        </li>)}
+      </ul>
+    </section> : null}
+
+    {tagRows.length ? <section aria-labelledby="tags" className="mt-8">
+      <h2 id="tags" className="text-base font-semibold">By your tags</h2>
+      <div className="mt-3 overflow-x-auto rounded-md border"><table className="w-full text-sm">
+        <thead className="text-left text-xs text-muted-foreground"><tr className="border-b"><th className="px-4 py-2 font-medium">Tag</th><th className="px-4 py-2 font-medium">Problems</th><th className="px-4 py-2 font-medium">All must-pass pass</th><th className="px-4 py-2 font-medium">With a failed check</th><th className="px-4 py-2 font-medium">Unmeasured or no output</th></tr></thead>
+        <tbody>{tagRows.map((t) => <tr key={t.tag} className="border-t"><td className="px-4 py-2">{t.tag}</td><td className="px-4 py-2 tabular-nums">{t.total}</td><td className="px-4 py-2 tabular-nums text-pass">{t.pass}</td><td className={`px-4 py-2 tabular-nums ${t.fail ? "text-fail" : ""}`}>{t.fail}</td><td className="px-4 py-2 tabular-nums">{t.other}</td></tr>)}</tbody>
+      </table></div>
+    </section> : null}
 
     <div className="mt-6 overflow-x-auto rounded-md border">
       <table className="w-full min-w-[720px] text-sm">
@@ -97,13 +161,7 @@ export default async function RunPage({ searchParams }: { searchParams: Workspac
       </table>
     </div>
 
-    {tags.length ? <details className="mt-6 rounded-md border">
-      <summary className="cursor-pointer px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground">Counts by tag</summary>
-      <table className="w-full border-t text-sm">
-        <thead className="text-left text-xs text-muted-foreground"><tr className="border-b"><th className="px-4 py-2 font-medium">Tag</th>{outcomes.map((o) => <th key={o} className="px-4 py-2 font-medium">{OUTCOME[o] ?? o}</th>)}</tr></thead>
-        <tbody>{tags.map(([tag, counts]) => <tr key={tag} className="border-t"><td className="px-4 py-2">{tag}</td>{outcomes.map((o) => <td key={o} className="px-4 py-2 font-mono">{counts[o] ?? "—"}</td>)}</tr>)}</tbody>
-      </table>
-    </details> : null}
+
     <p className="mt-6 text-xs text-muted-foreground">Run {run.data.run_id} · <Link className="underline underline-offset-4" href={fileHref(run.ref)}>run record (JSON)</Link></p>
   </>;
 }
