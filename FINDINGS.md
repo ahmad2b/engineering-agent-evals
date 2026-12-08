@@ -2,6 +2,16 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-08 — M1b-2: workspace integrated (Codex implementation, independent review)
+
+- **Observed:**
+  - A private collection, its runs and a saved comparison, plus two standalone product results, all outside the repository, opened from one configuration file.
+  - Path escapes (absolute, parent traversal, external symlink) were refused.
+  - All 31 historical trials and every problem page still render.
+  - The electrical filter result was fully reviewable through the generic views.
+- **Review finding:** the result view lacked the summary's overall verdict, so a result with one failed gate and ten unmeasured gates had no plain-language reading. It was added with the same gate-only rule as `summary()`.
+- **Implication:** a qualification status known only from runs leaves fresh entries looking unqualified. Showing pre-run status needs a saved `collection.py check` output, not a UI computation.
+
 ## 2026-12-08 — M1b-1: development journey integrated (Codex implementation, independent review)
 
 - **Observed (Codex, re-verified by review):**

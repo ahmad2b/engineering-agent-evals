@@ -1,6 +1,6 @@
 # M1b-2: Engineering workspace for collections, runs and standalone results
 
-**Status:** implemented · **Branch:** `codex/M1b-2` · **Owns:** `ui/` · **Reads:**
+**Status:** integrated (`f9a4092`) · **Branch:** `codex/M1b-2` · **Owns:** `ui/` · **Reads:**
 - `scripts/collection.py` formats (`collection@1`, `run@1`, `run-report@1`, `comparison@1`);
 - `docs/evaluate-contract.md` (the `evaluation` block);
 - `docs/result-contract.md`.
@@ -111,3 +111,40 @@ The fixture ran `collection.py evaluate` on both arms, `collection.py compare` (
 - Standalone rendering preserves the evaluator’s recorded semantics. Controls and ranges are distinct, conflicting instruments remain separate, and empty work stays visible. Collections label qualification as the latest saved status for the entry ID. A fresh `collection.py check` is required to assess a changed manifest or evaluator. File digests shown by the UI are recorded values.
 - The standalone view can show verdicts, readings and recorded identities from the JSON alone. A record containing only work or evidence digests cannot provide those artifacts. Recursive browsing is intended for scoped directories and skips JSON over 16 MiB. Direct result links can still open those files.
 - Production-browser verification used Chromium. Independent clean-machine and private-upgrade walkthroughs remain integration checks.
+
+## Integration review (Claude)
+
+Reviewed `88e761c` and re-ran the checks independently from a clean checkout of the branch. The fixture script ran from scratch and reproduced the evidence. No expensive experiments were repeated: the fixture only replays outputs that are already checked in.
+
+- **Build:** `npm ci`, `npm run lint` and `npm run build` pass.
+- **Boundaries:** one module (`ui/lib/sources.ts`) resolves every read against configured roots, both lexically and by real path. URLs carry logical references (`@root/...`), never absolute paths. The following returned 404 from both `/api/file` and `/workspace/result`:
+  - `/etc/passwd`;
+  - `@team/../inputs.json`;
+  - an external symlink inside a root;
+  - `problems/../README.md`.
+
+  The preview did not leak contents. A configured result returned 200.
+- **Journeys, walked in the browser as an adopter:**
+  - private collection, then a run, then an entry result, then the saved comparison;
+  - the reversed selection falls back to the runs side by side;
+  - the starter collection with its real Harbor replays and saved PASS comparison;
+  - standalone order and filter results from a folder outside the repository.
+
+  The UI renders the comparison's verdicts, not-comparable reasons and differing conditions from the file, and computes no regressions.
+- **Historical:** all 31 Harbor trials and every problem page return 200 with content.
+- **Generic view:** `antialias-filter-design` reads fully without an adapter: verdicts, readings per instrument, limits, references and the "outside this evaluation" list.
+
+**Fixed at integration (`9c37520`):**
+- **No overall verdict line.** The standalone result had no headline, so an empty-work order with one failed gate and ten unmeasured gates read only as a strip of colours. The product-integrated journey treats this view as the reference rendering, and the spec asks for `summary()` semantics. The view now leads with the summary's gate-only headline. Checked against both fixtures: "does not meet" for the order, "meets every stated gate" for the filter.
+- **"Not recorded" qualification.** Entries without an evaluated run said "Not recorded", which reads as "unqualified" even for problems with 78/78 controls. They now say "No evaluated run". The entry page points to `collection.py check` for the current status.
+
+**Accepted as designed:**
+- configuration only, with no "add collection" UI;
+- qualification shown as recorded, never recomputed;
+- a shared-roots access model that assumes loopback or adopter-managed access;
+- embedding by reusing the renderer and tokens.
+
+**Future improvements (not blocking):**
+- Show the entry's own qualification status before any run, from a saved `collection.py check` output, and highlight which tested instance (if any) equals the entry's inputs. Computing ranges in the UI would duplicate the evaluator's logic.
+- Collapse not-comparable entries' per-requirement rows. A large private collection after a foundation upgrade would otherwise be a long wall of "not-comparable".
+- Make the fixture's caller-instance work a valid design for its own load. It reuses the 50 N oracle deck, so `deck_conforms` fails in both arms. That is correct but distracting in a demo.

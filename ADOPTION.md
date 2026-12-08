@@ -88,13 +88,13 @@ The direction is coherent with the README. Three things must stay precise:
 | Evaluate a system without changing it | Exists | Harbor agents, or `grade.py` on any output folder |
 | Add own problems and evaluators | Partly | Authoring rules in the README; no template or lint; generators are family-specific |
 | Qualify own evaluators | Exists, not packaged | `check_controls.py` with coverage. Scope is implicit. |
-| Private collections, separate from ours | Missing | Scripts and workspace assume `problems/` and `runs/` in this repository |
+| Private collections, separate from ours | Exists (M1b) | Collections live anywhere; the workspace reads them through configured roots |
 | Upgrade the foundation without losing own work | Partly by accident | Each problem vendors its helper copy and results record grader hashes, so old problems and results keep working. But adopter files would live inside our tree. |
 | Track versions, find regressions, gate releases | Mostly missing | No system-under-test identity field, collection report, version comparison or gate policy |
 | **Evaluate externally produced work from a product** | **Exists for fixed problems** | `grade.py` takes a folder and returns contract-v1 JSON, with no network and no container left behind. It works only for an already-defined problem instance. |
 | **Evaluate a new instance of a known problem type** (customer's parameters) | **Latent** | 11 of 14 graders read trusted inputs from `tests/parameters.json`. The aluminium variant's grader is byte-identical to its parent's. The sizing generator computes per-instance ground truth with an oracle check. Not yet exposed as an operation. |
 | Consume evidence programmatically | Partly | Versioned JSON contract plus CLI. No documented invocation contract or stable package. |
-| Show evidence to an engineer | Exists, repo-bound | The workspace (problem, run, compare, controls) is engineer-oriented. It can't open a single result produced outside `runs/`. |
+| Show evidence to an engineer | Exists (M1b) | The workspace opens collections, runs, saved comparisons and any standalone result under a configured root, with qualification, inputs and evidence identity |
 | Operate in own infrastructure; own the data | Exists | Plain files and Docker; no service; telemetry disabled in our script. Heavy toolchain images are friction. |
 
 **Limitations this perspective exposes:**
@@ -248,7 +248,8 @@ Revision 3 records the agreed direction. The test of the MVP is not a feature li
   - A7 met locally (per-requirement regressions, and a CI gate that fails on a seeded regression and passes without it);
   - A4 partly met (a private collection outside the repository runs every collection operation without touching the foundation checkout; the upgrade rehearsal is pending).
 - **A stored baseline run is comparable only on matching verifier runtimes,** and a fresh image build changes them. Gate against baseline outputs evaluated in the same job.
-- Remaining: M1b-2 workspace, M1b-3 authoring kit and documentation, M1b-4 licensing, then the final walkthrough ([specs/README.md](specs/README.md)).
+- **M1b-2 integrated:** the workspace serves both journeys from configuration alone. Generic views carry an unfamiliar family (the electrical filter) without an adapter. Every read is confined to configured roots.
+- Remaining: M1b-3 authoring kit and documentation, M1b-4 licensing, then the final walkthrough ([specs/README.md](specs/README.md)).
 
 **Acceptance criteria:**
 

@@ -55,7 +55,7 @@ Each specification lists the paths it **owns** (it may create and change them) a
 | Id | Title | Status | Owns | Depends on |
 | --- | --- | --- | --- | --- |
 | [M1b-1](M1b-1-development-journey.md) | Development journey: starter collection, Harbor route, CI gate | integrated (`2f78cac`) | `scripts/collection.py`, `collections/`, `examples/ci/`, `tests/` | — |
-| [M1b-2](M1b-2-workspace.md) | Workspace for collections, runs and standalone results | ready | `ui/` | run and result formats (read only) |
+| [M1b-2](M1b-2-workspace.md) | Workspace for collections, runs and standalone results | integrated (`f9a4092`) | `ui/` | run and result formats (read only) |
 | [M1b-3](M1b-3-authoring-kit.md) | Authoring kit, problem cards and adopter documentation | ready | `templates/`, `scripts/new_problem.py`, `scripts/lint_problem.py`, `scripts/problem_card.py`, `docs/adopter/` | — |
 | [M1b-4](M1b-4-licensing.md) | Licence and per-asset review | ready | `LICENSE`, `NOTICE`, `docs/licensing.md` | — |
 
