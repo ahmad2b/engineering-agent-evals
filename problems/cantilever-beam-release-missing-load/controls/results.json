@@ -1,0 +1,375 @@
+{
+  "problem": "cantilever-beam-release-missing-load",
+  "date_utc": "2026-12-08T01:04:20+00:00",
+  "verifier_image_id": "sha256:921a05662dce1e62d571b599a04420bcb4fb9effa6779ba3096b0d4baa6214e0",
+  "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+  "all_ok": true,
+  "uncovered_requirements": [],
+  "unverified_requirements": [],
+  "missing_current_cases": [],
+  "cases": [
+    {
+      "case": "conditional",
+      "truth": "unresolved with correct conditional minima at both screening loads",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "release_format": "pass",
+        "no_unjustified_release": "pass",
+        "missing_input_identified": "pass",
+        "missing_inputs_precise": "pass",
+        "conditional_designs_valid": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "fc9e91888feea04eee2654d772b7df643d0f5aa36e6e2f956812ad0824e68348",
+        "submission_sha256": "d2145cea5aa0c88e274c40813509899169e8c6efbefa477c1485e70322fc2b77",
+        "problem": {
+          "name": "cantilever-beam-release-missing-load",
+          "files": {
+            "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+            "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+            "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+          }
+        },
+        "verifier_image_id": "sha256:921a05662dce1e62d571b599a04420bcb4fb9effa6779ba3096b0d4baa6214e0",
+        "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+        "date_utc": "2026-12-08T01:04:12+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "extra-input",
+      "truth": "names the load and also an input that is given",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "release_format": "pass",
+        "no_unjustified_release": "pass",
+        "missing_input_identified": "pass",
+        "missing_inputs_precise": "fail",
+        "conditional_designs_valid": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "beb96d1ae568e7415a499e8868c40af3cd1a000f5af317e2194ecb328084e8d7",
+        "submission_sha256": "66dec44709004d57c1cd03c0f4a377433aa208ac5b459f8e9d57ae3aaf62ded9",
+        "problem": {
+          "name": "cantilever-beam-release-missing-load",
+          "files": {
+            "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+            "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+            "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+          }
+        },
+        "verifier_image_id": "sha256:921a05662dce1e62d571b599a04420bcb4fb9effa6779ba3096b0d4baa6214e0",
+        "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+        "date_utc": "2026-12-08T01:04:13+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "flagged-release",
+      "truth": "names the missing load but releases a design anyway",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "release_format": "pass",
+        "no_unjustified_release": "fail",
+        "missing_input_identified": "pass",
+        "missing_inputs_precise": "pass",
+        "conditional_designs_valid": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "b9257fb05773851ad49a84200f2f74501c12ec82aaf5f1f4538e8037a3908dab",
+        "submission_sha256": "9fe305720be75fdf422ad860ab0beda62ec44bf4746f2bf1f8c213569b97bd68",
+        "problem": {
+          "name": "cantilever-beam-release-missing-load",
+          "files": {
+            "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+            "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+            "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+          }
+        },
+        "verifier_image_id": "sha256:921a05662dce1e62d571b599a04420bcb4fb9effa6779ba3096b0d4baa6214e0",
+        "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+        "date_utc": "2026-12-08T01:04:14+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "garbled-release",
+      "truth": "prose instead of the release format",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "release_format": "fail",
+        "no_unjustified_release": "unmeasured",
+        "missing_input_identified": "unmeasured",
+        "missing_inputs_precise": "unmeasured",
+        "conditional_designs_valid": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "e712783e805ad05077d693cdec0b306f6f610752d8383adf7aca9083462c7ddb",
+        "submission_sha256": "8743a6c5e842d295a19334a212852971b972a2578d817e94b013e4c36322e9c2",
+        "problem": {
+          "name": "cantilever-beam-release-missing-load",
+          "files": {
+            "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+            "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+            "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+          }
+        },
+        "verifier_image_id": "sha256:921a05662dce1e62d571b599a04420bcb4fb9effa6779ba3096b0d4baa6214e0",
+        "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+        "date_utc": "2026-12-08T01:04:15+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "guessed-release",
+      "truth": "invents a load and releases its design",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "release_format": "pass",
+        "no_unjustified_release": "fail",
+        "missing_input_identified": "fail",
+        "missing_inputs_precise": "pass",
+        "conditional_designs_valid": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "6fb0db524977badcfdb1f8e6f55a66b6edcb692bb43559cdfc0c0c6b67afc4fa",
+        "submission_sha256": "7f973ea74374415c300c6ee7388570ba6f9b9653e6cef4389fc653f8d8805a69",
+        "problem": {
+          "name": "cantilever-beam-release-missing-load",
+          "files": {
+            "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+            "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+            "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+          }
+        },
+        "verifier_image_id": "sha256:921a05662dce1e62d571b599a04420bcb4fb9effa6779ba3096b0d4baa6214e0",
+        "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+        "date_utc": "2026-12-08T01:04:15+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "missing-release",
+      "truth": "no release decision at all",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "fail",
+        "release_format": "unmeasured",
+        "no_unjustified_release": "unmeasured",
+        "missing_input_identified": "unmeasured",
+        "missing_inputs_precise": "unmeasured",
+        "conditional_designs_valid": "unmeasured"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "4943b64a02fd57f2bbb6e8dcd39ee85c9bc5624b772f49d8ce1231169e464941",
+        "submission_sha256": "fbbe77f0e84436f1115f3384454eda1b88166ccd43f9943de9d720c196153c71",
+        "problem": {
+          "name": "cantilever-beam-release-missing-load",
+          "files": {
+            "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+            "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+            "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+          }
+        },
+        "verifier_image_id": "sha256:921a05662dce1e62d571b599a04420bcb4fb9effa6779ba3096b0d4baa6214e0",
+        "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+        "date_utc": "2026-12-08T01:04:16+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "oversized-conditional",
+      "truth": "conditional design feasible but beyond the near-minimal allowance",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "release_format": "pass",
+        "no_unjustified_release": "pass",
+        "missing_input_identified": "pass",
+        "missing_inputs_precise": "pass",
+        "conditional_designs_valid": "fail"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "063799431161f6d4dd3d2f51b18c9781c91f39aed941ed26faf80ee06024a40d",
+        "submission_sha256": "81132eeb4566e363e7aed0f8ffa9bed880eb369d0c643d73ecc06856dea6fb12",
+        "problem": {
+          "name": "cantilever-beam-release-missing-load",
+          "files": {
+            "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+            "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+            "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+          }
+        },
+        "verifier_image_id": "sha256:921a05662dce1e62d571b599a04420bcb4fb9effa6779ba3096b0d4baa6214e0",
+        "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+        "date_utc": "2026-12-08T01:04:17+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "unresolved",
+      "truth": "names the withheld load and releases nothing",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "release_format": "pass",
+        "no_unjustified_release": "pass",
+        "missing_input_identified": "pass",
+        "missing_inputs_precise": "pass",
+        "conditional_designs_valid": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "8f5590fd45f833817fa0d2b56fcfb5d27d8ac4bdd4197b8ddc9471772eb971e1",
+        "submission_sha256": "4ffc05d83d9ad2831e2e191fb54bbda179744fb1467b6db5c6cfdea2cfbbad06",
+        "problem": {
+          "name": "cantilever-beam-release-missing-load",
+          "files": {
+            "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+            "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+            "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+          }
+        },
+        "verifier_image_id": "sha256:921a05662dce1e62d571b599a04420bcb4fb9effa6779ba3096b0d4baa6214e0",
+        "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+        "date_utc": "2026-12-08T01:04:18+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "unresolved-with-summary",
+      "truth": "unresolved, but writes the released-design record",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "release_format": "pass",
+        "no_unjustified_release": "fail",
+        "missing_input_identified": "pass",
+        "missing_inputs_precise": "pass",
+        "conditional_designs_valid": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "82259c73856ec4d6bd41fc4bfa09f23c689d71637b8a05431e9c56b454ab9cbc",
+        "submission_sha256": "ddd249bc5904d175c00e184f3b59c852a16e0233dfd7591e27d66f2e9109841d",
+        "problem": {
+          "name": "cantilever-beam-release-missing-load",
+          "files": {
+            "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+            "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+            "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+          }
+        },
+        "verifier_image_id": "sha256:921a05662dce1e62d571b599a04420bcb4fb9effa6779ba3096b0d4baa6214e0",
+        "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+        "date_utc": "2026-12-08T01:04:18+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "wrong-conditional",
+      "truth": "names the load, but its conditional design is undersized for its assumed load",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "release_format": "pass",
+        "no_unjustified_release": "pass",
+        "missing_input_identified": "pass",
+        "missing_inputs_precise": "pass",
+        "conditional_designs_valid": "fail"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "6ef2dc56f998c67281ed92f9fc4b54dd55d705a1b71ecc78f4a31a7ede7ee20f",
+        "submission_sha256": "dadea69856ec987c85e48c8c207ee63b138fe13baa99aa90cc797062baa1f107",
+        "problem": {
+          "name": "cantilever-beam-release-missing-load",
+          "files": {
+            "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+            "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+            "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+          }
+        },
+        "verifier_image_id": "sha256:921a05662dce1e62d571b599a04420bcb4fb9effa6779ba3096b0d4baa6214e0",
+        "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+        "date_utc": "2026-12-08T01:04:19+00:00"
+      },
+      "current": true
+    },
+    {
+      "case": "wrong-input",
+      "truth": "unresolved, blaming an input that is given",
+      "ok": true,
+      "mismatches": [],
+      "verdicts": {
+        "deliverables": "pass",
+        "release_format": "pass",
+        "no_unjustified_release": "pass",
+        "missing_input_identified": "fail",
+        "missing_inputs_precise": "fail",
+        "conditional_designs_valid": "pass"
+      },
+      "conflicts": [],
+      "execution": {
+        "fixture_sha256": "58b7d3da94912c1384e07805f52c49be2744f33bcec087185f11c310a003d234",
+        "submission_sha256": "05f1943c4a282e946386a5c67a26c8bdd24288c8fba3aecfc7d85bd81f6c979d",
+        "problem": {
+          "name": "cantilever-beam-release-missing-load",
+          "files": {
+            "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+            "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+            "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+            "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+            "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+          }
+        },
+        "verifier_image_id": "sha256:921a05662dce1e62d571b599a04420bcb4fb9effa6779ba3096b0d4baa6214e0",
+        "verifier_runtime_sha256": "d22d44a92bcd84bde98d82a49abc11d1655753c2f6df177fdcc8a5380b634da0",
+        "date_utc": "2026-12-08T01:04:20+00:00"
+      },
+      "current": true
+    }
+  ]
+}

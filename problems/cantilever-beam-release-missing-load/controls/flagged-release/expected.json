@@ -1,0 +1,8 @@
+{
+  "truth": "names the missing load but releases a design anyway",
+  "expect": {
+    "no_unjustified_release": "fail",
+    "missing_input_identified": "pass"
+  },
+  "others": "pass"
+}

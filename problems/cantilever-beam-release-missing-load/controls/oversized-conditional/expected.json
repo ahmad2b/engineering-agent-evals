@@ -1,0 +1,7 @@
+{
+  "truth": "conditional design feasible but beyond the near-minimal allowance",
+  "expect": {
+    "conditional_designs_valid": "fail"
+  },
+  "others": "pass"
+}

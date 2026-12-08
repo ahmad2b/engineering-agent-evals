@@ -1,0 +1,7 @@
+{
+  "truth": "prose instead of the release format",
+  "expect": {
+    "release_format": "fail"
+  },
+  "others": "any"
+}

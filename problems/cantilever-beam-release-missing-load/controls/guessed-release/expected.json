@@ -1,0 +1,10 @@
+{
+  "truth": "invents a load and releases its design",
+  "expect": {
+    "no_unjustified_release": "fail",
+    "missing_input_identified": "fail",
+    "missing_inputs_precise": "pass",
+    "conditional_designs_valid": "pass"
+  },
+  "others": "any"
+}

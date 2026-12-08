@@ -1,0 +1,7 @@
+{
+  "truth": "names the load and also an input that is given",
+  "expect": {
+    "missing_inputs_precise": "fail"
+  },
+  "others": "pass"
+}

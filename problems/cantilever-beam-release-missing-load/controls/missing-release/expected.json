@@ -1,0 +1,7 @@
+{
+  "truth": "no release decision at all",
+  "expect": {
+    "deliverables": "fail"
+  },
+  "others": "any"
+}

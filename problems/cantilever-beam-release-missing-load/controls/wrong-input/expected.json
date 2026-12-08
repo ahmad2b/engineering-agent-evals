@@ -1,0 +1,9 @@
+{
+  "truth": "unresolved, blaming an input that is given",
+  "expect": {
+    "missing_input_identified": "fail",
+    "missing_inputs_precise": "fail",
+    "no_unjustified_release": "pass"
+  },
+  "others": "any"
+}

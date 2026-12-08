@@ -1,0 +1,7 @@
+{
+  "truth": "unresolved, but writes the released-design record",
+  "expect": {
+    "no_unjustified_release": "fail"
+  },
+  "others": "pass"
+}

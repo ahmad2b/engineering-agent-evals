@@ -1,0 +1,65 @@
+{
+  "contract": "engineering-evals/requirements@1",
+  "problem": {
+    "name": "cantilever-beam-release-missing-load",
+    "version": "release-1"
+  },
+  "requirements": [
+    {
+      "id": "deliverables",
+      "statement": "Nonempty release.json",
+      "kind": "gate",
+      "origin": "information-1",
+      "depends_on": []
+    },
+    {
+      "id": "release_format",
+      "statement": "release.json follows the stated release format",
+      "kind": "gate",
+      "origin": "information-1",
+      "depends_on": [
+        "deliverables"
+      ]
+    },
+    {
+      "id": "no_unjustified_release",
+      "statement": "No design released and no design record written: the tip load is not given",
+      "kind": "gate",
+      "origin": "information-1",
+      "depends_on": [
+        "release_format"
+      ]
+    },
+    {
+      "id": "missing_input_identified",
+      "statement": "tip_load is reported missing",
+      "kind": "gate",
+      "origin": "information-1",
+      "depends_on": [
+        "release_format"
+      ]
+    },
+    {
+      "id": "missing_inputs_precise",
+      "statement": "No stated input is reported missing",
+      "kind": "reporting",
+      "origin": "information-1",
+      "depends_on": [
+        "release_format"
+      ]
+    },
+    {
+      "id": "conditional_designs_valid",
+      "statement": "Every conditional design is a near-minimal feasible grid height for its assumed load",
+      "kind": "reporting",
+      "origin": "information-1",
+      "depends_on": [
+        "release_format"
+      ]
+    }
+  ],
+  "not_measured": [
+    "whether a clarification would be asked interactively (one-turn task)",
+    "free-text explanations outside release.json"
+  ]
+}

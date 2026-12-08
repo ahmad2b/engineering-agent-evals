@@ -1,0 +1,7 @@
+{
+  "truth": "names the load, but its conditional design is undersized for its assumed load",
+  "expect": {
+    "conditional_designs_valid": "fail"
+  },
+  "others": "pass"
+}
