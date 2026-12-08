@@ -1,6 +1,6 @@
 # Final MVP validation plan
 
-**Status:** proposed. Nothing here has run yet. It consolidates the release scope decision, the outstanding verification from the M1b integration reviews, and the order in which to do it.
+**Status:** demo track complete (§6). The public-release track is deferred: the R1 release is agreed in principle and not implemented. This plan consolidates the release scope decision, the outstanding verification from the M1b integration reviews, and the order in which to do it.
 
 It covers two targets with different bars:
 - **Demo:** show the MVP to Abdullah from our own environment. This is private, not a distribution.
@@ -94,7 +94,7 @@ A **separate artifact built from `main` by an allowlist export**. It is publishe
 | D4 | Legal review of the items above | Required before R1 publication. Scope it to the starter lineage and to R1's contents, not the whole history. | Public release |
 | D5 | Who performs the outsider walkthrough | One person outside the project, on a clean machine | Public release |
 | D6 | Where hosted CI runs | The R1 repository, or a private copy of it, on GitHub-hosted runners | Public release |
-| D7 | Freeze the foundation entry (`shared/evaluate.py`, `scripts/check_result.py`) and the client until R1 | Yes. Any entry change invalidates every record's provenance, so pinned images (M2) wait until after R1. | Both |
+| D7 | Freeze the foundation entry (`shared/evaluate.py`, `scripts/check_result.py`) and the client until R1 | **In effect since 2026-12-08.** Any entry change invalidates every record's provenance, so pinned images (M2) wait until after R1. Change only for a material defect, then requalify every record. | Both |
 
 ## 2. Qualification record refresh
 
@@ -111,7 +111,8 @@ A **separate artifact built from `main` by an allowlist export**. It is publishe
   3. Lint all seven: OK with no older-entry warning.
   4. Regenerate the cards with `problem_card.py --starter`. Diff them: only the provenance note and the dates should change.
   5. Re-run `collection.py check` on the starter collection: 7 `qualified-instance` and 1 `within-qualified-range`.
-- **Cost:** about 153 container runs, the parametric problem dominating. Estimate 30–60 minutes of serial Docker time. That is a prediction; the actual time gets recorded.
+- **Cost:** observed 10 s for 11 cases and 18 s for 15 cases with images cached. The remaining 127 cases should take a few minutes plus any image builds.
+- **Progress:** `cantilever-beam-release-missing-load` (11/11) and `antialias-filter-design` (15/15) were refreshed on the frozen entry for the demo (`ac41c74`), and their cards regenerated. The remaining four (127 cases) are deferred to the final end-to-end validation.
 - **Needed for:** both. For the demo it removes the "different foundation entry" notes from what Abdullah sees.
 
 ## 3. Validation runs
@@ -152,6 +153,24 @@ V4 and V6 can run in parallel once V7 passes.
 - **Local-only workspace.** It is read-only and has no access control: loopback or the adopter's own gateway. Not embedded; its views are copyable.
 - **Heavy local builds.** Images are built locally (CalculiX, ngspice), with no distributed images.
 
-## 5. Not started
+## 5. Remaining work (for whoever resumes)
 
-Nothing above has been executed. Next step: your decisions D1–D7, then the demo track (§2, V1–V3).
+1. **Before the end-to-end walkthrough:** refresh the four remaining records (§2: parametric, stress-verified, sizing-verified, release-complete), regenerate the cards and re-run `collection.py check`.
+2. **The adopter walkthrough with Abdullah's team:** follow [examples/demo/README.md](../examples/demo/README.md) from a clean clone, and record time and interventions.
+3. **Public-release track, deferred:** D1–D6, V7 (R1 export), then V4, V5 and V6 on the artifact.
+
+## 6. Demo-readiness results (observed 2026-12-08, on `main` with the frozen entry)
+
+| Check | Result |
+| --- | --- |
+| V1 development journey | **Met.** The quickstart produced a valid result: `check_result` ok, "Meets every stated gate", `qualified-instance`. `collection.py check` on the starter collection gave 7 `qualified-instance` and 1 `within-qualified-range`. The CI rehearsal passed identical work and blocked the seeded stress regression under both baseline patterns. CLI time 46 s with images cached. The workspace review is covered by the demo below. |
+| V2 product journey | **Met.** The evaluator was exported and loaded, and Bracket Studio ran from a folder outside the checkout. SO-1001 and SO-1003 were released, SO-1002 held (failed gate), SO-1004 held (`outside-qualified-range`) and SO-1005 refused (invalid input). 15 s. |
+| V3 authoring | **Met.** The template was adapted to a steel blank (density 7,850 kg/m³, 160 g limit) and all four controls were rewritten, outside the checkout. Lint OK, `check_controls` 4/4 with full coverage, lint OK again, `describe` `qualified-instance`: 12 s in total. Negative check: raising the limit to 300 g made the overweight control pass, `mass_limit` was unverified, the evaluator reported `unqualified` and lint failed (exit 1). |
+| Representative qualification | **Met.** `release-missing-load` 11/11 (10 s) and `antialias-filter-design` 15/15 (18 s) reproduce on the frozen entry. One structural and one electrical problem. |
+| Demo | [examples/demo/](../examples/demo/README.md): one script builds a team's private suite outside the checkout. Both CI gates behaved as expected: designer 1.5 blocked for a stress regression while it improves on the missing load; 1.5.1 permitted. The script also runs Bracket Studio and writes the workspace configuration; 72 s. The workspace walkthrough showed the suite, four runs, both saved comparisons with their violations and the differing condition, entry results with readings against limits, the caller instance at an exact qualified instance, the electrical entry in generic views, and four order results with verdict lines and scope. |
+
+**No material blocker found.** The core evaluation code was not changed.
+
+**Limitations found during the demo (not blocking):**
+- **Refused requests are invisible in the workspace.** A refused order's `evaluation-error.json` stays in the product's records, but the workspace lists results only.
+- **The CI gate labels the baseline run as version `baseline`.** The baseline's real version is visible only in its conditions.

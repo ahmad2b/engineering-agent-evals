@@ -59,6 +59,6 @@ Each specification lists the paths it **owns** (it may create and change them) a
 | [M1b-3](M1b-3-authoring-kit.md) | Authoring kit, problem cards and adopter documentation | integrated (`533cdb9`) | `templates/`, `scripts/new_problem.py`, `scripts/lint_problem.py`, `scripts/problem_card.py`, `docs/adopter/` | — |
 | [M1b-4](M1b-4-licensing.md) | Licence and per-asset review | integrated (`5ee2382`) | `LICENSE`, `NOTICE`, `docs/licensing.md` | — |
 
-All M1b specifications are integrated. The final validation (record refresh, both journeys, clean-environment adoption, upgrade and authoring rehearsals, hosted CI and the release scope) is consolidated in the [final MVP validation plan](MVP-validation-plan.md).
+All M1b specifications are integrated. The final validation (record refresh, both journeys, clean-environment adoption, upgrade and authoring rehearsals, hosted CI and the release scope) is consolidated in the [final MVP validation plan](MVP-validation-plan.md). The demo track is complete; its §5 lists what remains. The foundation entry and client are **frozen** (D7) until the R1 release.
 
 The research workstream (new problem families) follows the same rules. It owns only its new `problems/<name>/` folders and must use the public interfaces (`scripts/check_controls.py`, `scripts/evaluate.py`).

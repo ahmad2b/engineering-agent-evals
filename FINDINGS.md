@@ -2,6 +2,17 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-08 — Demo readiness (V1–V3 on the frozen entry)
+
+- **Observed:**
+  - The development journey, the product journey and authoring all behaved as documented, with no code changes. The authoring check included a weakened-gate negative: `unqualified`, and lint fails.
+  - Refreshing qualification was far cheaper than estimated: 26 cases in 28 s with cached images.
+  - The demo built a 5-entry private suite in 72 s:
+    - the CI gate blocked a candidate that regressed on stress while improving on missing-information judgement;
+    - it permitted the fixed candidate;
+    - the product released, held or refused five orders according to evidence and qualification scope.
+- **Limitation:** the workspace does not show refused requests (`evaluation-error@1`). A product reviewer sees only evaluated orders.
+
 ## 2026-12-08 — M1b-4: licensing review integrated (Codex audit, independent review)
 
 - **Observed:**

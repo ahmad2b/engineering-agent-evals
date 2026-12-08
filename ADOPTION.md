@@ -255,7 +255,10 @@ Revision 3 records the agreed direction. The test of the MVP is not a feature li
   - The starter packages contain no imported upstream files.
   - Historical packages, raw run records and images stay held.
   - External release goes through a curated source release (R1), not the research repository.
-- Remaining: the [final MVP validation plan](specs/MVP-validation-plan.md), which covers the record refresh, both journeys, A1, A4, A9, hosted CI and the release decisions.
+- **Demo readiness:**
+  - Both journeys and authoring were re-verified on the frozen entry (V1–V3), and two representative records were refreshed.
+  - A reproducible demo shows the team's view of both journeys in the workspace.
+  - Still open: A1 (outsider, clean environment), A4 (the real upgrade rehearsal), hosted CI, the four remaining record refreshes and the R1 release ([plan](specs/MVP-validation-plan.md)).
 
 **Acceptance criteria:**
 

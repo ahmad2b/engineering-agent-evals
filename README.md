@@ -126,6 +126,15 @@ Think from first principles. Challenge assumptions, investigate existing solutio
 - **Provenance and splits:** recorded in each `task.toml` `[metadata]`. A family (an original plus its corrections and variations) is the split boundary. All current problems derive from public sources and are `development` data.
 - **Minimal infrastructure:** plain files and scripts. Abstractions are extracted only when repetition demands it ([ARCHITECTURE.md](ARCHITECTURE.md)).
 
+## Demonstration
+
+[examples/demo/](examples/demo/README.md) builds, outside this checkout, the view of an engineering AI team that has adopted the foundation:
+- a private regression suite;
+- CI gates for two agent versions (one blocked, one permitted);
+- a product evaluating customer orders before release.
+
+The result can be reviewed in the workspace. It makes no model calls.
+
 ## Licence
 
 Apache-2.0 ([LICENSE](LICENSE)) applies to project-authored code, documentation and self-authored problems. Third-party material keeps its own terms ([NOTICE](NOTICE)). Some historical research packages, run records and experiments contain imported assets whose distribution rights are unresolved; they are kept here as research evidence and are not licensed by this project. See [docs/licensing.md](docs/licensing.md).
