@@ -1,0 +1,74 @@
+{
+  "contract": "engineering-evals/collection@1",
+  "name": "starter",
+  "entries": [
+    {
+      "problem": "../../problems/cantilever-beam-sizing-parametric",
+      "tags": [
+        "structural",
+        "sizing"
+      ]
+    },
+    {
+      "problem": "../../problems/cantilever-beam-sizing-stress-verified",
+      "tags": [
+        "structural",
+        "sizing"
+      ]
+    },
+    {
+      "problem": "../../problems/cantilever-beam-sizing-verified",
+      "tags": [
+        "structural",
+        "sizing"
+      ]
+    },
+    {
+      "problem": "../../problems/cantilever-beam-release-complete",
+      "tags": [
+        "structural",
+        "handoff"
+      ]
+    },
+    {
+      "problem": "../../problems/cantilever-beam-release-missing-load",
+      "tags": [
+        "structural",
+        "missing-information"
+      ]
+    },
+    {
+      "problem": "../../problems/cantilever-beam-load-revision",
+      "tags": [
+        "structural",
+        "revision"
+      ]
+    },
+    {
+      "problem": "../../problems/antialias-filter-design",
+      "tags": [
+        "electrical",
+        "filter-design"
+      ]
+    },
+    {
+      "id": "beam-sizing-55n",
+      "problem": "../../problems/cantilever-beam-sizing-parametric",
+      "tags": [
+        "structural",
+        "sizing",
+        "caller-instance"
+      ],
+      "inputs_source": "starter example: hypothetical 55 N load",
+      "inputs": {
+        "length_mm": 150.0,
+        "section_width_mm": 12.0,
+        "youngs_modulus_mpa": 69000.0,
+        "poisson_ratio": 0.33,
+        "tip_load_n": 55.0,
+        "max_tip_deflection_mm": 1.0,
+        "max_root_stress_mpa": 40.0
+      }
+    }
+  ]
+}
