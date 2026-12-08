@@ -1,0 +1,44 @@
+schema_version = "1.4"
+
+artifacts = [
+  "/home/user/Desktop/design",
+  "/home/user/Desktop/sim",
+  "/home/user/Desktop/report",
+  { source = "/home/user/Desktop", destination = "workspace" },
+]
+
+[task]
+name = "engineering-evals/antialias-filter-design"
+description = "Electrical design package: a 4th-order Sallen-Key anti-aliasing filter from preferred-value parts, with an ngspice netlist, response data and a tolerance (extreme-value) analysis."
+keywords = ["electrical", "analog", "filter", "circuit-simulation", "ngspice", "tolerance-analysis"]
+
+[metadata]
+family = "antialias-filter"
+version = "original-1"
+split = "development"
+source = "self-authored"
+source_license = "project licence (self-authored problem, op-amp model and data); ngspice is used as an unmodified Ubuntu package"
+preserved = "nothing external: no source text, checker or data is reused"
+ground_truth = "Feasible by construction: the oracle (4th-order Butterworth, E24/E12) has f-3dB 999.95 Hz (ngspice) / 1000.00 Hz (analytical), 4 kHz gain -48.09 dB, worst case 936.7-1063.3 Hz. Many valid designs exist; requirements, not the oracle's values, are graded."
+known_limits = "Extreme-value corners only (no Monte Carlo yield); behavioural single-pole op-amp; topology is fixed by the instruction and checked through values plus simulated response, not by netlist graph matching."
+
+[agent]
+timeout_sec = 1800.0
+user = "user"
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[environment]
+# Agents need their model API (and package registries to install their CLI); nothing else.
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com", "*.openai.com", "chatgpt.com", "*.chatgpt.com", "registry.npmjs.org", "*.npmjs.org", "deb.nodesource.com", "nodejs.org", "archive.ubuntu.com", "security.ubuntu.com"]
+cpus = 1
+memory_mb = 2048
+workdir = "/home/user/Desktop"

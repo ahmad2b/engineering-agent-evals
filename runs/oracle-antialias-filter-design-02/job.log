@@ -1,0 +1,7 @@
+Agent 'oracle' does not declare an options_model; leftover kwargs are ignored
+Skipping image OS validation for hb__ecfce00df4c73ad5fe9186cb40d61054: docker inspect returned 1
+Agent 'oracle' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Collecting main service artifacts
+Both `keep_containers` and `--delete` option are set. keep_containers takes precedence.
+Skipping image OS validation for hb__62b293390a5bb3ab004eb417ffa7a6c9: docker inspect returned 1
+Both `keep_containers` and `--delete` option are set. keep_containers takes precedence.

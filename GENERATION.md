@@ -141,6 +141,14 @@ One trial per model per task, with the pilot's conditions: Codex CLI 0.174.0, me
 
 **Limits:** single trials, one agent harness and two models from one vendor. Every cell passed, so these tasks are at ceiling for both configurations. No ranking, robustness or rate claim follows. Repeating them would mostly measure the same ceiling.
 
+### Second family: anti-aliasing filter (2026-12-08)
+
+`antialias-filter-design` reads every limit from `tests/parameters.json`, so its natural axes are parameters the grader already derives: target cut-off, passband and stopband edges, component tolerance class, and preferred-value series. Changing filter order or topology needs grader changes, because the testbench and designators are fixed.
+
+- **Ground truth:** no single answer. The grader checks requirements with two instruments: an ngspice testbench built from the BOM, and the analytical transfer function, which must agree to 0.5%. An instance is feasible when a search over preferred values finds a design that meets every limit at all tolerance corners. `make_controls.py` reuses the oracle package for its targeted negatives.
+- **A distinct difficulty knob (observed in a sample):** of 120 near-Butterworth E24/E12 designs that meet every nominal limit, 24 (20%) fail the 925–1075 Hz worst-case band. Their nominal cut-offs range from 976 to 1020 Hz, all inside the ±3% nominal window. So the tolerance band can be tightened or loosened independently of the nominal spec, which a variant needs to pass the distinctness test (assumption 1).
+- **Not built:** a family generator. Build one only if trials show that tolerance-band width changes outcomes.
+
 ## 6. From evidence to system improvement and learning data
 - **For system builders:** per-requirement failure patterns say what to fix: formats, missing checks of a second constraint, unverified claims, or proxy exploitation. The sensor pod showed format and scene rules dominating outcomes.
 - **For learning data, later:**

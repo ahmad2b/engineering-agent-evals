@@ -1,0 +1,15 @@
+{
+  "truth": "summary.json missing while the design independently passes",
+  "expect": {
+    "deliverables": "fail",
+    "summary_format": "unmeasured",
+    "bom_conforms": "pass",
+    "preferred_values": "pass",
+    "cutoff": "pass",
+    "passband": "pass",
+    "stopband": "pass",
+    "tolerance_band": "pass",
+    "netlist_consistent": "pass"
+  },
+  "others": "any"
+}

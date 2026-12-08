@@ -1,0 +1,9 @@
+{
+  "f_3db_hz": 833.25,
+  "peak_gain_db": -0.0002,
+  "gain_at_4khz_db": -54.562,
+  "worst_case_f_3db_hz": [
+    780.83,
+    886.04
+  ]
+}

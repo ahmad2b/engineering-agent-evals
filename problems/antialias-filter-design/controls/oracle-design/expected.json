@@ -1,0 +1,5 @@
+{
+  "truth": "4th-order Butterworth from E24/E12 parts; worst case 936.7-1063.3 Hz",
+  "expect": {},
+  "others": "pass"
+}

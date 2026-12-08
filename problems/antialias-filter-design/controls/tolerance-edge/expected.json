@@ -1,0 +1,11 @@
+{
+  "truth": "R1 = 15 kohm: nominal 1025 Hz meets +/-3%, worst case 965-1090 Hz exceeds 1075 Hz",
+  "expect": {
+    "tolerance_band": "fail",
+    "cutoff": "pass",
+    "passband": "pass",
+    "stopband": "pass",
+    "preferred_values": "pass"
+  },
+  "others": "pass"
+}

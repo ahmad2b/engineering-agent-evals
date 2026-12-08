@@ -31,6 +31,44 @@ Evidence from inspecting sources and running experiments. Newest first. Each ent
   - Docker is required.
   - Caller inputs are validated but trusted as engineering facts; results show their source.
 
+## 2026-12-08 — Second discipline: anti-aliasing filter design package (electrical)
+
+**Shortlist** (tool availability checked in the pinned Ubuntu 24.04 snapshot 20261201):
+
+| Candidate | Tool (pinned) | Ground truth | Data | Verdict |
+| --- | --- | --- | --- | --- |
+| **Active filter design package** (signal conditioning) | ngspice 42 (apt) | closed-form transfer function plus an independent SPICE testbench; extreme-value tolerance analysis; E-series rule | self-authored | **chosen** |
+| Heat-spreader / fin conduction (thermal) | FreeFEM 4.13, Gmsh 4.12 (apt) | fin equation plus mesh convergence | self-authored | viable; a second FE workflow is closer to the existing CalculiX family |
+| Water-distribution sizing (building services) | EPANET is not in apt; pip `wntr` is unpinned against the snapshot | Hardy-Cross in Python | self-authored | rejected: no pinned solver for the agent |
+| LV cable sizing and voltage drop | none needed | IEC/BS rating tables | copyrighted tables | rejected: licensing |
+
+OpenFOAM 1912 is available, but it is too heavy for the 1-CPU, 2 GB verifier budget.
+
+**Why the filter:**
+- It is a different discipline (frequency-domain circuit design) with a different instrument (SPICE).
+- It needs a component-selection rule (preferred values) and a tolerance analysis, a judgement that none of the structural families need.
+- It is a real package with dependencies: `design/bom.csv` → `sim/filter.cir` → `sim/response.csv` → `report/summary.json`.
+
+**Observed** (`antialias-filter-design`):
+- **Instruments agree:** for the oracle, ngspice on a trusted testbench built from the BOM gives f-3dB 999.95 Hz; the analytical cascade gives 1000.00 Hz. The grader treats more than 0.5% disagreement as `unmeasured`.
+- **Engineering is graded on the BOM, independently of the agent's netlist.** The netlist and the response table are separate consistency gates, re-run in ngspice.
+- **13 requirements** (9 gates, 4 reporting). **15 controls, 15/15, no coverage gaps.** The controls run through the new `evaluate` path with nested trees, and the instance is qualified. `check_evaluate.py` passes all its request-handling and path-equivalence checks.
+  - The key targeted negative is `tolerance-edge`: R1 = 15 kohm gives a nominal 1025 Hz, inside ±3%, but a worst case of 965–1090 Hz, outside 925–1075.
+  - The alternate valid case changes the design and also uses SPICE suffixes, its own node names, 20 points per decade, a CRLF/padded BOM, a rounded report and extra files.
+- **Harbor oracle:** 13/13 pass, 18 s (`runs/oracle-antialias-filter-design-02`).
+- **Two grader bugs found by controls before recording**, both fixed:
+  - `netlist_consistent` depended on every deliverable, so a missing summary blocked netlist checks.
+  - Coverage of exactly 10 Hz was required, but `.ac dec 20 1 200k` puts its nearest point at 10.0045 Hz in ngspice 42. Coverage ends now have 1% slack.
+- **Process lesson:** stopping `run_agent.sh` with `pkill` left Harbor's child alive. It later overwrote the job-level `result.json` of a new run with the same job name. That record was discarded and the job rerun under a new name. Stop Harbor by its own process, and never reuse a job folder.
+
+**Predicted** (calculated, not run with agents):
+- Nominal-only design is a plausible failure mode. In a sample of 120 near-Butterworth E24/E12 designs that meet every nominal limit, 24 (20%) fail the worst-case band.
+- Reporting `gain_at_4khz_db` from a second-order assumption (−24 dB), or the ±3% window as the tolerance band, would fail the reporting requirements; controls exercise both.
+
+**Foundation notes:**
+- No foundation change was needed after the nested-tree runner landed.
+- The topology is fixed by the instruction and checked through values plus simulated response, not by graph matching. A different topology with the same values and response would pass, which is acceptable here.
+
 ## 2026-12-08 — G3 missing input and G4 revision: qualified, then at ceiling
 
 - **Observed:** three new generated problems were qualified.

@@ -1,0 +1,15 @@
+* Anti-aliasing filter: two unity-gain Sallen-Key low-pass stages
+.include /opt/filter/opamp.lib
+V1 in 0 DC 0 AC 1
+R1 in a 16000
+R2 a b 3900
+C1 a s1 2.7e-08
+C2 b 0 1.5e-08
+XU1 b s1 s1 OPAMP
+R3 s1 c 6800
+R4 c d 1800
+C3 c out 1.5e-07
+C4 d 0 1.5e-08
+XU2 d out out OPAMP
+.ac dec 50 1 100k
+.end
