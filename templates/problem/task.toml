@@ -1,0 +1,39 @@
+schema_version = "1.4"
+artifacts = [
+  "/home/user/Desktop/dimensions.txt",
+  { source = "/home/user/Desktop", destination = "workspace" },
+]
+
+[task]
+name = "engineering-evals/problem"
+description = "Size a rectangular aluminium sheet blank under a mass limit."
+keywords = ["mechanical", "mass-budget"]
+
+[metadata]
+family = "problem"
+version = "1"
+split = "development"
+source = "Self-authored example"
+source_license = "See the foundation's licence and notices for this template"
+known_limits = "Uniform ideal sheet and nominal density. Strength, tolerances and manufacturability are outside the task."
+# Paths relative to the submitted work, including files checked for absence.
+deliverables = ["dimensions.txt"]
+
+[agent]
+timeout_sec = 120.0
+user = "user"
+
+[verifier]
+timeout_sec = 60.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 256
+
+[environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 256
+workdir = "/home/user/Desktop"
