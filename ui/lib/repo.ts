@@ -2,12 +2,11 @@
 // This is the only module that touches the filesystem. It never writes, and it never interprets verdicts:
 // pass / fail / unmeasured / measured are shown exactly as the graders recorded them.
 import "server-only";
-import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
 import { parse as parseToml } from "smol-toml";
 
-export const ROOT = path.resolve(process.env.EVALS_ROOT ?? path.join(process.cwd(), ".."));
+import { sameFile, fileStat, listDirectory, readFile, readJson, ROOT } from "./sources";
+export { ROOT, safePath } from "./sources";
 const PROBLEMS = path.join(ROOT, "problems");
 const RUNS = path.join(ROOT, "runs");
 
@@ -139,32 +138,22 @@ export type Trial = {
 
 // ---------- helpers ----------
 
-function readJson<T = any>(p: string): T | null {
-  try {
-    return JSON.parse(fs.readFileSync(p, "utf8")) as T;
-  } catch {
-    return null;
-  }
-}
-
 function listFiles(dir: string, skip: (rel: string) => boolean = () => false): FileEntry[] {
   const out: FileEntry[] = [];
   const walk = (d: string) => {
-    if (!fs.existsSync(d)) return;
-    for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    for (const e of listDirectory(d)) {
       const abs = path.join(d, e.name);
       const rel = path.relative(ROOT, abs);
       if (e.name === "__pycache__" || skip(rel)) continue;
       if (e.isDirectory()) walk(abs);
-      else if (e.isFile()) out.push({ rel, name: path.relative(dir, abs), size: fs.statSync(abs).size });
+      else if (e.isFile()) {
+        const size = fileStat(abs)?.size;
+        if (size !== undefined) out.push({ rel, name: path.relative(dir, abs), size });
+      }
     }
   };
   walk(dir);
   return out;
-}
-
-function sha(p: string) {
-  return crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");
 }
 
 /** "1) a; 2) b; 3) c" -> ["a", "b", "c"]; anything else -> [text]. */
@@ -176,7 +165,7 @@ export function splitChanges(text?: string): string[] {
 
 /** Requirements as declared in tests/requirements.json (contract requirements@1). */
 function readRequirements(dir: string): { requirements: Requirement[] | null; notMeasured: string[] } {
-  const d = readJson<any>(path.join(dir, "tests", "requirements.json"));
+  const d = readJson<Record<string, any>>(path.join(dir, "tests", "requirements.json"));
   const reqs = Array.isArray(d?.requirements) ? (d.requirements as Requirement[]) : null;
   return { requirements: reqs?.length ? reqs : null, notMeasured: Array.isArray(d?.not_measured) ? d.not_measured : [] };
 }
@@ -184,10 +173,8 @@ function readRequirements(dir: string): { requirements: Requirement[] | null; no
 // ---------- problems ----------
 
 export function problemNames(): string[] {
-  if (!fs.existsSync(PROBLEMS)) return [];
-  return fs
-    .readdirSync(PROBLEMS, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && fs.existsSync(path.join(PROBLEMS, e.name, "task.toml")))
+  return listDirectory(PROBLEMS)
+    .filter((e) => e.isDirectory() && fileStat(path.join(PROBLEMS, e.name, "task.toml")))
     .map((e) => e.name)
     .sort();
 }
@@ -197,7 +184,7 @@ export function getProblem(name: string): Problem | null {
   const dir = path.join(PROBLEMS, name);
   let toml: any = {};
   try {
-    toml = parseToml(fs.readFileSync(path.join(dir, "task.toml"), "utf8"));
+    toml = parseToml(readFile(path.join(dir, "task.toml")) ?? "");
   } catch {
     /* an unparsable task.toml still lists its files */
   }
@@ -207,14 +194,12 @@ export function getProblem(name: string): Problem | null {
   const grader = readRequirements(dir);
 
   const controlsDir = path.join(dir, "controls");
-  const results = readJson<any>(path.join(controlsDir, "results.json"));
+  const results = readJson<Record<string, any>>(path.join(controlsDir, "results.json"));
   const byCase = new Map<string, any>((results?.cases ?? []).map((c: any) => [c.case, c]));
-  const controls: ControlCase[] = fs.existsSync(controlsDir)
-    ? fs
-        .readdirSync(controlsDir, { withFileTypes: true })
-        .filter((e) => e.isDirectory() && fs.existsSync(path.join(controlsDir, e.name, "expected.json")))
+  const controls: ControlCase[] = listDirectory(controlsDir)
+        .filter((e) => e.isDirectory() && fileStat(path.join(controlsDir, e.name, "expected.json")))
         .map((e) => {
-          const exp = readJson<any>(path.join(controlsDir, e.name, "expected.json")) ?? {};
+          const exp = readJson<Record<string, any>>(path.join(controlsDir, e.name, "expected.json")) ?? {};
           const r = byCase.get(e.name);
           return {
             case: e.name,
@@ -227,8 +212,7 @@ export function getProblem(name: string): Problem | null {
               : undefined,
           };
         })
-        .sort((a, b) => a.case.localeCompare(b.case))
-    : [];
+        .sort((a, b) => a.case.localeCompare(b.case));
 
   const artifacts: any[] = toml.artifacts ?? [];
   return {
@@ -270,7 +254,7 @@ export function allProblems(): Problem[] {
 
 export function instruction(name: string): string {
   try {
-    return fs.readFileSync(path.join(PROBLEMS, name, "instruction.md"), "utf8");
+    return readFile(path.join(PROBLEMS, name, "instruction.md")) ?? "";
   } catch {
     return "";
   }
@@ -294,7 +278,7 @@ function runNotes(): { outcome: Map<string, string>; failed: Map<string, string>
   const failed = new Map<string, string>();
   let src = "";
   try {
-    src = fs.readFileSync(path.join(RUNS, "README.md"), "utf8");
+    src = readFile(path.join(RUNS, "README.md")) ?? "";
   } catch {
     return { outcome, failed };
   }
@@ -317,7 +301,7 @@ function seconds(a?: string, b?: string) {
 
 function readTrial(job: string, trial: string, notes: ReturnType<typeof runNotes>): Trial | null {
   const dir = path.join(RUNS, job, trial);
-  const r = readJson<any>(path.join(dir, "result.json"));
+  const r = readJson<Record<string, any>>(path.join(dir, "result.json"));
   if (!r) return null;
   const problem = path.basename(r.task_id?.path ?? r.task_name ?? "unknown");
   // The verifier's record first, then re-grades in folder order. Each is kept exactly as written.
@@ -330,7 +314,7 @@ function readTrial(job: string, trial: string, notes: ReturnType<typeof runNotes
     gradings.push({ id, rel: path.relative(ROOT, file), record: g, problem: as.name ?? problem, version: as.version });
   };
   addGrading("verifier", path.join(dir, "verifier", "result.json"));
-  for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const e of listDirectory(dir)) {
     if (e.isDirectory() && e.name.startsWith("regrade-")) addGrading(e.name, path.join(dir, e.name, "result.json"));
   }
   const own = gradings.find((x) => x.id === "verifier");
@@ -339,9 +323,9 @@ function readTrial(job: string, trial: string, notes: ReturnType<typeof runNotes
   const ws = path.join(dir, "artifacts", "workspace");
   const deliverables = listFiles(ws).map((f) => {
     const input = path.join(envDir, f.name);
-    const origin: Trial["deliverables"][number]["origin"] = !fs.existsSync(input)
+    const origin: Trial["deliverables"][number]["origin"] = !fileStat(input)
       ? "produced"
-      : sha(input) === sha(path.join(ROOT, f.rel))
+      : sameFile(input, path.join(ROOT, f.rel))
         ? "input-unchanged"
         : "input-modified";
     return { ...f, origin };
@@ -390,13 +374,12 @@ function readTrial(job: string, trial: string, notes: ReturnType<typeof runNotes
 }
 
 export function allTrials(): Trial[] {
-  if (!fs.existsSync(RUNS)) return [];
   const notes = runNotes();
   const out: Trial[] = [];
-  for (const job of fs.readdirSync(RUNS, { withFileTypes: true })) {
+  for (const job of listDirectory(RUNS)) {
     if (!job.isDirectory()) continue;
-    for (const t of fs.readdirSync(path.join(RUNS, job.name), { withFileTypes: true })) {
-      if (t.isDirectory() && fs.existsSync(path.join(RUNS, job.name, t.name, "result.json"))) {
+    for (const t of listDirectory(path.join(RUNS, job.name))) {
+      if (t.isDirectory() && fileStat(path.join(RUNS, job.name, t.name, "result.json"))) {
         const tr = readTrial(job.name, t.name, notes);
         if (tr) out.push(tr);
       }
@@ -427,17 +410,6 @@ export function allGradings(): Trial[] {
 
 // ---------- files ----------
 
-/** Resolve a repo-relative path for reading, only inside problems/ or runs/. */
-export function safePath(rel: string): string | null {
-  const abs = path.resolve(ROOT, rel);
-  const ok = [PROBLEMS, RUNS].some((base) => abs === base || abs.startsWith(base + path.sep));
-  if (!ok || !fs.existsSync(abs) || !fs.statSync(abs).isFile()) return null;
-  // Refuse symlinks that leave the allowed folders.
-  const real = fs.realpathSync(abs);
-  if (![PROBLEMS, RUNS].some((base) => real.startsWith(fs.realpathSync(base) + path.sep))) return null;
-  return abs;
-}
-
 export function taskToml(name: string): string {
-  return fs.readFileSync(path.join(PROBLEMS, name, "task.toml"), "utf8");
+  return readFile(path.join(PROBLEMS, name, "task.toml")) ?? "";
 }

@@ -2,7 +2,7 @@
 // (parameters, geometry, limits, measured quantities). Every value is read from a file in the problem or run;
 // each adapter only knows *where* a family keeps them. Families without an adapter get the generic view.
 import "server-only";
-import fs from "node:fs";
+import { fileStat, listDirectory, readFile } from "./sources";
 import path from "node:path";
 import { ROOT, isContract, type ContractLimit, type GraderRecord, type Measurement, type Problem, type Trial } from "./repo";
 
@@ -69,7 +69,7 @@ export type ProblemView = {
 
 const read = (rel: string) => {
   try {
-    return fs.readFileSync(path.join(ROOT, rel), "utf8");
+    return readFile(path.join(ROOT, rel));
   } catch {
     return null;
   }
@@ -458,15 +458,15 @@ export function traceValue(p: Problem, value: number): Mention[] {
   const re = Number.isInteger(value) ? new RegExp(`(?<![\\d.])${lit}(?:\\.0+)?(?![\\d])`) : new RegExp(`(?<![\\d.])${lit}0*(?![\\d])`);
   const out: Mention[] = [];
   const walk = (d: string) => {
-    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    for (const e of listDirectory(d)) {
       const abs = path.join(d, e.name);
       const rel = path.relative(dir, abs);
       if (e.isDirectory()) {
         if (e.name !== "__pycache__" && e.name !== "controls") walk(abs);
         continue;
       }
-      if (!/\.(md|json|py|scad|inp|sh|txt|toml)$/i.test(e.name) || fs.statSync(abs).size > 512 * 1024) continue;
-      fs.readFileSync(abs, "utf8")
+      if (!/\.(md|json|py|scad|inp|sh|txt|toml)$/i.test(e.name) || (fileStat(abs)?.size ?? Infinity) > 512 * 1024) continue;
+      (readFile(abs) ?? "")
         .split("\n")
         .forEach((text, i) => {
           if (re.test(text) && out.length < 40) out.push({ file: rel, line: i + 1, text: text.trim().slice(0, 160) });

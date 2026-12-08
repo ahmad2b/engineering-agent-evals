@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { evaluationOf, workspaceHref } from "@/lib/workspace";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProblem, getTrial, isContract, type GraderRecord, type Measurement, type VerdictRecord } from "@/lib/repo";
@@ -63,6 +64,8 @@ export default async function TrialPage({ params, searchParams }: Props) {
       <div className="mt-1 text-sm text-muted-foreground">
         {problem ? humanTitle(problem, view) : t.problem} · {t.agent} {t.model?.split("/").pop()}
       </div>
+      {g && shown && evaluationOf(g) ? <Link className="mt-2 inline-block text-sm hover:underline"
+        href={workspaceHref({ file: shown.rel }, "/result")}>Review Evaluation Evidence</Link> : null}
       <div className="mt-2"><OutcomeLabel o={o} className="text-base font-medium" /></div>
 
       <dl className="mt-4 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">

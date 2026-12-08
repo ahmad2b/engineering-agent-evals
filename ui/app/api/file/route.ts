@@ -1,7 +1,7 @@
 import fs from "node:fs";
-import { safePath } from "@/lib/repo";
+import { safePath } from "@/lib/sources";
 
-// Raw bytes of one file under problems/ or runs/ (used by the STL viewer and "Raw" links). Read-only.
+// Raw bytes of one file under a configured evidence root (used by the STL viewer and "Raw" links). Read-only.
 export async function GET(req: Request) {
   const rel = new URL(req.url).searchParams.get("path") ?? "";
   const abs = safePath(rel);

@@ -1,6 +1,6 @@
 # M1b-2: Engineering workspace for collections, runs and standalone results
 
-**Status:** ready · **Branch:** `codex/M1b-2` · **Owns:** `ui/` · **Reads:**
+**Status:** implemented · **Branch:** `codex/M1b-2` · **Owns:** `ui/` · **Reads:**
 - `scripts/collection.py` formats (`collection@1`, `run@1`, `run-report@1`, `comparison@1`);
 - `docs/evaluate-contract.md` (the `evaluation` block);
 - `docs/result-contract.md`.
@@ -86,3 +86,28 @@ Today it reads only this repository's `problems/` and Harbor `runs/`, so an adop
 - That configuration via environment or file is enough, with no "add collection" UI. The workspace is read-only by design.
 - That the standalone result view should mirror the Markdown summary's semantics exactly.
 - Whether an adopter would embed this UI or only copy its views. Report what an embedding would require, without building it.
+
+## Implementation report
+
+Implemented the workspace in `ui/app/workspace/`. The routes share the design system’s verdict strip, evidence language, measurement gauges and semantic tokens. The existing library and Harbor history remain available. `ui/lib/sources.ts` applies one filesystem boundary to the legacy and new Node routes, including file previews and raw downloads. `ui/lib/workspace.ts` reads the frozen contracts. See the [adopter workflow](../ui/README.md#use-the-workspace-with-your-own-data) and [fixture and review instructions](../ui/evidence/README.md).
+
+Synced at `6d04c31` and reviewed the M1b-1 integration. The CI outputs-baseline gate re-evaluates reference outputs in the candidate runtime so verifier evidence is comparable. Already recorded runs with different runtime identities can still be incomparable. The UI preserves the recorded decision. No frozen contracts, historical results or other workstreams changed.
+
+| # | Result | Observed evidence |
+| --- | --- | --- |
+| 1 | Met | Chromium opened the external [private collection](../ui/evidence/private-collection.png), [candidate run](../ui/evidence/private-run.png), result and saved comparison through the workspace. It also opened both external standalone results. The [exact config and fixture recipe](../ui/evidence/README.md) use only file configuration. |
+| 2 | Met | The [standalone order](../ui/evidence/standalone-order.png) displayed `within-qualified-range`, tested ranges, the order load-schedule label, the recorded evidence digest and unmeasured gates. The [collection entry](../ui/evidence/qualification-controls.png) displayed the exact qualified 60 N case and the five tested control suites. |
+| 3 | Met | Compared every rendered requirement row, entry status, notes and differing-condition row against the [saved JSON](../ui/evidence/comparison.json). It records regressions for `lightweight-beam`, improvements for `revised-beam`, a not-comparable `revised-load` and a changed model condition. The [comparison view](../ui/evidence/private-comparison.png) also shows the policy failure. Reversed run selection showed the verdict-only fallback. |
+| 4 | Met | The [generic filter review](../ui/evidence/antialias-generic.png) showed all 13 recorded verdicts, the instrument readings and limits. The evaluator consumed the oracle’s nested files without a family adapter. |
+| 5 | Met | Absolute path, parent traversal and external symlink requests returned HTTP 404 from raw file and result endpoints. The file preview showed its refusal message without file contents. A configured result returned HTTP 200. See the [requests](../ui/evidence/README.md). |
+| 6 | Met | Production SSR returned HTTP 200 with page content for Home, Runs, Compare, all 16 problem pages, 31 historical Harbor trials and both historical regrades (52 URLs). Problems with saved controls had their controls section. See the [route and rendering smoke check list](../ui/evidence/legacy-smoke.txt). |
+| 7 | Met | `npm run lint` exited 0. `npm run build` compiled and type-checked successfully and listed four dynamic workspace routes. |
+
+The fixture ran `collection.py evaluate` on both arms, `collection.py compare` (exit 1 for the intentionally failing policy), then `evaluate.py run` for the order and electrical fixtures. Both standalone calls exited 0. Chromium passed the navigation flow, comparison assertions and viewport overflow checks on four 375 px pages, with no page errors. No model calls were made.
+
+### Decisions and limits
+
+- File configuration supports versioned, reviewable adoption without introducing workspace state. The operator chooses each read root. Everyone who can reach the server shares those roots, so private use assumes loopback or adopter-managed access. Embedding would reuse the renderer and tokens with product-owned authorization and record loading.
+- Standalone rendering preserves the evaluator’s recorded semantics. Controls and ranges are distinct, conflicting instruments remain separate, and empty work stays visible. Collections label qualification as the latest saved status for the entry ID. A fresh `collection.py check` is required to assess a changed manifest or evaluator. File digests shown by the UI are recorded values.
+- The standalone view can show verdicts, readings and recorded identities from the JSON alone. A record containing only work or evidence digests cannot provide those artifacts. Recursive browsing is intended for scoped directories and skips JSON over 16 MiB. Direct result links can still open those files.
+- Production-browser verification used Chromium. Independent clean-machine and private-upgrade walkthroughs remain integration checks.

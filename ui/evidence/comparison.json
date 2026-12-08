@@ -1,0 +1,313 @@
+{
+  "contract": "engineering-evals/comparison@1",
+  "baseline": {
+    "system": {
+      "name": "designer",
+      "version": "baseline"
+    },
+    "run_id": "demo",
+    "conditions": {
+      "toolchain": "review-v1",
+      "model": "designer-baseline"
+    }
+  },
+  "candidate": {
+    "system": {
+      "name": "designer",
+      "version": "candidate"
+    },
+    "run_id": "demo",
+    "conditions": {
+      "toolchain": "review-v1",
+      "model": "designer-candidate"
+    }
+  },
+  "differing_conditions": [
+    "model"
+  ],
+  "policy": {
+    "fail_on": [
+      "gate-regression",
+      "missing-entry",
+      "gate-not-comparable",
+      "condition-mismatch",
+      "entry-not-evaluated"
+    ],
+    "conditions_must_match": []
+  },
+  "entries": [
+    {
+      "id": "filter-package",
+      "status": "no-output",
+      "baseline_outcome": "no-output",
+      "candidate_outcome": "no-output"
+    },
+    {
+      "id": "lightweight-beam",
+      "status": "compared",
+      "notes": [],
+      "requirements": [
+        {
+          "requirement": "deck_conforms",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deflection_limit",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deflection_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deliverables",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "height_grid",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "height_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "near_minimal",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "fail",
+          "change": "regression"
+        },
+        {
+          "requirement": "numerical_agreement",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "stress_limit",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "fail",
+          "change": "regression"
+        },
+        {
+          "requirement": "stress_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "summary_format",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        }
+      ]
+    },
+    {
+      "id": "revised-beam",
+      "status": "compared",
+      "notes": [],
+      "requirements": [
+        {
+          "requirement": "deck_conforms",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deflection_limit",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deflection_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "deliverables",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "height_grid",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "height_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "near_minimal",
+          "kind": "gate",
+          "baseline": "fail",
+          "candidate": "pass",
+          "change": "improvement"
+        },
+        {
+          "requirement": "numerical_agreement",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "stress_limit",
+          "kind": "gate",
+          "baseline": "fail",
+          "candidate": "pass",
+          "change": "improvement"
+        },
+        {
+          "requirement": "stress_report",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        },
+        {
+          "requirement": "summary_format",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "unchanged"
+        }
+      ]
+    },
+    {
+      "id": "revised-load",
+      "status": "not-comparable",
+      "notes": [
+        "different problem instance",
+        "qualification status differs"
+      ],
+      "requirements": [
+        {
+          "requirement": "deck_conforms",
+          "kind": "gate",
+          "baseline": "fail",
+          "candidate": "fail",
+          "change": "not-comparable"
+        },
+        {
+          "requirement": "deflection_limit",
+          "kind": "gate",
+          "baseline": "unmeasured",
+          "candidate": "unmeasured",
+          "change": "not-comparable"
+        },
+        {
+          "requirement": "deflection_report",
+          "kind": "reporting",
+          "baseline": "unmeasured",
+          "candidate": "unmeasured",
+          "change": "not-comparable"
+        },
+        {
+          "requirement": "deliverables",
+          "kind": "gate",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "not-comparable"
+        },
+        {
+          "requirement": "height_grid",
+          "kind": "gate",
+          "baseline": "unmeasured",
+          "candidate": "unmeasured",
+          "change": "not-comparable"
+        },
+        {
+          "requirement": "height_report",
+          "kind": "reporting",
+          "baseline": "unmeasured",
+          "candidate": "unmeasured",
+          "change": "not-comparable"
+        },
+        {
+          "requirement": "near_minimal",
+          "kind": "gate",
+          "baseline": "unmeasured",
+          "candidate": "unmeasured",
+          "change": "not-comparable"
+        },
+        {
+          "requirement": "numerical_agreement",
+          "kind": "gate",
+          "baseline": "unmeasured",
+          "candidate": "unmeasured",
+          "change": "not-comparable"
+        },
+        {
+          "requirement": "stress_limit",
+          "kind": "gate",
+          "baseline": "unmeasured",
+          "candidate": "unmeasured",
+          "change": "not-comparable"
+        },
+        {
+          "requirement": "stress_report",
+          "kind": "reporting",
+          "baseline": "unmeasured",
+          "candidate": "unmeasured",
+          "change": "not-comparable"
+        },
+        {
+          "requirement": "summary_format",
+          "kind": "reporting",
+          "baseline": "pass",
+          "candidate": "pass",
+          "change": "not-comparable"
+        }
+      ]
+    }
+  ],
+  "violations": [
+    "lightweight-beam: near_minimal regression (pass -> fail)",
+    "lightweight-beam: stress_limit regression (pass -> fail)",
+    "revised-load: deck_conforms not-comparable (fail -> fail)",
+    "revised-load: deflection_limit not-comparable (unmeasured -> unmeasured)",
+    "revised-load: deliverables not-comparable (pass -> pass)",
+    "revised-load: height_grid not-comparable (unmeasured -> unmeasured)",
+    "revised-load: near_minimal not-comparable (unmeasured -> unmeasured)",
+    "revised-load: numerical_agreement not-comparable (unmeasured -> unmeasured)",
+    "revised-load: stress_limit not-comparable (unmeasured -> unmeasured)"
+  ],
+  "verdict": "fail"
+}
