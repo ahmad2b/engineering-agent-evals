@@ -2,6 +2,35 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-08 — M1a: the evaluation operation and an independent product integration
+
+- **Observed:** one evaluation operation now serves every invocation path.
+  - The evaluator image is the problem's verifier plus a foundation entry and its qualification record. It takes a request tar on stdin and returns contract v1 plus an `evaluation` block.
+  - `scripts/evaluate.py`, `scripts/grade.py`, the control runner and an independent product all use it.
+  - For the same request, the command-line client and a direct `docker run` gave byte-identical results, and the image's summary matched the host's.
+- **Observed:** all 11 unsafe or malformed requests were refused before any grading: links, a FIFO, path escapes, an absolute path, an extra top-level entry, a duplicate, a missing or unknown request field, a wrong contract, and a non-tar. Nested work trees keep their structure, and the reported work identity equals the caller's own computation.
+- **Observed:** `cantilever-beam-sizing-parametric` is a problem type that accepts caller instances.
+  - The derivation is shared with the generator; regenerating two committed problems reproduced them byte for byte.
+  - References and the CalculiX oracle run inside the evaluator; callers cannot supply references (refused).
+  - Qualified at 5 instances spanning both governing regimes and two materials: 78/78 controls through the evaluate path.
+  - Status checks behaved as declared: base inputs and a partial change to a qualified load gave `qualified-instance`, a new combination inside the span gave `within-qualified-range`, and a 260 mm span gave `outside-qualified-range`. Undeclared inputs, text numbers, an invalid Poisson ratio and an infeasible instance were refused.
+- **Observed:** an independent product example, run from outside the repository with only the exported image and the contract:
+  - it designed 5 customer orders, evaluated nested multi-deliverable work, and verified the reported identities;
+  - its design engine ignores root stress, and the evaluator caught that on the stress-governed order;
+  - its own policy held that order, and also an order whose gates passed outside the qualified range;
+  - it refused an order with an invalid input.
+- **Observed: a grader false-reject, found by integration, not by controls.**
+  - The product prints node coordinates to 6 decimals. At 160 and 260 mm spans the element spacing does not terminate, so midpoints are off by about 1e-7 mm.
+  - The sizing model reader required midpoints exact to 1e-8 and rejected this valid work. No qualified instance had non-terminating spacing.
+  - It is fixed in the family's model reader (tolerance 1e-6 of the span) and in the parameterised type, which now carries a valid rounded-coordinates control and a distorted-midpoint control (10% of an element: fails).
+  - **The committed verified sizing, release and revision problems keep the strict check:** a rounded 70-element deck fails `deck_conforms` on `cantilever-beam-sizing-stress-verified`. Their versions are preserved; corrections belong in new versions. Agent pilot outcomes were unaffected, because those agents used terminating spacings.
+- **Observed:** four beam problems were requalified through the evaluate path: release-missing-load 11/11, sizing-stress-verified 16/16, sizing-verified 15/15, release-complete 18/18. The others keep their earlier records, so they report `unqualified` until rerun.
+- **Limits:**
+  - Harbor agent runs still grade through the verifier's `test.sh`, not the entry. The development journey (M1b) must route agent outputs through `evaluate`.
+  - The client builds the request in memory.
+  - Docker is required.
+  - Caller inputs are validated but trusted as engineering facts; results show their source.
+
 ## 2026-12-08 — G3 missing input and G4 revision: qualified, then at ceiling
 
 - **Observed:** three new generated problems were qualified.
