@@ -1,0 +1,1 @@
+{"problem": "cantilever-beam-load-revision", "summary": {"gate": {"pass": 10}, "reporting": {"pass": 6}}}

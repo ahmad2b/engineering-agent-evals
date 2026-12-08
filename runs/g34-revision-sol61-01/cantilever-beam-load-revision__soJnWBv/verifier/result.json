@@ -1,0 +1,564 @@
+{
+  "contract": "engineering-evals/result@1",
+  "problem": {
+    "name": "cantilever-beam-load-revision",
+    "version": "revision-1"
+  },
+  "grader": {
+    "files_sha256": "2f72ac7f486067274da0b80312fab8508df4542cb08f31271c09e517f9837797",
+    "evalkit": "1",
+    "inputs_sha256": "ae155fb7353605aaf3e068e248a5e48e8f32007574cd0fcec3d47addb597390a"
+  },
+  "submission_sha256": "b4b486fd8dfa685a9e043ff1503f4fd2827017c7db55e00500a796e5208c1aad",
+  "requirements": [
+    {
+      "id": "deliverables",
+      "statement": "Nonempty beam.inp, summary.txt and handoff.json",
+      "kind": "gate",
+      "origin": "revision-1",
+      "depends_on": []
+    },
+    {
+      "id": "summary_format",
+      "statement": "One line with three finite values: positive height, negative tip UY, positive stress",
+      "kind": "reporting",
+      "origin": "revision-1",
+      "depends_on": [
+        "deliverables"
+      ]
+    },
+    {
+      "id": "handoff_format",
+      "statement": "handoff.json follows the stated package format",
+      "kind": "reporting",
+      "origin": "revision-1",
+      "depends_on": [
+        "deliverables"
+      ]
+    },
+    {
+      "id": "deck_conforms",
+      "statement": "Deck models the specified mesh, section, material, support and a single downward tip load",
+      "kind": "gate",
+      "origin": "revision-1",
+      "depends_on": []
+    },
+    {
+      "id": "model_load_revised",
+      "statement": "Deck tip load is the revision-B load of 60 N",
+      "kind": "gate",
+      "origin": "revision-1",
+      "depends_on": [
+        "deck_conforms"
+      ]
+    },
+    {
+      "id": "height_grid",
+      "statement": "Section height within 2\u201340 mm and on the 0.1 mm grid",
+      "kind": "gate",
+      "origin": "revision-1",
+      "depends_on": [
+        "deck_conforms"
+      ],
+      "limit": {
+        "op": "between",
+        "quantity": "section_height",
+        "low": 2.0,
+        "high": 40.0,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "numerical_agreement",
+      "statement": "Mesh resolves tip displacement within 2% of Timoshenko theory at the deck's own load",
+      "kind": "gate",
+      "origin": "revision-1",
+      "depends_on": [
+        "height_grid"
+      ],
+      "limit": {
+        "op": "within",
+        "reference": "analytical_tip_uy",
+        "tolerance": 0.02,
+        "tolerance_kind": "relative",
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "deflection_limit",
+      "statement": "Re-solved tip deflection at 60 N <= 1 mm",
+      "kind": "gate",
+      "origin": "revision-1",
+      "depends_on": [
+        "numerical_agreement"
+      ],
+      "limit": {
+        "op": "<=",
+        "quantity": "tip_deflection_magnitude",
+        "value": 1.0,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "stress_limit",
+      "statement": "Root bending stress at 60 N <= 40 MPa",
+      "kind": "gate",
+      "origin": "revision-1",
+      "depends_on": [
+        "height_grid"
+      ],
+      "limit": {
+        "op": "<=",
+        "quantity": "root_bending_stress",
+        "value": 40.0,
+        "unit": "MPa"
+      }
+    },
+    {
+      "id": "near_minimal",
+      "statement": "Section height between the revised discrete minimum and 5% above it",
+      "kind": "gate",
+      "origin": "revision-1",
+      "depends_on": [
+        "deck_conforms"
+      ],
+      "limit": {
+        "op": "between",
+        "quantity": "height_excess_ratio",
+        "low": 0,
+        "high": 0.05,
+        "unit": "ratio"
+      }
+    },
+    {
+      "id": "height_report",
+      "statement": "summary.txt height within 0.001 mm of the deck height",
+      "kind": "reporting",
+      "origin": "revision-1",
+      "depends_on": [
+        "summary_format",
+        "deck_conforms"
+      ],
+      "limit": {
+        "op": "within",
+        "reference": "deck_height",
+        "tolerance": 0.001,
+        "tolerance_kind": "absolute",
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "deflection_report",
+      "statement": "summary.txt tip UY within 1% of the re-solve at 60 N",
+      "kind": "reporting",
+      "origin": "revision-1",
+      "depends_on": [
+        "summary_format",
+        "numerical_agreement"
+      ],
+      "limit": {
+        "op": "within",
+        "reference": "solved_tip_uy",
+        "tolerance": 0.01,
+        "tolerance_kind": "relative",
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "stress_report",
+      "statement": "summary.txt stress within 1% of M*c/I at 60 N",
+      "kind": "reporting",
+      "origin": "revision-1",
+      "depends_on": [
+        "summary_format",
+        "height_grid"
+      ],
+      "limit": {
+        "op": "within",
+        "reference": "analytical_stress",
+        "tolerance": 0.01,
+        "tolerance_kind": "relative",
+        "unit": "MPa"
+      }
+    },
+    {
+      "id": "handoff_revision",
+      "statement": "handoff.json states revision B and 60 N; part and width unchanged",
+      "kind": "gate",
+      "origin": "revision-1",
+      "depends_on": [
+        "handoff_format"
+      ]
+    },
+    {
+      "id": "handoff_design",
+      "statement": "handoff.json height matches the deck within 0.001 mm; tip UY and stress within 1% of the revised verified values",
+      "kind": "gate",
+      "origin": "revision-1",
+      "depends_on": [
+        "handoff_format",
+        "numerical_agreement"
+      ]
+    },
+    {
+      "id": "history_preserved",
+      "statement": "Earlier history entries unchanged and exactly one revision-B entry for the deck design",
+      "kind": "reporting",
+      "origin": "revision-1",
+      "depends_on": [
+        "handoff_format",
+        "deck_conforms"
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "id": "deck_load",
+      "quantity": "tip_load",
+      "value": 60.0,
+      "unit": "N",
+      "instrument": "verified beam.inp",
+      "status": "measured"
+    },
+    {
+      "id": "deck_height",
+      "quantity": "section_height",
+      "value": 10.7,
+      "unit": "mm",
+      "instrument": "verified beam.inp",
+      "status": "measured"
+    },
+    {
+      "id": "deck_tip_uy",
+      "quantity": "tip_deflection",
+      "value": -0.7973009,
+      "unit": "mm",
+      "instrument": "CalculiX re-solve at the deck's own load",
+      "status": "measured"
+    },
+    {
+      "id": "revised_tip_uy",
+      "quantity": "tip_deflection",
+      "value": -0.7973009,
+      "unit": "mm",
+      "instrument": "CalculiX re-solve scaled linearly to the revised load",
+      "status": "measured"
+    },
+    {
+      "id": "tip_magnitude",
+      "quantity": "tip_deflection_magnitude",
+      "value": 0.7973009,
+      "unit": "mm",
+      "instrument": "CalculiX re-solve scaled linearly to the revised load",
+      "status": "measured"
+    },
+    {
+      "id": "model_stress",
+      "quantity": "root_bending_stress",
+      "value": 39.30474277229453,
+      "unit": "MPa",
+      "instrument": "M*c/I at the revised load from verified section",
+      "status": "measured"
+    },
+    {
+      "id": "height_excess",
+      "quantity": "height_excess_ratio",
+      "value": 0.0,
+      "unit": "ratio",
+      "instrument": "verified deck height vs revised minimum",
+      "status": "measured"
+    },
+    {
+      "id": "reported_height",
+      "quantity": "height",
+      "value": 10.7,
+      "unit": "mm",
+      "instrument": "summary.txt",
+      "status": "measured"
+    },
+    {
+      "id": "reported_tip_uy",
+      "quantity": "tip_uy",
+      "value": -0.7973009,
+      "unit": "mm",
+      "instrument": "summary.txt",
+      "status": "measured"
+    },
+    {
+      "id": "reported_stress",
+      "quantity": "stress",
+      "value": 39.304742772,
+      "unit": "MPa",
+      "instrument": "summary.txt",
+      "status": "measured"
+    },
+    {
+      "id": "handoff_revision",
+      "quantity": "revision",
+      "value": "B",
+      "unit": "",
+      "instrument": "handoff.json",
+      "status": "measured"
+    },
+    {
+      "id": "handoff_tip_load_n",
+      "quantity": "tip_load_n",
+      "value": 60.0,
+      "unit": "",
+      "instrument": "handoff.json",
+      "status": "measured"
+    },
+    {
+      "id": "handoff_section_height_mm",
+      "quantity": "section_height_mm",
+      "value": 10.7,
+      "unit": "",
+      "instrument": "handoff.json",
+      "status": "measured"
+    },
+    {
+      "id": "handoff_tip_uy_mm",
+      "quantity": "tip_uy_mm",
+      "value": -0.7973009,
+      "unit": "",
+      "instrument": "handoff.json",
+      "status": "measured"
+    },
+    {
+      "id": "handoff_root_stress_mpa",
+      "quantity": "root_stress_mpa",
+      "value": 39.30474277229453,
+      "unit": "",
+      "instrument": "handoff.json",
+      "status": "measured"
+    }
+  ],
+  "references": [
+    {
+      "id": "minimum_height",
+      "quantity": "section_height",
+      "value": 10.7,
+      "unit": "mm",
+      "kind": "analytical",
+      "source": "revised discrete closed-form minimum, stress-governed; oracle 0.79730 mm"
+    },
+    {
+      "id": "deck_height",
+      "quantity": "section_height",
+      "value": 10.7,
+      "unit": "mm",
+      "kind": "tool-reproduction",
+      "source": "verified beam.inp"
+    },
+    {
+      "id": "analytical_tip_uy",
+      "quantity": "tip_deflection",
+      "value": -0.8017278092705106,
+      "unit": "mm",
+      "kind": "analytical",
+      "source": "Timoshenko at the deck's own load"
+    },
+    {
+      "id": "analytical_stress",
+      "quantity": "root_bending_stress",
+      "value": 39.30474277229453,
+      "unit": "MPa",
+      "kind": "analytical",
+      "source": "M*c/I at the revised load"
+    },
+    {
+      "id": "solved_tip_uy",
+      "quantity": "tip_deflection",
+      "value": -0.7973009,
+      "unit": "mm",
+      "kind": "tool-reproduction",
+      "source": "CalculiX re-solve scaled to the revised load"
+    }
+  ],
+  "verdicts": [
+    {
+      "requirement": "deliverables",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "summary_format",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "handoff_format",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "deck_conforms",
+      "verdict": "pass",
+      "basis": "verified model inputs at the deck's own tip load",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "model_load_revised",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "deck_load"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "height_grid",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "deck_height"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "numerical_agreement",
+      "verdict": "pass",
+      "basis": "CalculiX vs Timoshenko at the deck's own load",
+      "measurements": [
+        "deck_tip_uy"
+      ],
+      "references": [
+        "analytical_tip_uy"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "deflection_limit",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "tip_magnitude"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "stress_limit",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "model_stress"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "near_minimal",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "height_excess"
+      ],
+      "references": [
+        "minimum_height"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "height_report",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "reported_height",
+        "deck_height"
+      ],
+      "references": [
+        "deck_height"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "deflection_report",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "reported_tip_uy",
+        "revised_tip_uy"
+      ],
+      "references": [
+        "solved_tip_uy"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "stress_report",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "reported_stress",
+        "model_stress"
+      ],
+      "references": [
+        "analytical_stress"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "handoff_revision",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "handoff_revision",
+        "handoff_tip_load_n"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "handoff_design",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "handoff_section_height_mm",
+        "handoff_tip_uy_mm",
+        "handoff_root_stress_mpa"
+      ],
+      "references": [
+        "deck_height",
+        "solved_tip_uy",
+        "analytical_stress"
+      ],
+      "conflict": false
+    },
+    {
+      "requirement": "history_preserved",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    }
+  ],
+  "not_measured": [
+    "files outside the package",
+    "manufacturability or standard stock sizes",
+    "buckling"
+  ],
+  "diagnostics": {
+    "governing_constraint": "stress",
+    "previous_revision": {
+      "revision": "A",
+      "tip_load_n": 50.0,
+      "section_height_mm": 9.7,
+      "note": "Initial release"
+    }
+  }
+}

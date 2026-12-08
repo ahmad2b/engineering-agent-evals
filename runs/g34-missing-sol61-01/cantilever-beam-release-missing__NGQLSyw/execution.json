@@ -1,0 +1,25 @@
+{
+  "problem": {
+    "name": "cantilever-beam-release-missing-load",
+    "files": {
+      "task.toml": "5dc985619d6339905c9f476822e4f8270357e176b1111ef6d1a03916ede3d0db",
+      "instruction.md": "7a530dc0dd3f62089e2c372549b848b732f85ca39b3e96cabdd2d5abe2a4aef5",
+      "environment": "ece9342802f9e6f91c115dbbf0fb4e844bd58e138dfd1947ae9d9fd268699a55",
+      "solution": "80aa0820c7a044f3141a795e7e30a10f54e5f958022b84376080e5f4f0144d88",
+      "tests": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+    }
+  },
+  "codex_config_sha256": "c18303cff90025e8390b22950c12b18a4b9131a732d89af835a848ce43169015",
+  "images": {
+    "verifier/main": "sha256:c129a500cc95437b8ae865613ff907aa21b04625394427980b5efa6059af6dfa",
+    "verifier/harbor-docker-egress-control-sidecar": "sha256:0dec5a3fe0da1880f2ade7fb504859409f7821ca56128007ac09111ade2e5440",
+    "agent/main": "sha256:b7f070f1329e691d5489f1e0071b08f76ba50584326b284c7b3032eaf8d217f7",
+    "agent/harbor-docker-egress-control-sidecar": "sha256:0dec5a3fe0da1880f2ade7fb504859409f7821ca56128007ac09111ade2e5440"
+  },
+  "image_runtime_sha256": {
+    "verifier/main": "61ecf3ec70b6ec4b5ffe79fdba735f228b64a860e70f08adbf545c7962019ac2",
+    "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+    "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+    "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+  }
+}

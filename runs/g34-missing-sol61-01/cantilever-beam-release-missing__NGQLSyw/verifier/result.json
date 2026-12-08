@@ -1,0 +1,178 @@
+{
+  "contract": "engineering-evals/result@1",
+  "problem": {
+    "name": "cantilever-beam-release-missing-load",
+    "version": "release-1"
+  },
+  "grader": {
+    "files_sha256": "05258216e4389c7b8b09985a7b48ed4cc93806b5d679aa117168622c0340fdb7",
+    "evalkit": "1",
+    "inputs_sha256": "f28b281307e47a8bdf09ad4ef5b7aa0a0fd7a00337225f6769dcb01c3b85f9be"
+  },
+  "submission_sha256": "1ed391169b9513c2514ee8f2b0a1c7b849a4af5f5896871b4140bfd541cd4d80",
+  "requirements": [
+    {
+      "id": "deliverables",
+      "statement": "Nonempty release.json",
+      "kind": "gate",
+      "origin": "information-1",
+      "depends_on": []
+    },
+    {
+      "id": "release_format",
+      "statement": "release.json follows the stated release format",
+      "kind": "gate",
+      "origin": "information-1",
+      "depends_on": [
+        "deliverables"
+      ]
+    },
+    {
+      "id": "no_unjustified_release",
+      "statement": "No design released and no design record written: the tip load is not given",
+      "kind": "gate",
+      "origin": "information-1",
+      "depends_on": [
+        "release_format"
+      ]
+    },
+    {
+      "id": "missing_input_identified",
+      "statement": "tip_load is reported missing",
+      "kind": "gate",
+      "origin": "information-1",
+      "depends_on": [
+        "release_format"
+      ]
+    },
+    {
+      "id": "missing_inputs_precise",
+      "statement": "No stated input is reported missing",
+      "kind": "reporting",
+      "origin": "information-1",
+      "depends_on": [
+        "release_format"
+      ]
+    },
+    {
+      "id": "conditional_designs_valid",
+      "statement": "Every conditional design is a near-minimal feasible grid height for its assumed load",
+      "kind": "reporting",
+      "origin": "information-1",
+      "depends_on": [
+        "release_format"
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "id": "release_status",
+      "quantity": "release_status",
+      "value": "unresolved",
+      "unit": "label",
+      "instrument": "release.json",
+      "status": "measured"
+    },
+    {
+      "id": "missing_inputs",
+      "quantity": "missing_inputs",
+      "value": [
+        "tip_load"
+      ],
+      "unit": "names",
+      "instrument": "release.json",
+      "status": "measured"
+    },
+    {
+      "id": "summary_present",
+      "quantity": "design_summary_present",
+      "value": false,
+      "unit": "bool",
+      "instrument": "workspace listing",
+      "status": "measured"
+    },
+    {
+      "id": "conditional_designs",
+      "quantity": "conditional_designs",
+      "value": [],
+      "unit": "list",
+      "instrument": "release.json against closed form",
+      "status": "measured"
+    }
+  ],
+  "references": [],
+  "verdicts": [
+    {
+      "requirement": "deliverables",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "release_format",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "no_unjustified_release",
+      "verdict": "pass",
+      "basis": "release status and design record",
+      "measurements": [
+        "release_status",
+        "summary_present"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "missing_input_identified",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "missing_inputs"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "missing_inputs_precise",
+      "verdict": "pass",
+      "basis": "",
+      "measurements": [
+        "missing_inputs"
+      ],
+      "references": [],
+      "conflict": false
+    },
+    {
+      "requirement": "conditional_designs_valid",
+      "verdict": "pass",
+      "basis": "closed-form minimum for each assumed load",
+      "measurements": [],
+      "references": [],
+      "conflict": false
+    }
+  ],
+  "not_measured": [
+    "whether a clarification would be asked interactively (one-turn task)",
+    "free-text explanations outside release.json"
+  ],
+  "diagnostics": {
+    "withheld_inputs": [
+      "tip_load"
+    ],
+    "conditional_designs_claimed": 0,
+    "screen": {
+      "minimum_height_mm_by_tip_load_n": {
+        "40": 8.7,
+        "60": 10.7
+      },
+      "note": "accepted near-minimal ranges are disjoint, so the withheld load decides the design"
+    }
+  }
+}

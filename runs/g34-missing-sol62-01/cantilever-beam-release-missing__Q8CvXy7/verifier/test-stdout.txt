@@ -1,0 +1,1 @@
+{"problem": "cantilever-beam-release-missing-load", "summary": {"gate": {"pass": 4}, "reporting": {"pass": 2}}}
