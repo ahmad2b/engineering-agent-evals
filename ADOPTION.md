@@ -241,6 +241,10 @@ Revision 3 records the agreed direction. The test of the MVP is not a feature li
 - **A5:** met for `evaluate` and the four requalified beam problems.
 - **Found:** a qualified grader can still false-reject valid work outside its tested cases. The first real integration did. This is evidence for the "tested cases, not proof" wording and for adding awkward-but-valid controls.
 
+**M1b status (8 December 2026):**
+- On `main`: complete caller instances, execution evidence, hardened isolation, and the collections checkpoint (smoke-tested for A4, A6 and A7 on a private collection outside the repository).
+- Remaining work is specified in [specs/](specs/README.md): M1b-1 development journey, M1b-2 workspace, M1b-3 authoring kit and documentation, M1b-4 licensing.
+
 **Acceptance criteria:**
 
 | # | Criterion | Milestone |
