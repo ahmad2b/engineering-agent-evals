@@ -1,0 +1,1 @@
+{"truth": "2 mm gives 54 g. The file parses, but the mass exceeds the limit.", "expect": {"dimensions_format": "pass", "mass_limit": "fail"}, "others": "any"}
