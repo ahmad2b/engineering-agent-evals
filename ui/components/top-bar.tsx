@@ -3,10 +3,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
+  { href: "/workspace", label: "Workspace", match: (p: string) => p.startsWith("/workspace") },
   { href: "/", label: "Problems", match: (p: string) => p === "/" || p.startsWith("/problems") },
   { href: "/runs", label: "Runs", match: (p: string) => p.startsWith("/runs") },
   { href: "/compare", label: "Compare", match: (p: string) => p.startsWith("/compare") },
@@ -21,14 +22,14 @@ export function TopBar() {
           <span className="sm:hidden">Evals</span>
           <span className="hidden sm:inline">Engineering Evals</span>
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-1 text-sm">
+        <nav aria-label="Main" className="flex min-w-0 items-center gap-1 overflow-x-auto py-1 text-sm">
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
               aria-current={n.match(path) ? "page" : undefined}
               className={cn(
-                "rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                "shrink-0 rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 n.match(path) && "text-foreground",
               )}
             >
@@ -44,10 +45,11 @@ export function TopBar() {
   );
 }
 
+const subscribeToHydration = () => () => undefined;
+
 function ThemeSwitch() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const options = [
     { value: "system", label: "System theme", Icon: Monitor },
     { value: "light", label: "Light theme", Icon: Sun },
