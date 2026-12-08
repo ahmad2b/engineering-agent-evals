@@ -2,6 +2,13 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+## 2026-12-08 — M1b checkpoint: inputs, evidence, isolation, collections
+
+- **Decided and implemented:** a caller instance must state every declared input. The evaluator no longer substitutes the problem's own values for omitted engineering facts; partial inputs are refused, listing what is missing. A request with no inputs still evaluates the problem's own instance. This applies to evaluators the lesson G3 tests systems on.
+- **Observed:** requests may carry `evidence/` (trajectory, logs). It is staged apart from the work, has its own identity, does not change the work identity, and the summary says whether any process requirement judged it. Checked on the sizing type and the electrical family.
+- **Observed:** client invocations now run with `--network none --cap-drop ALL --security-opt no-new-privileges --pids-limit 512` and the problem's verifier CPU and memory. Results were byte-identical to an unflagged run on both families. Residual risk (root inside the container, CAD tools parsing untrusted files) is documented, with a recommendation for a stronger sandbox when the submitting party is untrusted.
+- **Observed:** `scripts/collection.py` evaluated a two-entry private collection (sizing and electrical) outside the repository as two system versions with recorded conditions. The report counts entries by outcome per entry and per tag, without averages. Compare passed identical runs and failed a seeded regression (`stress_limit` and `near_minimal` pass to fail). It has not yet been exercised beyond that smoke test.
+
 ## 2026-12-08 — M1a: the evaluation operation and an independent product integration
 
 - **Observed:** one evaluation operation now serves every invocation path.
