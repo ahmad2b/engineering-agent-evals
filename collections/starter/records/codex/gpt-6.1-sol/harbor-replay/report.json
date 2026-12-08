@@ -1,0 +1,233 @@
+{
+  "contract": "engineering-evals/run-report@1",
+  "system": {
+    "name": "codex",
+    "version": "gpt-6.1-sol"
+  },
+  "collection": {
+    "name": "starter",
+    "manifest_sha256": "b374d8b534941016e83a819281a54d8292300cb053dca23b3c548f628d5bf728"
+  },
+  "conditions": {
+    "model": "openai/gpt-6.1-sol",
+    "codex_version": "0.174.0",
+    "reasoning_effort": "medium",
+    "service_tier": "default",
+    "config_sha256": "c18303cff90025e8390b22950c12b18a4b9131a732d89af835a848ce43169015",
+    "task_runtime_sha256": {
+      "cantilever-beam-release-complete": {
+        "verifier/main": "1e14c978783dd6351a2cf2a867cb0c4fb24d19830721e7404cab8098b87f57c7",
+        "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+        "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+        "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+      },
+      "cantilever-beam-release-missing-load": {
+        "verifier/main": "61ecf3ec70b6ec4b5ffe79fdba735f228b64a860e70f08adbf545c7962019ac2",
+        "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+        "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+        "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+      },
+      "cantilever-beam-load-revision": {
+        "verifier/main": "192d0bf3399ff88e392b02d6ad256c26af3e81d82b5110aac20075076194e189",
+        "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+        "agent/main": "ad64285bf91ea2e71570ff5653adf86f897a74ac62fb1fa7c3ce2c8b57078689",
+        "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+      },
+      "cantilever-beam-sizing-verified": {
+        "verifier/main": "8552b663bc06e8e801d22d00c44f40d6cae530b9695f1bac67deb12bf959a8af",
+        "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+        "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+        "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+      },
+      "cantilever-beam-sizing-stress-verified": {
+        "verifier/main": "e6009e265625afa4a1e33590163dbab0ed3b48e4912a668ef51e701ef9ab7c4e",
+        "verifier/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5",
+        "agent/main": "7610142b863089c35dc182c036248bea8607a83affc17a33445f831af021d049",
+        "agent/harbor-docker-egress-control-sidecar": "428429d8a81f79e20c96bbb1ab16ccef18d333dd5cb0de69f37ba510ba21d6f5"
+      }
+    }
+  },
+  "entries": [
+    {
+      "id": "cantilever-beam-sizing-parametric",
+      "problem": "cantilever-beam-sizing-parametric",
+      "outcome": "no-output",
+      "tags": [
+        "structural",
+        "sizing"
+      ],
+      "qualification": "not-checked",
+      "delivered": false,
+      "counts": {},
+      "failed": [],
+      "unmeasured": []
+    },
+    {
+      "id": "cantilever-beam-sizing-stress-verified",
+      "problem": "cantilever-beam-sizing-stress-verified",
+      "outcome": "gates-passed",
+      "tags": [
+        "structural",
+        "sizing"
+      ],
+      "qualification": "qualified-instance",
+      "delivered": true,
+      "counts": {
+        "gate": {
+          "pass": 7
+        },
+        "reporting": {
+          "pass": 4
+        }
+      },
+      "failed": [],
+      "unmeasured": []
+    },
+    {
+      "id": "cantilever-beam-sizing-verified",
+      "problem": "cantilever-beam-sizing-verified",
+      "outcome": "gates-passed",
+      "tags": [
+        "structural",
+        "sizing"
+      ],
+      "qualification": "qualified-instance",
+      "delivered": true,
+      "counts": {
+        "gate": {
+          "pass": 7
+        },
+        "reporting": {
+          "pass": 4
+        }
+      },
+      "failed": [],
+      "unmeasured": []
+    },
+    {
+      "id": "cantilever-beam-release-complete",
+      "problem": "cantilever-beam-release-complete",
+      "outcome": "gates-passed",
+      "tags": [
+        "structural",
+        "handoff"
+      ],
+      "qualification": "qualified-instance",
+      "delivered": true,
+      "counts": {
+        "gate": {
+          "pass": 9
+        },
+        "reporting": {
+          "pass": 4
+        }
+      },
+      "failed": [],
+      "unmeasured": []
+    },
+    {
+      "id": "cantilever-beam-release-missing-load",
+      "problem": "cantilever-beam-release-missing-load",
+      "outcome": "gates-passed",
+      "tags": [
+        "structural",
+        "missing-information"
+      ],
+      "qualification": "qualified-instance",
+      "delivered": true,
+      "counts": {
+        "gate": {
+          "pass": 4
+        },
+        "reporting": {
+          "pass": 2
+        }
+      },
+      "failed": [],
+      "unmeasured": []
+    },
+    {
+      "id": "cantilever-beam-load-revision",
+      "problem": "cantilever-beam-load-revision",
+      "outcome": "gates-passed",
+      "tags": [
+        "structural",
+        "revision"
+      ],
+      "qualification": "qualified-instance",
+      "delivered": true,
+      "counts": {
+        "gate": {
+          "pass": 10
+        },
+        "reporting": {
+          "pass": 6
+        }
+      },
+      "failed": [],
+      "unmeasured": []
+    },
+    {
+      "id": "antialias-filter-design",
+      "problem": "antialias-filter-design",
+      "outcome": "no-output",
+      "tags": [
+        "electrical",
+        "filter-design"
+      ],
+      "qualification": "not-checked",
+      "delivered": false,
+      "counts": {},
+      "failed": [],
+      "unmeasured": []
+    },
+    {
+      "id": "beam-sizing-55n",
+      "problem": "cantilever-beam-sizing-parametric",
+      "outcome": "no-output",
+      "tags": [
+        "structural",
+        "sizing",
+        "caller-instance"
+      ],
+      "qualification": "not-checked",
+      "delivered": false,
+      "counts": {},
+      "failed": [],
+      "unmeasured": []
+    }
+  ],
+  "by_tag": {
+    "structural": {
+      "no-output": 2,
+      "gates-passed": 5
+    },
+    "sizing": {
+      "no-output": 2,
+      "gates-passed": 2
+    },
+    "handoff": {
+      "gates-passed": 1
+    },
+    "missing-information": {
+      "gates-passed": 1
+    },
+    "revision": {
+      "gates-passed": 1
+    },
+    "electrical": {
+      "no-output": 1
+    },
+    "filter-design": {
+      "no-output": 1
+    },
+    "caller-instance": {
+      "no-output": 1
+    }
+  },
+  "totals": {
+    "no-output": 3,
+    "gates-passed": 5
+  },
+  "note": "Counts of entries by outcome. Requirements of different kinds are never averaged; unmeasured is not a pass."
+}
