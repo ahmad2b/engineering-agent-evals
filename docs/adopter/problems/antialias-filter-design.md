@@ -48,17 +48,13 @@ Uses the problem's fixed inputs. The evaluator accepts no caller input fields.
 
 Declared control cases: 15.
 
-Recorded controls: [results.json](../../../problems/antialias-filter-design/controls/results.json) · 2026-12-08T03:00:54+00:00.
+Recorded controls: [results.json](../../../problems/antialias-filter-design/controls/results.json) · 2026-12-08T06:17:16+00:00.
 
 Recorded current cases with expected outcomes: 15.
 
 Gaps in declared failing controls: None recorded.
 
 Gaps in recorded successful failing controls: None recorded.
-
-**Run controls for this checkout to refresh the evidence.**
-
-- 15 cases were run with a different foundation entry
 
 | Exact recorded instance | Inputs | Cases | Coverage |
 | --- | --- | --- | --- |

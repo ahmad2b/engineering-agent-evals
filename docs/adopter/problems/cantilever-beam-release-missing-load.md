@@ -36,17 +36,13 @@ Uses the problem's fixed inputs. The evaluator accepts no caller input fields.
 
 Declared control cases: 11.
 
-Recorded controls: [results.json](../../../problems/cantilever-beam-release-missing-load/controls/results.json) · 2026-12-08T02:48:56+00:00.
+Recorded controls: [results.json](../../../problems/cantilever-beam-release-missing-load/controls/results.json) · 2026-12-08T06:16:57+00:00.
 
 Recorded current cases with expected outcomes: 11.
 
 Gaps in declared failing controls: None recorded.
 
 Gaps in recorded successful failing controls: None recorded.
-
-**Run controls for this checkout to refresh the evidence.**
-
-- 11 cases were run with a different foundation entry
 
 | Exact recorded instance | Inputs | Cases | Coverage |
 | --- | --- | --- | --- |
