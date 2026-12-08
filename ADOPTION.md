@@ -231,6 +231,16 @@ Revision 3 records the agreed direction. The test of the MVP is not a feature li
 
 **Readiness gate:** the starter collection is not presented as externally ready until per-asset licensing is reviewed, the project has a licence, and a clean-machine walkthrough reproduces the documented adoption steps.
 
+**M1a status (8 December 2026):**
+- **Met:**
+  - A2: identical results by both paths;
+  - A3: caller instances, in-evaluator references and oracle, flagged and refused inputs. Missing references are untested, because this type rejects instances it cannot derive.
+  - A8: summaries for passing, failing and partly unmeasured results;
+  - A11: request safety and nested trees;
+  - A12: independent product outside the repository.
+- **A5:** met for `evaluate` and the four requalified beam problems.
+- **Found:** a qualified grader can still false-reject valid work outside its tested cases. The first real integration did. This is evidence for the "tested cases, not proof" wording and for adding awkward-but-valid controls.
+
 **Acceptance criteria:**
 
 | # | Criterion | Milestone |
