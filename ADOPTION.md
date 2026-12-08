@@ -243,7 +243,12 @@ Revision 3 records the agreed direction. The test of the MVP is not a feature li
 
 **M1b status (8 December 2026):**
 - On `main`: complete caller instances, execution evidence, hardened isolation, and the collections checkpoint (smoke-tested for A4, A6 and A7 on a private collection outside the repository).
-- Remaining work is specified in [specs/](specs/README.md): M1b-1 development journey, M1b-2 workspace, M1b-3 authoring kit and documentation, M1b-4 licensing.
+- **M1b-1 integrated:**
+  - A6 met (reports keep unmeasured distinct, report gates separately, use no averages, show qualification);
+  - A7 met locally (per-requirement regressions, and a CI gate that fails on a seeded regression and passes without it);
+  - A4 partly met (a private collection outside the repository runs every collection operation without touching the foundation checkout; the upgrade rehearsal is pending).
+- **A stored baseline run is comparable only on matching verifier runtimes,** and a fresh image build changes them. Gate against baseline outputs evaluated in the same job.
+- Remaining: M1b-2 workspace, M1b-3 authoring kit and documentation, M1b-4 licensing, then the final walkthrough ([specs/README.md](specs/README.md)).
 
 **Acceptance criteria:**
 
