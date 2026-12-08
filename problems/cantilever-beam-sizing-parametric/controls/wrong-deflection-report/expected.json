@@ -1,0 +1,7 @@
+{
+  "truth": "displacement claim differs from the solution",
+  "expect": {
+    "deflection_report": "fail"
+  },
+  "others": "pass"
+}

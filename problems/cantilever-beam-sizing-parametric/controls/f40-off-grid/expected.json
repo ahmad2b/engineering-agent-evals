@@ -1,0 +1,7 @@
+{
+  "truth": "feasible but half a step off the required height grid",
+  "expect": {
+    "height_grid": "fail"
+  },
+  "others": "any"
+}

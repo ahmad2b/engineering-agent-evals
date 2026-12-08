@@ -1,0 +1,9 @@
+{
+  "truth": "summary in prose; engineering checks can still pass",
+  "expect": {
+    "summary_format": "fail",
+    "deflection_limit": "pass",
+    "stress_limit": "pass"
+  },
+  "others": "any"
+}

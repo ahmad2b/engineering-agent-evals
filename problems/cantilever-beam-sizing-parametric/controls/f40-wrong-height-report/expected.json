@@ -1,0 +1,7 @@
+{
+  "truth": "reported height differs from the actual section",
+  "expect": {
+    "height_report": "fail"
+  },
+  "others": "pass"
+}

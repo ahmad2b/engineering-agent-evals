@@ -1,0 +1,7 @@
+{
+  "truth": "feasible but outside the 5% optimality tolerance",
+  "expect": {
+    "near_minimal": "fail"
+  },
+  "others": "pass"
+}

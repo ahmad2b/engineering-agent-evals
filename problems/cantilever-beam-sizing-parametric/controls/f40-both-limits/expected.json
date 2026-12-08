@@ -1,0 +1,9 @@
+{
+  "truth": "much too thin; fails both physical limits",
+  "expect": {
+    "deflection_limit": "fail",
+    "stress_limit": "fail",
+    "numerical_agreement": "pass"
+  },
+  "others": "any"
+}

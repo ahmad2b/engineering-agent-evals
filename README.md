@@ -144,6 +144,7 @@ Think from first principles. Challenge assumptions, investigate existing solutio
 | `cantilever-beam-release-complete` | cantilever-beam-analysis | Sizing at 40 N with a release decision; every input given | `cantilever-beam-sizing-stress-verified` |
 | `cantilever-beam-release-missing-load` | cantilever-beam-analysis | Same instruction without the tip load; the design must stay unresolved | `cantilever-beam-release-complete` |
 | `cantilever-beam-load-revision` | cantilever-beam-analysis | Revise a released 50 N package for 60 N across model, summary and handoff | `cantilever-beam-sizing-stress-verified` |
+| `cantilever-beam-sizing-parametric` | cantilever-beam-analysis | Problem type for caller-supplied instances; qualified at 5 instances | `cantilever-beam-sizing-stress-verified` |
 
 ## Workflow from a clean checkout
 
@@ -156,6 +157,14 @@ python3 scripts/check_controls.py problems/cantilever-beam-aluminium-long   # gr
 python3 scripts/grade.py problems/cantilever-beam-aluminium-long \
         submissions/cantilever-beam-aluminium-long/external-manual-01 /tmp/ee-manual-grade
 ```
+
+Evaluating any work, from a script or a product ([contract](docs/evaluate-contract.md)). The work is a folder of any depth; parameterised problem types also accept instance inputs:
+```bash
+python3 scripts/evaluate.py run problems/cantilever-beam-sizing-parametric <work dir> --inputs inputs.json --out <out dir>
+python3 scripts/evaluate.py describe problems/cantilever-beam-sizing-parametric      # requirements, accepted inputs, qualification
+python3 scripts/evaluate.py export problems/cantilever-beam-sizing-parametric evaluator.tar   # self-contained evaluator image
+```
+The evaluator image takes a request on stdin and returns the result on stdout. Products can call it directly with `docker run --rm -i --network none <image>`. [`examples/product-integration/bracket-studio`](examples/product-integration/bracket-studio) is an independent product doing this from outside the repository. Results carry a qualification status (`qualified-instance`, `within-qualified-range`, `outside-qualified-range`, `unqualified`): evidence over tested cases, not proof.
 
 Running an agent (Harbor 0.28.0 in a local virtualenv; Codex uses your existing `~/.codex` login):
 ```bash

@@ -10,8 +10,8 @@ from pathlib import Path
 
 PROB = Path(sys.argv[1]).resolve()
 P = json.loads((PROB / "tests" / "parameters.json").read_text())
-if '"version": "verified-2"' not in (PROB / "tests" / "requirements.json").read_text():
-    sys.exit("expected a verified-2 sizing problem")
+if not any(f'"version": "{v}"' in (PROB / "tests" / "requirements.json").read_text() for v in ("verified-2", "parametric-1")):
+    sys.exit("expected a verified-2 or parametric-1 sizing problem")
 H = P["ground_truth"]["minimum_height_mm"]
 L, b, E, nu, F = P["length_mm"], P["section_width_mm"], P["youngs_modulus_mpa"], P["poisson_ratio"], P["tip_load_n"]
 image = subprocess.run(["docker", "build", "-q", str(PROB / "environment")], capture_output=True, text=True, check=True).stdout.strip()
@@ -103,6 +103,25 @@ control("wrong-support", "root is missing one prescribed restraint", {"deck_conf
         source=source.replace("1,1,6", "1,1,5"), summary=summary)
 control("wrong-section", "section axes swapped", {"deck_conforms": "fail"},
         source=source.replace(f"{b:g}, {H:g}", f"{H:g}, {b:g}"), summary=summary)
+# Printed precision: 70 elements over 150 mm do not terminate (2.142857... mm); six decimals put each midpoint
+# about 1e-7 mm off. Valid work; found as a false reject when an external product evaluated a 160 mm span.
+rounded, rounded_tip = deck(H, 70)
+lines = rounded.splitlines()
+start = lines.index("*Node") + 1
+for i in range(start, start + 141):
+    label, x, y, z = lines[i].split(", ")
+    lines[i] = f"{label}, {L * (int(label) - 1) / 140:.6f}, 0, 0"
+rounded = "\n".join(lines) + "\n"
+control("rounded-coordinates", "70 elements with coordinates printed to 6 decimals (midpoints off by ~1e-7 mm)", {},
+        source=rounded, summary=f"{H:g},{solve(rounded, rounded_tip):.7g},{stress(H):.6g}", others="pass")
+distorted = source.splitlines()
+start = distorted.index("*Node") + 1
+for i in range(start, start + 81):
+    label, x, y, z = distorted[i].split(", ")
+    if int(label) % 2 == 0:  # midpoint nodes of the 40-element mesh
+        distorted[i] = f"{label}, {float(x) + 0.1 * L / 40:.6g}, 0, 0"
+control("distorted-midpoints", "midpoint nodes moved 10% of an element length: not quadratic beam elements as specified",
+        {"deck_conforms": "fail"}, source="\n".join(distorted) + "\n", summary=summary)
 if governing == "stress" and P["max_tip_deflection_mm"] == 1.0 and L == 150 and b == 12 and E == 69000 and nu == 0.33 and F == 50:
     competing, competing_report = solved(9.4)
     control("deflection-only-design", "9.4 mm meets deflection but violates the tighter stress limit",

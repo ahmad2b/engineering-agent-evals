@@ -1,0 +1,5 @@
+{
+  "truth": "70 elements with coordinates printed to 6 decimals (midpoints off by ~1e-7 mm)",
+  "expect": {},
+  "others": "pass"
+}

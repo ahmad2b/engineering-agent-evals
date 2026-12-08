@@ -1,0 +1,9 @@
+{
+  "length_mm": 120.0,
+  "section_width_mm": 14.0,
+  "youngs_modulus_mpa": 69000.0,
+  "poisson_ratio": 0.33,
+  "tip_load_n": 80.0,
+  "max_tip_deflection_mm": 0.6,
+  "max_root_stress_mpa": 60.0
+}
