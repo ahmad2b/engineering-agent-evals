@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/labels";
 import { CommandLine, ReadOnlyNote } from "@/components/workspace-actions";
 import { PROJECT, ROOT } from "@/lib/sources";
 import { actionsEnabled } from "@/lib/trust";
+import { connectInfo, solvePrompt } from "@/lib/connect";
 
 export const metadata = { title: "Connect an agent" };
 
@@ -19,12 +20,9 @@ const TOOLS: [string, string][] = [
 
 export default function ConnectPage() {
   if (!actionsEnabled() || !PROJECT) return <><PageHeader title="Connect an agent" /><div className="mt-6"><ReadOnlyNote /></div></>;
-  const url = `http://127.0.0.1:${process.env.EVALS_PORT}/mcp`;
-  const tokenFile = path.join(PROJECT, ".evals", "mcp-token");
+  const { url, tokenFile, commands } = connectInfo();
   const skill = path.join(ROOT, "skills", "engineering-eval-problem");
-  const prompt = "Use the engineering-evals MCP server. List the problems, take cantilever-beam-sizing-verified, solve it in a new folder "
-    + "in the current directory, and submit that folder with submit_work as system \"<your agent name>\". "
-    + "Tell me the evaluation id when it is submitted.";
+  const prompt = solvePrompt();
   return <>
     <PageHeader title="Connect an agent">
       Your agent connects once through MCP. It reads a problem, does the work in its own environment with its own tools, and submits the
@@ -42,12 +40,12 @@ export default function ConnectPage() {
     <SectionTitle id="add">2. Add it to your agent</SectionTitle>
     <div className="grid max-w-4xl gap-5 text-sm">
       <div className="grid gap-1.5"><span className="font-medium">Codex</span>
-        <CommandLine command={`export EVALS_MCP_TOKEN="$(cat ${tokenFile})"\ncodex mcp add engineering-evals --url ${url} --bearer-token-env-var EVALS_MCP_TOKEN`} />
+        <CommandLine command={commands.codex} />
         <span className="text-xs text-muted-foreground">Codex reads the token from that variable, so export it in the shell (or profile) that starts Codex.</span></div>
       <div className="grid gap-1.5"><span className="font-medium">Claude Code</span>
-        <CommandLine command={`claude mcp add --transport http engineering-evals ${url} --header "Authorization: Bearer $(cat ${tokenFile})"`} /></div>
+        <CommandLine command={commands.claude} /></div>
       <div className="grid gap-1.5"><span className="font-medium">Any other MCP client</span>
-        <CommandLine command={JSON.stringify({ mcpServers: { "engineering-evals": { url, headers: { Authorization: "Bearer <contents of the token file>" } } } }, null, 2)} />
+        <CommandLine command={commands.other} />
         <span className="text-xs text-muted-foreground">The exact file and key names depend on the client; the address and header are what matter.</span></div>
     </div>
 

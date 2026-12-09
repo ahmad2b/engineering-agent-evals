@@ -26,7 +26,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <div className="hidden sm:block"><TooltipProvider delay={300}><ThemeSwitch compact={false} /></TooltipProvider></div>
-            <Link href="/systems" className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground hover:bg-primary/90">Open workspace</Link>
+            <Link href="/systems" className="inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium whitespace-nowrap hover:bg-muted">Open workspace</Link>
           </div>
         </div>
       </header>
