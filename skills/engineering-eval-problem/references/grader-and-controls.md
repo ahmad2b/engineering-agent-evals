@@ -49,6 +49,7 @@ g.write(out)
 
 - `g.stage(rid, fn)` runs a check. `fn` returns normally to pass, or raises `Fail("why")` or `Unmeasured("why")`. A requirement with unmet `depends_on` becomes `unmeasured` automatically.
 - `Grader.compare(value, limit)` applies a structured limit: `<=`, `>=`, `<`, `>`, `between`, `within` (with a reference value).
+- A `within` limit's `reference` is the **id** of a reference the grader records with `g.reference(id, …)`, not a number. Otherwise the result cannot show what the value was compared with.
 - Reference `kind` values: `analytical`, `numerical`, `rule`, `tool-reproduction`, `expert`.
 - Every requirement must receive a verdict. Never crash on malformed work: catch it and fail or mark unmeasured with evidence.
 

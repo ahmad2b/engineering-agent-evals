@@ -1,10 +1,105 @@
-# Architecture review and proposal
+# Architecture
+
+How the system is built today: an evaluation harness beside your agent, with independent evaluation, authoring
+and an evidence trail. The original foundation review is kept below as a historical record.
+
+## Overview
+
+```mermaid
+flowchart LR
+    subgraph agent[Your environment]
+        A[Agent<br/>own runtime, model, tools]
+    end
+    subgraph ws[Workspace on 127.0.0.1]
+        M[MCP endpoint /mcp<br/>bearer token]
+        UI[Browser UI<br/>Systems · Evaluations · Problems]
+        J[Job runner<br/>one job at a time]
+    end
+    subgraph proj[Project folder]
+        P[problems/ · evaluations/ · collections/]
+    end
+    E[Evaluator image<br/>verifier + foundation entry]
+    A -- list, get task material --> M
+    A -- submit_work: folder path --> M
+    M --> J
+    UI --> J
+    J -- request tar --> E
+    E -- result.json --> P
+    P --> UI
+    M -- get_result / compare, on request --> A
+```
+
+## Components
+
+| Component | Role | Where |
+| --- | --- | --- |
+| Workspace | Next.js server started by `./evals start`: the browser UI and the MCP endpoint, on loopback only | `ui/` |
+| MCP endpoint | Streamable HTTP at `/mcp`. Tools to list and read problems, submit work, check status, and, when asked, return results or a comparison; plus authoring tools | `ui/app/mcp/`, `ui/lib/mcp.ts` |
+| Foundation scripts | The evaluation operation, task material, collections, qualification, lint; standard-library Python | `scripts/`, `shared/` |
+| Evaluator image | Built per problem from its `tests/` plus the foundation entry; takes a request tar, returns a result | `scripts/evaluate.py`, [contract](docs/evaluate-contract.md) |
+| Problems | Harbor-compatible task folders: statement, environment, tests (grader, requirements, trusted data), controls | `problems/` (library), `<project>/problems/` (yours) |
+| Project folder | Everything the user creates: problems, evaluations, collections, runs, jobs | `~/engineering-evals` by default |
+| Authoring skill | Agent Skill that turns a brief into a qualified problem through the MCP authoring tools | `skills/engineering-eval-problem/` |
+
+Storage is plain files. There is no database or hosted service.
+
+## Execution boundary
+
+- **The agent runs where it already runs.** The harness never starts, hosts or holds credentials for it, and does
+  not provide its tools; problems state outcomes, inputs and deliverables.
+- **Task material** (`get_problem`, `./evals tasks material|export`) carries the statement as written, input files
+  and deliverables. It never includes `tests/`, `solution/` or `controls/`.
+- **Deliverables come back as files.** Over MCP the agent passes a folder path; the server copies it from the home
+  or temporary folder, refusing the checkout, the project folder, symbolic links, special files and oversized
+  trees. Other routes: upload in the workspace, an outputs folder (`./evals evaluate-outputs`), or a Harbor job
+  (`./evals harbor import`, kept as an internal executor).
+- **Identity is metadata.** An optional agent name, otherwise the MCP client's self-reported name; never verified.
+- **Local only today.** The endpoint answers on loopback with a per-project bearer token; remote agents are future
+  work.
+
+## Evaluation boundary
+
+- Every evaluation runs the problem's evaluator image with the contract's isolation policy: no network, no Linux
+  capabilities, no privilege escalation, a process limit, and the problem's declared CPU, memory and timeout. A
+  preflight checks the image's filesystem requirements under the same policy before grading.
+- The evaluator sees only the submitted work and optional evidence, never how it was produced. Verdicts come from
+  re-measuring outcomes; transcripts submitted as evidence are kept for diagnosis.
+- Each result records the problem, evaluator and instance identities and the grader's qualification status
+  (`qualified-instance`, `within-qualified-range`, `outside-qualified-range`, `unqualified`).
+- Graders run as root inside the container; for untrusted parties add a stronger sandbox
+  ([contract](docs/evaluate-contract.md#trust-boundaries-and-isolation)). On a local install, grader files are
+  readable by an agent on the same machine; independence comes from isolation and outcome checking, not secrecy.
+
+## Authoring flow
+
+```
+brief ── agent + skill (or the UI, or an editor) ──> <project>/problems/<name>/
+   validate (lint_problem.py: structure, contracts, deliverables)
+   qualify  (check_controls.py: grader on every control → controls/results.json)
+   status   draft → qualified → changed since qualification
+```
+
+Requirements may carry a `basis` (source document, standard, calculation, expert or assumption). The skill
+recommends a separate session for solving, and reports assumptions and qualification limits.
+
+## Evidence flow
+
+| Record | Holds | Written by |
+| --- | --- | --- |
+| `evaluations/<id>/` | `submission.json` (problem, channel, reported identity), `work/`, `result/` (result, summary, verifier log) | workspace or MCP |
+| `records/<system>/<version>/<run>/` | Collection runs: per-entry results, retained work, conditions, report | `collection.py`, `./evals evaluate-outputs` |
+| `controls/results.json` | Qualification record per problem | `check_controls.py` |
+| Comparisons | Requirement-by-requirement changes between two results or two versions | `compare-results`, `compare-versions` |
+
+Results are never rewritten. Re-evaluation produces a new record alongside the old one.
+
+## Historical record: foundation review and proposal (7 December 2026)
 
 7 December 2026. An assessment of the system against the README's objectives, based on three problem families and their runs. The goal: what's genuinely missing before external teams can adopt, run and extend the problem sets, and the smallest architecture that closes those gaps. Evidence references point to [FINDINGS.md](FINDINGS.md) passes.
 
-This is the foundation review at the seven-problem checkpoint. Current priorities and handover live in [ROADMAP.md](ROADMAP.md).
+*Kept as written at the seven-problem checkpoint. Its gaps and next steps were addressed by the result contract, evaluator image, qualification, collections and workspace that followed; the current architecture is described above. Current priorities: [ROADMAP.md](ROADMAP.md).*
 
-## 1. State at the foundation review
+### 1. State at the foundation review
 
 | Family | Problems | Kind of work | Controls | Agent runs |
 | --- | --- | --- | --- | --- |
@@ -22,7 +117,7 @@ This is the foundation review at the seven-problem checkpoint. Current prioritie
 
 The same design took on a 17-deliverable, 4-tool assignment without a redesign.
 
-## 2. Assessment against the README dimensions
+### 2. Assessment against the README dimensions
 
 | Dimension | State | Evidence |
 | --- | --- | --- |
@@ -34,7 +129,7 @@ The same design took on a 17-deliverable, 4-tool assignment without a redesign.
 | Learning data | **Not started.** Records exist, but there's no labelled export or split enforcement | — |
 | Adoption by external teams | **Fragile.** Running needs tribal knowledge (Codex flags, sanitising, cleanup); outputs differ per family | Passes 5–7, UI adapters |
 
-## 3. Demonstrated gaps, in priority order
+### 3. Demonstrated gaps, in priority order
 
 **a. Hidden interface formats decide verdicts.**
 - *Evidence:*
@@ -89,14 +184,14 @@ The same design took on a 17-deliverable, 4-tool assignment without a redesign.
 - *Evidence:* sensor-pod control `low-u1-clearance` changes the enclosure SCAD and STL so U1 clearance is about 3.3 mm. Clearance is measured on the separate FreeCAD assembly STEP, which still holds the reference lid, so it reads 7.1 mm and passes.
 - *Need:* in assignments, **consistency between deliverables** is its own requirement (e.g. the assembly enclosure matches the rendered STL), per problem.
 
-## 4. Hypothetical needs: defer until evidence appears
+### 4. Hypothetical needs: defer until evidence appears
 - Package registry or problem catalogue service, a database or run store beyond Harbor job folders.
 - An automated variant generator. First, prove one variant by hand once 3d is fixed.
 - Learning-data export pipeline and training formats. First, decide splits and rights per family (already recorded).
 - An Inspect adapter, cloud execution, multi-agent orchestration, LLM judges.
 - A plugin system for instruments. Instruments are plain scripts in `tests/` until reuse across families appears; the FE instrument and the KiCad/FreeCAD toolchain are each used by one family so far.
 
-## 5. Standardise, keep problem-specific, or reuse
+### 5. Standardise, keep problem-specific, or reuse
 
 | Standardise (small, shared) | Keep problem-specific | Existing tools already cover |
 | --- | --- | --- |
@@ -106,13 +201,13 @@ The same design took on a 17-deliverable, 4-tool assignment without a redesign.
 | Run script: settings, isolation, sanitise, cleanup | Environment Dockerfiles | Reproducibility (image digests, apt snapshots, checksums) |
 | Control coverage report | | |
 
-## 6. Decisions challenged by the evidence
+### 6. Decisions challenged by the evidence
 - **"No shared code until repetition appears":** repetition has now appeared. All graders repeat the result writing and the verdict and dependency logic, and two sensor-pod graders repeat the stage runner. Extract **one small helper module, vendored** (copied) into each problem's `tests/` so problem folders stay self-contained for Harbor. Still not a package.
 - **"Originals preserved, corrections separate":** keep. But originals are mainly evidence about the source; corrected versions are what should be used to measure systems. Say so in the README.
 - **"The Harbor format is canonical":** holds. But Harbor's built-in Codex agent needed three workarounds, and its reward and metrics are unused. Harbor is a runner, not a framework we build on.
 - **"Pass/fail per problem":** drop it as a headline. The only honest summaries are per requirement and per kind (gates, reporting, process, objectives).
 
-## 7. Smallest coherent architecture
+### 7. Smallest coherent architecture
 
 ```
 problems/<name>/                      Harbor task folder (unchanged)
@@ -129,7 +224,7 @@ runs/                                 Harbor job folders (evidence)
 ui/                                   reads contract v1; family adapters only for engineering views
 ```
 
-## 8. Next implementation steps (before adding problems)
+### 8. Next implementation steps (before adding problems)
 1. **Result contract v1 plus validator,** and migrate the 7 graders to it, extracting the vendored `verdicts.py`. *Done when* all controls behave as before and the UI reads every family generically.
 2. **Run script** encoding the settings found by trial and error (allowlist, pinned Codex, Fast mode, apps off, login), plus sanitise and cleanup. *Done when* a repeat run needs no manual steps.
 3. **Control coverage report.** Add the missing failing controls (sensor-pod Blender, beam deliverables).
@@ -138,7 +233,7 @@ ui/                                   reads contract v1; family adapters only fo
 6. Then grow the problem set, with repeated runs and a second agent or model.
 
 
-## 9. Consolidated foundation: acceptance criteria and status (2026-12-07)
+### 9. Consolidated foundation: acceptance criteria and status (2026-12-07)
 
 Each criterion is checkable from a clean checkout.
 

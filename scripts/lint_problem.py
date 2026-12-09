@@ -14,6 +14,7 @@ from evaluate import entry
 from evidence import problem_identity
 
 ROOT = Path(__file__).resolve().parents[1]
+BASIS_TYPES = {"source-document", "standard", "calculation", "expert", "assumption"}
 REQUIRED = ("task.toml", "instruction.md", "environment/Dockerfile", "solution/solve.sh",
             "tests/Dockerfile", "tests/test.sh", "tests/grade.py", "tests/requirements.json", "tests/evalkit.py")
 KINDS = {"pass", "fail", "unmeasured", "measured"}
@@ -191,6 +192,10 @@ def lint(problem):
             reqs[rid] = req
             if not isinstance(req.get("depends_on", []), list):
                 raise ValueError(f"{rid}: depends_on must be a list")
+            basis = req.get("basis")  # optional (docs/result-contract.md); checked here, not in the frozen entry
+            if basis is not None and not (isinstance(basis, dict) and basis.get("type") in BASIS_TYPES
+                                          and isinstance(basis.get("source"), str) and basis["source"].strip()):
+                errors.append(f"requirements.json: {rid} basis needs a type ({', '.join(sorted(BASIS_TYPES))}) and a non-empty source")
         errors.extend(message.removeprefix(f"{requirements}: ") for message in check(requirements))
         if data["problem"].get("version") != metadata.get("version"):
             errors.append("requirements.json: problem.version must match task.toml metadata.version")

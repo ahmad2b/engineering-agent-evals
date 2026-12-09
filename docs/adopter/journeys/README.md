@@ -1,5 +1,7 @@
 # Adopter journeys: from "we built an agent" to evidence
 
+> **Start with MCP if your agent runs on the same machine.** The workspace's **Connect an agent** page connects it in one line; it then takes tasks and submits deliverables itself, and results appear under **Systems** (see the [README](../../../README.md#try-it)). The journeys below are the command-line and task-pack routes: for CI, for agents running elsewhere, and for batch runs over a suite.
+
 For a team that already has a working engineering agent and wants to see what it can actually do. Each journey has a diagram: a simple main line, with the technical detail of each step around it. The diagram sources (`.mmd`) are the source of truth; the `.excalidraw` files open at excalidraw.com for annotating during a walkthrough.
 
 ## The product in one minute

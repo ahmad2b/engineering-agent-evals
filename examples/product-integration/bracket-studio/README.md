@@ -2,7 +2,7 @@
 
 A stand-in for an engineering product that designs cantilever arms for customer orders and evaluates each design independently before deciding what to show. It shows the product-integrated journey end to end, from outside the foundation's repository.
 
-**What it depends on:** Python 3 (standard library) and Docker. Also an evaluator image for the parameterised sizing type, as a tag or a tar file. It imports nothing from the foundation. It implements the [evaluation contract](../../../docs/evaluate-contract.md) itself: about 30 lines for the request tar and the work-identity check.
+**What it depends on:** Python 3 (standard library) and Docker. Also an evaluator image for the parameterised sizing type, as a tag or a tar file. It imports nothing from the foundation. It implements the [evaluation contract](../../../docs/evaluate-contract.md) itself: about 30 lines for the request tar and the work-identity check, and it runs the evaluator under the contract's isolation policy (no network, no capabilities, process and resource limits).
 
 **What it owns:** its design engine, its orders, its records (`records/<order>/`: order, work, result, summary), and its release policy. The policy holds a design for engineering review if any gate failed or went unmeasured, or if the evaluator is outside its qualified range for the order. The evaluator only reports evidence.
 

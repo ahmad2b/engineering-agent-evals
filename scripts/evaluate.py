@@ -255,7 +255,7 @@ def main():
         print(image)
         return 0
     if args.command == "describe":
-        print(docker("run", "--rm", "--network", "none", image, "describe"))
+        print(docker("run", "--rm", *ISOLATION, image, "describe"))
         return 0
     if args.command == "export":
         tag = docker("image", "inspect", "--format", "{{index .RepoTags 0}}", image)

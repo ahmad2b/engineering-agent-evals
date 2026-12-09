@@ -20,7 +20,7 @@ python3 scripts/evaluate.py run problems/cantilever-beam-sizing-parametric <work
 python3 scripts/evaluate.py describe problems/cantilever-beam-sizing-parametric      # requirements, accepted inputs, qualification
 python3 scripts/evaluate.py export problems/cantilever-beam-sizing-parametric evaluator.tar   # self-contained evaluator image
 ```
-The evaluator image takes a request on stdin and returns the result on stdout. Products can call it directly with `docker run --rm -i --network none <image>`. [`examples/product-integration/bracket-studio`](../examples/product-integration/bracket-studio) is an independent product doing this from outside the repository. Results carry a qualification status (`qualified-instance`, `within-qualified-range`, `outside-qualified-range`, `unqualified`): evidence over tested cases, not proof.
+The evaluator image takes a request on stdin and returns the result on stdout. Products can call it directly with the full isolation policy in the [contract](evaluate-contract.md#trust-boundaries-and-isolation), not with `--network none` alone. [`examples/product-integration/bracket-studio`](../examples/product-integration/bracket-studio) is an independent product doing this from outside the repository. Results carry a qualification status (`qualified-instance`, `within-qualified-range`, `outside-qualified-range`, `unqualified`): evidence over tested cases, not proof.
 
 Development journey: evaluate a system's outputs on a collection, report, and compare versions like for like ([starter collection](../collections/starter/README.md), [CI gate](../examples/ci/README.md)):
 ```bash

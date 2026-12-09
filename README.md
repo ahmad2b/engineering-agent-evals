@@ -62,8 +62,8 @@ values, how well the grader was tested, and the failures as well.
 - **Tasks at real scale.** A problem can be a single calculation or a complete assignment spanning several files and
   engineering applications, including tasks where the right answer is to flag missing information rather than
   guess.
-- **Public tasks, measured on your agent.** Start from the included library of engineering problems derived from
-  public sources, and measure your agent rather than a base model.
+- **Public tasks, measured on your agent.** Start from the included library of structural, mechanical and electrical
+  problems, derived from public sources or self-authored, and measure your agent rather than a base model.
 - **Capability and regression evals.** Hard tasks show where to improve; tasks your agent passes become the
   regression suite that gates releases.
 - **Comparisons over time.** Every trial is recorded with its evidence, so versions, models and configurations
@@ -164,8 +164,9 @@ python3 scripts/evaluate.py describe problems/cantilever-beam-sizing-parametric
 python3 scripts/evaluate.py export problems/cantilever-beam-sizing-parametric evaluator.tar
 ```
 
-The evaluator image takes a request on stdin and returns the result on stdout (`docker run --rm -i --network none
-<image>`). [`examples/product-integration/bracket-studio`](examples/product-integration/bracket-studio) calls it from
+The evaluator image takes a request on stdin and returns the result on stdout. Call it with the full isolation policy
+in the [contract](docs/evaluate-contract.md#trust-boundaries-and-isolation) (no network, no capabilities, process and
+resource limits), as `scripts/evaluate.py` does. [`examples/product-integration/bracket-studio`](examples/product-integration/bracket-studio) calls it from
 outside the repository. Results carry a qualification status (`qualified-instance`, `within-qualified-range`,
 `outside-qualified-range`, `unqualified`).
 
@@ -199,6 +200,9 @@ release. It makes no model calls.
 | `cantilever-beam-release-missing-load` | cantilever-beam-analysis | Same instruction without the tip load; the design must stay unresolved | `cantilever-beam-release-complete` |
 | `cantilever-beam-load-revision` | cantilever-beam-analysis | Revise a released 50 N package for 60 N across model, summary and handoff | `cantilever-beam-sizing-stress-verified` |
 | `cantilever-beam-sizing-parametric` | cantilever-beam-analysis | Problem type for caller-supplied instances; qualified at 5 instances | `cantilever-beam-sizing-stress-verified` |
+| `cantilever-beam-sizing-stress-portable` | cantilever-beam-analysis | Engineering environment only (no agent installed), for agents that bring their own; evaluator identical | `cantilever-beam-sizing-stress-verified` |
+| `antialias-filter-design` | antialias-filter | Electrical design package: 4th-order Sallen-Key filter, ngspice netlist, response and tolerance analysis | — (self-authored) |
+| `antialias-filter-design-portable` | antialias-filter | Engineering environment only (no agent installed); evaluator identical | `antialias-filter-design` |
 
 ## How it is built
 

@@ -1,6 +1,6 @@
 # UI
 
-A local, read-only engineering workspace for the problem library, system runs, collections and standalone evaluation records.
+The local workspace: the systems that submitted work and their evaluations, the problem library, problem authoring, collections and standalone evaluation records, plus the MCP endpoint (`/mcp`) that agents connect to. It is read-only unless started with `./evals start`.
 
 **Before changing the interface, read [DESIGN.md](DESIGN.md).** It records the design principles, visual identity and visualisation rules.
 
@@ -17,6 +17,9 @@ It reads the repository one level up. To point it at another checkout, set `EVAL
 
 | An engineer wants to… | Where | What they see first |
 | --- | --- | --- |
+| See how an agent is doing | **Systems** | Each agent that submitted work (by the name it gave), its evaluations and the latest outcome per problem; each evaluation lists failed requirements first, with evidence, and offers a comparison with earlier evaluations of the same problem |
+| Connect an agent | **Connect an agent** | The MCP address, token location and one setup line per agent, plus the authoring skill |
+| Author a problem | **Problems → New problem** | The problem's files in order (brief, requirements, evaluator data and toolbox, settings), checks on every visit, sample answers and a Qualify button |
 | Understand a problem | **Problem** | A load-case schematic and the parameters (load, span, material, limits) read from the problem's inputs, next to the latest run: verdict strip and each measured quantity against its limit |
 | See how a system did | **Run** | The submitted geometry (STL, or the submitted mesh drawn on the schematic) beside the quantities and the verdict strip. Full verdicts, measurements by instrument, deliverables and logs follow |
 | Compare systems or versions | **Compare** | Each quantity on one shared scale across runs, then requirement verdicts (by default only rows that differ or are not a pass) |
@@ -43,7 +46,7 @@ Text and tables remain where they communicate better: requirement statements, ev
 
 ## Design decisions
 
-- **Plain files, read at request time.** No database, cache, auth or API layer. `lib/repo.ts` reads problems and runs; nothing is prerendered.
+- **Plain files, read at request time.** No database or cache. `lib/repo.ts` reads problems and runs; nothing is prerendered. Writes go through action routes and the MCP endpoint, behind the trust check in `lib/trust.ts` (loopback, a per-launch browser key, and a per-project bearer token for MCP).
 - **Data comes from the result contract** ([docs/result-contract.md](../docs/result-contract.md)). Requirements, limits and dependencies come from each problem's `tests/requirements.json`. The UI never parses grader code.
   - **Contract-v1 results** (`"contract": "engineering-evals/result@1"`) are drawn from the record alone. Each requirement with a limit gets a gauge. Its rows are the measurements its verdict cites, drawn against the limit and references recorded with the result. Measurements no verdict cites stay in the measurement tables. A limited requirement with nothing measured is drawn as an unmeasured row.
   - **Legacy results** (no `contract` field) are shown read-only, exactly as recorded, through the family adapter.
@@ -59,7 +62,7 @@ Text and tables remain where they communicate better: requirement statements, ev
   - Anything taken from the problem's *current* files instead is labelled "from current files".
   - On Compare, versions that define a quantity differently (for example "Mises from S11" against root bending stress) get separate blocks rather than a shared scale. Versions with different references show each row's own reference.
 - **Engineering views are per-family adapters, not a schema.** `lib/engineering.ts` knows where each family keeps its parameters (`constraints.json`, `tests/parameters.json`, `beam_rect.inp`) and draws its schematic. It maps measurements to quantities only for legacy results. Families without an adapter get the generic view (requirements, controls, files, STL/image previews), plus gauges for any contract-v1 result.
-- **The UI never writes to `problems/`.** Deriving is two steps:
+- **The UI never writes to the library's `problems/`.** Your own problems live in the project folder and are edited through the authoring pages. Deriving a library version is two steps:
   1. *Planning engineering changes.* This is advisory. Entering a new value lists every line in the problem that mentions the current value. It is a text search, not dependency detection: it misses derived values (references, baselines, expressions such as 48·E·I/L³) and catches unrelated numbers. For the bridge it shows why parameter edits can't be automated: the grader keeps its own copy of the parameters (`CASE_SPEC` in `tests/engiworld_eval.py`, and the 100 N load in `tests/fe_deflection.py`), separate from `environment/constraints.json`.
   2. *Recording the version.* `ui/scripts/derive.mjs` copies the parent, then writes `parent`, `version` and `changes`, and renames the problem in `tests/requirements.json`. It drops `preserved`, marks `known_limits` as inherited, and omits `controls/results.json`, so the new problem shows as an unvalidated grader. The page and the script share `lib/derive.mjs`, so the preview is exactly what gets written.
 - **Stack.** Next.js 16 (App Router, server components), TypeScript, Tailwind 4, shadcn/ui (base-nova, neutral), Geist Sans and Mono (bundled), lucide icons, and `three` for STL. Light and dark themes share semantic tokens in `app/globals.css`.
@@ -100,13 +103,13 @@ node ui/scripts/derive.mjs cable-tray-bridge-corrected cable-tray-bridge-heavy \
 - Trajectory timeline (logs open as text).
 - Side-by-side or overlaid STL comparison.
 - Repeated-trial statistics, once there is more than one run per configuration.
-- Running controls or agents from the UI (needs Docker and credentials; stays in scripts).
+- Running agents from the UI: agents run in their own environments and connect over MCP. (Qualifying your own problems does run from the UI.)
 - A shared table primitive: the same table classes repeat across pages.
 - The 3D preview needs WebGL. Without it, the viewer reports dimensions only.
 
 ## Use the Workspace With Your Own Data
 
-Open **Workspace** for the starter collection, configured collections and standalone product results. **Problems**, **Runs** and **Compare** still open the library and Harbor history. Start on loopback when reviewing private data.
+Open **Collections** for the starter collection, configured collections and standalone product results. **Problems** opens the library; Harbor history is under **Research** (**Agent trials**, **Trial comparison**). Start on loopback when reviewing private data.
 
 ```sh
 npm ci

@@ -18,11 +18,13 @@ An evaluator image is a problem's verifier image (`tests/Dockerfile`) plus a fou
 
 | Call | Input | Output |
 | --- | --- | --- |
-| `docker run --rm -i --network none <image>` | request tar on stdin | result JSON on stdout (logs on stderr) |
-| `docker run --rm -i --network none <image> summary` | result JSON on stdin | Markdown evidence summary |
-| `docker run --rm --network none <image> describe` | none | `engineering-evals/evaluator@1`: requirements, accepted inputs, base inputs, qualification status, identities |
+| `docker run --rm -i $ISOLATION <image>` | request tar on stdin | result JSON on stdout (logs on stderr) |
+| `docker run --rm -i $ISOLATION <image> summary` | result JSON on stdin | Markdown evidence summary |
+| `docker run --rm $ISOLATION <image> describe` | none | `engineering-evals/evaluator@1`: requirements, accepted inputs, base inputs, qualification status, identities |
 
-`scripts/evaluate.py run` is a client of the same call. Results are identical whichever path is used, because the same entry produces them.
+`$ISOLATION` is the runtime policy in [Trust boundaries and isolation](#trust-boundaries-and-isolation): `--network none --cap-drop ALL --security-opt no-new-privileges --pids-limit 512`, plus `--cpus` and `--memory` from the problem's `[verifier.environment]` and its timeout. Call the image with all of it, not with `--network none` alone.
+
+`scripts/evaluate.py run` is a client of the same call with the same policy. Given the same image and request, both paths produce their results through the same entry.
 
 ## Request
 

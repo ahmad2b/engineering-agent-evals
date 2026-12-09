@@ -2,6 +2,33 @@
 
 Evidence from inspecting sources and running experiments. Newest first. Each entry separates **observed** (ran or read it) from **predicted** (calculated, not yet run).
 
+**Reading this log.** Entries before 2026-12-09 are research: Harbor-run agent trials, qualification work, and
+fixture- or replay-based demonstrations (the `demo` and `model-upgrade` collections, `examples/demo/`). The
+2026-12-09 entry is the first validation of the product path, a real agent connected through MCP.
+
+## 2026-12-09 — Real-agent acceptance through MCP
+
+Four Codex CLI 0.174.0 sessions, using the user's own configuration, followed the product path exactly as an adopter
+would: the workspace's Connect page, MCP, and the workspace for results. No session was given implementation
+details.
+
+| Run | What it tested | Time | Outcome | Record |
+| --- | --- | --- | --- | --- |
+| 1 | Connect, discover, solve `cantilever-beam-sizing-verified`, submit by path, review | Agent 2 min; evaluation 4 s | 11/11 requirements pass | [experiments/04](experiments/04-mcp-adopter-run-1/RESULTS.md) |
+| 2 | Re-run as a named agent; compare with run 1 | Agent 2 min 25 s | 11/11 pass; comparison: 11 unchanged, different meshes | [experiments/05](experiments/05-mcp-adopter-run-2/RESULTS.md) |
+| 3 | Author a custom problem from a brief with the skill; validate and qualify | Agent 6.5 min | `valve-return-spring` qualified: 18 controls, a failing control for each of 12 requirements, assumptions reported | [experiments/06](experiments/06-mcp-adopter-run-3-authoring/RESULTS.md) |
+| 4 | A separate session solves the authored problem | Agent 54 s; evaluation 4 s | 12/12 pass; the solver never opened the problem folder | [experiments/07](experiments/07-mcp-adopter-run-4-custom-solve/RESULTS.md) |
+
+- **Observed:** every MCP step worked with Codex's real client. The agent provisioned missing engineering tools
+  (CalculiX) itself, which supports leaving tool management to the agent. Hand checks agreed with the evaluator's
+  re-measurements.
+- **Fixed from the runs:** the Connect page now asks for an agent name and says where to start solving and
+  authoring sessions; a restart no longer moves the workspace port and breaks agent configurations; the skill
+  states the required requirement fields, where to save its report, and how `within` limits name references.
+- **Limits:** one agent (Codex), single trials, problems at or near ceiling for this agent; this validates the
+  product path, not agent capability. The authored problem's references and samples share the author's modelling
+  assumptions, which its report lists.
+
 ## 2026-12-08 — Demo readiness (V1–V3 on the frozen entry)
 
 - **Observed:**

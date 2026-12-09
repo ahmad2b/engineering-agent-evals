@@ -2,20 +2,34 @@
 
 ## Current objective
 
-Show that an independent engineering AI team can adopt, extend, integrate, operate and get value from this foundation without depending on us or modifying its core. The two journeys are development-time and product-integrated evaluation. Engineering research continues in parallel through the same public interfaces. Direction and acceptance: [ADOPTION.md](ADOPTION.md).
+Ship the evaluation harness and feedback loop for engineering AI agents so that a team with an agent in production
+can install it, connect its agent, evaluate it on library and own problems, and compare versions without our help.
+Engineering research continues through the same public interfaces. Product description: [README](README.md);
+architecture: [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Active work and acceptance
+## Completed
 
-| Priority | Work | Acceptance |
+| Milestone | Outcome | Evidence |
 | --- | --- | --- |
-| 1 | Verified sizing ready | Both versions check the load case, material, section, grid and reported readings. Alternate valid work and targeted negatives pass their controls. Earlier task versions and saved evidence remain available. |
-| 2 | Evidence identity in use | Results bind task and verifier inputs to submissions and actual images. Declared coverage and successful executed coverage are distinct. A partial-rerun check verified that old rows retain their own evidence. |
-| 3 | Outstanding controls verified | Both sensor-pod suites and the corrected bridge have complete successful current runs. The repaired interference fixture reaches the intended check without grader changes. |
-| 4 | Model pilot complete | Two models, three problems, one trial per pair. All passed. Trials for variability belong after a task shows a useful difference or a measured stability question. |
-| 5 | G3 and G4 qualified and piloted | Missing-load pair 18/18 and 11/11; revision 19/19; oracles pass. Both models passed all three tasks once. Missing-load passes reflect protocol compliance. Revision propagation was instructed. No discrimination observed. |
-| 6 | **M1a met:** core `evaluate` and a complete product-integrated evaluation | A2, A3, A8, A11 and A12 met; A5 for `evaluate`. Four beam problems requalified on the new path; the others report `unqualified` until rerun. See [FINDINGS.md](FINDINGS.md). |
-| 7 | **M1b in progress:** M1b integrated; **demo-ready** (both journeys, authoring and a reproducible demo verified; foundation entry frozen) | Starter collection (8 entries), real agent outputs replayed as two system versions, like-for-like compare, CI gate with an outputs baseline, test suite. The workspace reads configured private collections, runs, saved comparisons and standalone results outside the repository, within enforced read roots. A working template, scaffold, lint and generated problem cards take a new problem outside the repository to full qualification; adopter docs cover quickstart, development, product integration, authoring and upgrades. Apache-2.0 applies to project-authored material. External release is blocked on distribution decisions; the smallest clean release and the final validation are in [specs/MVP-validation-plan.md](specs/MVP-validation-plan.md). [examples/demo/](examples/demo/README.md) builds a team's private suite, CI gates and product records outside the checkout, for review in the workspace. Human-first adoption implemented ([specs/adoption-experience.md](specs/adoption-experience.md) §10): `./evals start` opens a workspace with no configuration, for exploring, evaluating example or own work, collections, versions, comparison and extension, inside a per-launch trust boundary; H1–H8 verified. Execution interoperability slice validated on two problems ([specs/execution-interoperability.md](specs/execution-interoperability.md) §10–11): task packs, any executor (Harbor or external), portable and importable run records, one verification of record. Next: review the slice findings, then decide whether to extend the agent-free split to all starter problems (M2a) and start the system-centred views (M2b). The R1 release follows. The final walkthrough list is in [specs/README.md](specs/README.md). |
-| Parallel | Research: a substantially different engineering family, using only adopter interfaces | Qualified with controls. Nested multi-deliverable work where the discipline needs it. |
+| Foundation | Result contract, vendored helper, controls with coverage, run script, first variation | [ARCHITECTURE.md](ARCHITECTURE.md) (historical review §9) |
+| M1a: evaluation operation | Evaluator image and contract; parametric problem type qualified at 5 instances; independent product example | [FINDINGS.md](FINDINGS.md), [docs/evaluate-contract.md](docs/evaluate-contract.md) |
+| M1b: adoption foundation | Collections and CI gate, workspace, authoring kit, licence review, demo | [specs/README.md](specs/README.md) |
+| Execution interoperability | Task material out, deliverables back, from any executor; portable run records | [specs/execution-interoperability.md](specs/execution-interoperability.md) |
+| M3: bring-your-own-agent product | MCP endpoint, system-centric workspace, agent-assisted authoring skill, first-run path | [specs/M3-mcp-product-plan.md](specs/M3-mcp-product-plan.md) |
+| Real-agent acceptance | Four Codex runs through MCP: library problem, re-run and comparison, custom problem authored and qualified, solved by a separate session | [FINDINGS.md](FINDINGS.md#2026-12-09--real-agent-acceptance-through-mcp) |
+
+## Remaining work
+
+| Priority | Work | Done when |
+| --- | --- | --- |
+| 1 | **Fresh-clone check** | A clean checkout on a clean account installs (`npm ci` included), starts, connects an agent and evaluates with no help. Fresh projects have been verified; a fresh clone has not. |
+| 2 | **Release review of shared material** | Historical run records and research packages are reviewed for distribution rights and private details before wider external sharing ([docs/licensing.md](docs/licensing.md)). |
+| 3 | **Short demonstration** | A recorded walkthrough: connect, solve, inspect, compare, author, solve the authored problem. |
+| 4 | Refresh library qualification records | `lint_problem.py` reports control records from an earlier foundation entry for eight library problems (the beam sizing, release and revision problems, the parametric type, the portable stress variant and the corrected bridge). Re-run their controls on the current entry. |
+
+**Later, on evidence:** remote agents (Streamable HTTP through an authenticated tunnel plus upload), repeated
+trials through MCP, timing and cost, model-based grading for what code cannot judge, a held-out family before any
+generalisation claim, and a publishable results page.
 
 ## Decisions and open questions
 
@@ -32,4 +46,5 @@ Show that an independent engineering AI team can adopt, extend, integrate, opera
 - **2026-12-08, M1a.** The evaluation operation shipped: evaluator image, contract, client, control runner and grade alias. `cantilever-beam-sizing-parametric` was qualified at 5 instances (78/78). An independent product example ran from outside the repository. Integration found a midpoint false-reject that the controls missed; it is fixed in the family and the type, and older versions are preserved. Requalification was stopped by choice after four beam problems. Next is M1b: route Harbor agent outputs through `evaluate`; collections and the development journey; the workspace; licence review.
 - **2026-12-08, M1b checkpoint and workflow change.** The electrical family `antialias-filter-design` was merged (15/15 through evaluate). Caller instances must now state every essential input, with no silent defaults. Requests may carry execution evidence apart from the work. Client invocations drop capabilities and apply the problem's resource limits. `scripts/collection.py` was smoke-tested on a private collection outside the repository. From here, Claude specifies, reviews and integrates; Codex implements specs on `codex/<id>` branches. The remaining M1b work is in four parallel specs with disjoint ownership.
 - **2026-12-08, M1b-1 integrated.** Codex implemented the development journey. Review re-verified the records, compare and CI rehearsal, and found that a stored baseline run cannot be compared across fresh image builds, because the runtime fingerprint changes. The CI gate now evaluates baseline outputs in the same job. Pinned evaluator images for cross-machine baselines are proposed for M2.
+- **2026-12-09, M3 and real-agent acceptance.** The bring-your-own-agent product shipped: MCP in the workspace, systems view, comparison, authoring skill and tools, optional requirement basis. Four Codex runs through MCP passed every requirement, including a custom spring problem authored and qualified by one session and solved by another. Friction fixed along the way: agent naming, where to start each session, a restart that moved the port, and two skill gaps. Docs now present the product first; research framing moved to `docs/direction.md`.
 - Use [README](README.md) for commands, [architecture](ARCHITECTURE.md) for boundaries, [findings](FINDINGS.md) for observations and [generation](GENERATION.md) for the experiment design. Update this handover after a qualification, run or scope decision.

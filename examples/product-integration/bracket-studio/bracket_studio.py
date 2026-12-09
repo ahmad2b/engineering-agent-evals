@@ -94,8 +94,14 @@ def request(work, inputs, source):
     return buffer.getvalue()
 
 
+# The evaluation contract's runtime policy: the submitted work is untrusted, so the caller isolates the evaluator.
+# CPU and memory are what this evaluator type declares for its verifier (1 CPU, 2 GiB).
+ISOLATION = ["--network", "none", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pids-limit", "512",
+             "--cpus", "1", "--memory", "2048m"]
+
+
 def docker(image, *mode, data):
-    proc = subprocess.run(["docker", "run", "--rm", "-i", "--network", "none", image, *mode], input=data,
+    proc = subprocess.run(["docker", "run", "--rm", "-i", *ISOLATION, image, *mode], input=data,
                           capture_output=True, timeout=1800)
     return proc.returncode, proc.stdout
 
