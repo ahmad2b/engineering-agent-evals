@@ -23,7 +23,8 @@ export default function ConnectPage() {
   const tokenFile = path.join(PROJECT, ".evals", "mcp-token");
   const skill = path.join(ROOT, "skills", "engineering-eval-problem");
   const prompt = "Use the engineering-evals MCP server. List the problems, take cantilever-beam-sizing-verified, solve it in a new folder "
-    + "under ~/evals-work, and submit that folder with submit_work. Tell me the evaluation id when it is submitted.";
+    + "in the current directory, and submit that folder with submit_work as system \"<your agent name>\". "
+    + "Tell me the evaluation id when it is submitted.";
   return <>
     <PageHeader title="Connect an agent">
       Your agent connects once through MCP. It reads a problem, does the work in its own environment with its own tools, and submits the
@@ -51,13 +52,13 @@ export default function ConnectPage() {
     </div>
 
     <SectionTitle id="try">3. Ask it to solve a problem</SectionTitle>
-    <p className="mb-2 max-w-[75ch] text-sm">For example:</p>
+    <p className="mb-2 max-w-[75ch] text-sm">Create a work folder outside your evaluation project (for example <code className="font-mono">mkdir ~/evals-work</code>), start your agent there so it can write to it, and ask, for example:</p>
     <CommandLine command={prompt} />
     <ul className="mt-3 grid max-w-[80ch] gap-1 text-sm text-muted-foreground">
       <li>Work in a folder outside your evaluation project: the server refuses folders inside it, and keeping the solving agent away from the evaluator files keeps the evaluation honest.</li>
       <li>One evaluation runs at a time. Run it again after changing your system, then compare the two evaluations.</li>
       <li>The agent gets a receipt, not the verdict. Review results under <Link href="/systems" className="underline underline-offset-4 hover:text-foreground">Systems</Link>, or ask your agent to call <code className="font-mono">get_result</code>.</li>
-      <li>Identity is optional metadata: the client&apos;s own name and version, plus any <code className="font-mono">system</code>, <code className="font-mono">version</code> and <code className="font-mono">model</code> the agent passes. It is shown as reported, not verified.</li>
+      <li>Evaluations are grouped by the agent name you give in the prompt. Without one, the MCP client&apos;s own name is used (Codex reports itself as <code className="font-mono">codex-mcp-client</code>). Names are shown as reported, not verified.</li>
     </ul>
 
     <SectionTitle id="author">4. Bring your own problems</SectionTitle>

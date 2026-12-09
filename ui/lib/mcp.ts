@@ -135,17 +135,14 @@ export function createServer(client: () => { name: string; version?: string } | 
   server.registerTool("submit_work", {
     description: "Submit a folder of deliverables for independent evaluation against one problem. The folder is copied; it must be "
       + "under your home or temporary folder and outside the evaluation project. Returns an evaluation id and a workspace link, "
-      + "not a verdict. One evaluation runs at a time: if another is running, wait and submit again. Identity fields are optional "
-      + "metadata shown in the workspace.",
+      + "not a verdict. One evaluation runs at a time: if another is running, wait and submit again.",
     inputSchema: z.object({
       problem: z.string().describe("A problem name from list_problems"),
       path: z.string().describe("Absolute path of the folder holding the deliverables"),
-      system: z.string().max(80).optional().describe("Name of the system that produced the work, e.g. your product name"),
-      version: z.string().max(80).optional().describe("Its version"),
-      model: z.string().max(120).optional().describe("The model used, if known"),
+      system: z.string().max(80).optional().describe("The agent name the user gave you, if any. Shown in the workspace as reported."),
       label: z.string().max(120).optional().describe("A free-text note shown with the evaluation"),
     }),
-  }, async ({ problem, path: source, system, version, model, label }) => guarded(async () => {
+  }, async ({ problem, path: source, system, label }) => guarded(async () => {
     const p = problemOrRefuse(problem);
     const running = activeJob();
     if (running) throw new Busy(`Another evaluation is running (${running.title}). Submit again when it finishes.`);
@@ -156,7 +153,7 @@ export function createServer(client: () => { name: string; version?: string } | 
     try {
       copyWork(source, path.join(dir, "work"));
       const reported: Submission["reported"] = { client: client(),
-        ...(system ? { system } : {}), ...(version ? { version } : {}), ...(model ? { model } : {}) };
+        ...(system ? { system } : {}) };
       const submission: Submission = { problem: p.name, origin: p.origin, source: "upload", channel: "mcp", reported,
         created_utc: new Date().toISOString(), job: id, ...(label ? { label } : {}) };
       await launchEvaluation(p, id, dir, submission);
