@@ -285,6 +285,8 @@ def cmd_compare_results(args):
 def free_port(preferred):
     for port in [preferred, *range(preferred + 1, preferred + 20)]:
         with socket.socket() as s:
+            if os.name != "nt":  # like the server itself: sockets lingering from a just-stopped workspace don't block the port
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
                 s.bind(("127.0.0.1", port))
                 return port
@@ -366,6 +368,9 @@ def cmd_start(args):
             if s.connect_ex(("127.0.0.1", port)) == 0:
                 break
         time.sleep(0.2)
+    if port != args.port:
+        print(f"\nNote: port {args.port} is in use, so this workspace uses {port}. Agents configured for port {args.port} "
+              f"must be updated, or stop the other process and start again.", flush=True)
     print(f"\nWorkspace: {url}\nProject:   {project}\nAgents:    MCP at http://127.0.0.1:{port}/mcp (setup on the workspace's Connect page)"
           f"\n\nThe link carries this session's key; keep it private. Press Ctrl+C to stop.", flush=True)
     if not args.no_open:

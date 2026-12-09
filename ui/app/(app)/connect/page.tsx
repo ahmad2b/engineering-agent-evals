@@ -64,7 +64,7 @@ export default function ConnectPage() {
     <SectionTitle id="author">4. Bring your own problems</SectionTitle>
     <p className="mb-2 max-w-[75ch] text-sm">Install the authoring skill, then ask your agent to turn your engineering brief and reference material into a qualified problem.</p>
     <CommandLine command={`cp -r ${skill} ~/.codex/skills/       # Codex\ncp -r ${skill} ~/.claude/skills/      # Claude Code`} />
-    <p className="mt-2 max-w-[75ch] text-sm text-muted-foreground">Use a separate session to solve the problem afterwards. You can also <Link href="/problems/new" className="underline underline-offset-4 hover:text-foreground">create one by hand</Link>.</p>
+    <p className="mt-2 max-w-[75ch] text-sm text-muted-foreground">Start the authoring agent in your evaluation project (<code className="font-mono">{PROJECT}</code>), because it writes the problem&apos;s files under <code className="font-mono">problems/</code> there; put your brief and reference material where it can read them. Use a separate session, started outside the project, to solve the problem afterwards. You can also <Link href="/problems/new" className="underline underline-offset-4 hover:text-foreground">create one by hand</Link>.</p>
 
     <SectionTitle id="tools">What the agent can do</SectionTitle>
     <dl className="grid max-w-4xl gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">

@@ -7,7 +7,7 @@
 | `instruction.md` | The statement | yes |
 | `environment/` | Input files placed by `COPY` lines, plus the template's default `Dockerfile` | input files only |
 | `task.toml` | Metadata, deliverables (`[metadata] deliverables`, `artifacts`), limits, optional `suggested_tools` | no |
-| `tests/requirements.json` | Requirements contract `engineering-evals/requirements@1` | no |
+| `tests/requirements.json` | Requirements contract `engineering-evals/requirements@1`. Each requirement needs `id`, `kind`, `statement` and `origin` (`"original"` for a new problem); `limit`, `depends_on` and `basis` are optional. | no |
 | `tests/grade.py` | The grader | no |
 | `tests/parameters.json` | Trusted inputs and reference data | no |
 | `tests/Dockerfile` | The evaluator's tools, pinned (`FROM image@sha256:...`) | no |

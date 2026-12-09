@@ -35,6 +35,7 @@ You are writing an **evaluator**, not solving the task. The problem must judge a
    Everything the grader checks must be stated here, so that a competent engineer can pass without guessing. No tool prescriptions.
 4. **Requirements** (`tests/requirements.json`). For each requirement:
    - one `id`;
+   - `"origin": "original"` (required);
    - its `kind`: `gate` (must hold), `reporting` (format or claimed values), `process`, or `objective`;
    - a plain `statement`;
    - a structured `limit` where numeric;
@@ -60,7 +61,7 @@ You are writing an **evaluator**, not solving the task. The problem must judge a
    - If a sample doesn't reach its expected outcome, decide whether the **grader** or the **sample** is wrong. Fix the one that is wrong, with a reason.
    - Never edit an expectation just to make qualification pass.
    - Repeat until qualified.
-10. **Report** to the user using [references/report.md](references/report.md):
+10. **Report** to the user using [references/report.md](references/report.md). Give it in your reply, or save it next to the user's source material. Never save it inside the problem folder: any file added there after qualifying marks the problem as changed. The report covers:
     - the requirements and their basis;
     - every assumption;
     - the independent checks done;
