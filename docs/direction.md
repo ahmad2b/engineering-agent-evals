@@ -93,7 +93,7 @@ Choose the first workflow based on evidence:
 - Tool access, reproducibility and permissions to use or share the assets.
 - Relevance to real engineering work and potential for generalisation.
 
-Naval engineering is a candidate, not a predetermined choice. Investigate existing benchmarks, datasets, file formats and verification methods before committing. See [RESEARCH.md](../RESEARCH.md) for the research notes and [ROADMAP.md](../ROADMAP.md) for current work and handover.
+Naval engineering is a candidate, not a predetermined choice. Investigate existing benchmarks, datasets, file formats and verification methods before committing. See [Related work](#related-work) and [ROADMAP.md](../ROADMAP.md).
 
 ## Initial research milestone
 
@@ -108,6 +108,50 @@ Complete one small, reproducible engineering evaluation experiment end to end:
 - Retain actual outcomes, execution records, failures and limitations.
 
 The experiment should be useful on its own and provide evidence about whether and how to expand the approach. Do not build a general-purpose evaluation platform before establishing the value of the first experiment.
+
+## Problem variation
+
+Generated variants multiply evidence only if each one is distinct, feasible and independently verified. The beam
+family (see [FINDINGS](../FINDINGS.md#2026-12-08--problem-variation-and-a-same-harness-model-pilot)) tested these
+rules:
+
+| Axis | Example | What makes it valid |
+| --- | --- | --- |
+| Parameters | material, length, section, load | The analytical reference agrees with a converged solver |
+| Task type and objective | analysis → minimum-section sizing | The generator confirms a solution exists and records which constraint governs |
+| Constraints | stress-governed vs deflection-governed | Both regimes generated, with different minima |
+| Available information | an input withheld | The expected response is stated and checkable; the withheld value must change the decision |
+| Workflow | a revision that must propagate through a package | The old design must fail the revised limits |
+| Tolerance | the worst-case band of a filter | It changes outcomes independently of the nominal spec |
+
+- **Distinct, not near-duplicate.** A variant counts only if it changes the governing physics, the task type or the
+  information, or if trials show different outcomes.
+- **Feasible by construction.** The generator solves the problem first and rejects degenerate or infeasible cases.
+- **Independent oracle check.** Closed forms carry assumptions (Timoshenko vs Euler-Bernoulli, section
+  orientation), so each generated problem is checked against a second method before it is accepted.
+- **Grade requirements, not similarity.** Design problems have many valid answers.
+- **Learning data later, with care.** Verified runs and labelled failures can become training candidates only
+  after rights and privacy review. Held-out families should be self-authored, since public sources can be
+  contaminated.
+
+## Related work
+
+Sources that informed the approach, and what each is useful for. Check every asset's terms before reuse:
+a published licence does not always cover the bundled data.
+
+| Source | Useful for |
+| --- | --- |
+| [EngiWorld](https://github.com/Hongcheng-Gao/EngiWorld) | 1,301 tasks on 26 engineering applications, with verifiers. The ancestry of this library's beam, bridge and sensor-pod problems, and the subject of its verifier audit |
+| [BenchCAD](https://github.com/BenchCAD/BenchCAD-main) | Execution-verified CadQuery programs; voxel IoU scoring, which is too coarse for near-miss errors |
+| [CADGenBench](https://github.com/huggingface/cadgenbench/) | CAD generation and editing scored on STEP/BREP; ground truth is private |
+| [CADWorld](https://cad-world.github.io/) | FreeCAD computer-use tasks scored on saved engineering state |
+| [neuralCAD-Edit](https://github.com/AutodeskAILab/neuralCAD-Edit) | Designer edit requests, alternative acceptable solutions; data is non-commercial |
+| [BlenderWorld](https://github.com/QwenLM/BlenderWorld) | Native Blender tasks; tool operation rather than engineering correctness |
+| [MiDShip](https://github.com/noahbagz/MiDShip_Dataset) | Synthetic ship structural designs with class-rule checks, only partly validated against the rule text |
+| [ENGDESIGN](https://arxiv.org/abs/2509.16204), [CADAgentBench](https://arxiv.org/abs/2612.06015), [Done Is Not Correct](https://arxiv.org/abs/2611.10063) | Simulation-based ground truth, varying dimensions against memorisation, silent CAD failures |
+| [LHAW](https://arxiv.org/abs/2602.10525), [QuestBench](https://arxiv.org/abs/2503.22674) | Missing information as a controlled axis, judged by its measured effect on agents |
+| [SWE-smith](https://arxiv.org/abs/2504.21798), [SWE-Gym](https://arxiv.org/abs/2412.21139) | Generating solvable tasks around existing test oracles |
+| [Harbor](https://github.com/harbor-framework/harbor), [Inspect AI](https://inspect.aisi.org.uk/) | Agent execution frameworks; see [ARCHITECTURE](../ARCHITECTURE.md#harbor-as-an-internal-executor-not-the-framework) |
 
 ## Working approach
 

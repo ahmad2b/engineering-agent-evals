@@ -69,7 +69,6 @@ Two shipped collections show this with recorded runs:
 ## Choose your workflow
 
 - [Adopter journeys](journeys/README.md): the command-line and task-pack routes for your agent, your own problems and comparison with Codex or Claude, each with a diagram. For an agent on the same machine, the MCP route above is simpler.
-- [Command-line walkthrough](mvp-walkthrough.md) takes a team through the same journeys from a terminal, with expected results and acceptance checks.
 - [Evaluate any system](../../examples/interop/README.md): task packs out, outputs back, from Harbor or any runtime, with portable run records.
 - [Development and CI](development.md) covers collections, baseline outputs, comparison and review.
 - [Product integration and trust](product.md) runs a product from a separate directory using only an image and the contract.

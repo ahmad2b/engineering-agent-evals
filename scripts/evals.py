@@ -11,7 +11,7 @@
   ./evals compare-results <baseline result.json> <candidate result.json>
                                                           one entry compared exactly as collection.py compare does
 
-Evaluating any system (any model, framework or runtime; see specs/execution-interoperability.md):
+Evaluating any system (any model, framework or runtime; see examples/interop/README.md):
 
   ./evals tasks export <set> <dir>                        task pack: instructions, inputs, environment, deliverables
   ./evals tasks material <problem dir> <dir>              one problem's statement, inputs and deliverables (JSON)

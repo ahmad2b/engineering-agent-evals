@@ -139,7 +139,7 @@ Beyond what is built today, the project explores:
 - permissioned learning datasets from verified executions, kept strictly apart from evaluation data.
 
 These are directions, not current capabilities. Research background, design principles and direction:
-[docs/direction.md](docs/direction.md), [RESEARCH.md](RESEARCH.md), [FINDINGS.md](FINDINGS.md); current work:
+[docs/direction.md](docs/direction.md), [FINDINGS.md](FINDINGS.md); next work:
 [ROADMAP.md](ROADMAP.md).
 
 ## Limits

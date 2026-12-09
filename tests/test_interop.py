@@ -1,6 +1,6 @@
 """Execution interoperability: task packs out, outputs and run metadata back, portable and importable run records.
 
-Acceptance tests T1–T7 in specs/execution-interoperability.md §10. No Docker and no models: evaluation is patched where
+Acceptance tests T1–T7 for the interface in examples/interop/README.md. No Docker and no models: evaluation is patched where
 it would start containers, exactly as tests/test_collection.py does.
 """
 import json

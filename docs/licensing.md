@@ -4,6 +4,24 @@ Reviewed 8 December 2026. [Apache-2.0](../LICENSE) applies to original project c
 
 **External readiness remains blocked for a full checkout, raw execution records and prebuilt images.** These are three separate distribution decisions. A clean, source-only release can be reviewed without relying on clearance of every historical asset or shipping prebuilt images. See [release blockers](#release-blockers).
 
+## Evidence in this repository
+
+Keeping evidence for reproducibility is a different decision from distributing it. Git history alone does not
+resolve either: the repository is public, so anything committed is already distributed, and removing a file from
+the current tree does not withdraw it.
+
+| Evidence | Holds | Status |
+| --- | --- | --- |
+| Summaries: [FINDINGS](../FINDINGS.md) and `experiments/04`–`07` `RESULTS.md` | Project-authored accounts of runs, with measurements, timings and token counts; no transcripts | Public |
+| Starter and self-authored problems, with their samples and qualification records | Briefs, graders, trusted inputs and samples written by the project | Public, under Apache-2.0 (see [starter collection](#starter-collection)) |
+| Fixture and replay demonstrations (`collections/demo`, `collections/model-upgrade`, `examples/demo/`) | Prepared work and replayed outputs, with no new model calls | Public where the replayed work is project-owned; replays of model output follow the run records' row |
+| Raw run records: `runs/`, `collections/starter/records/`, `experiments/03-codex-pilot/run-01/`, `experiments/framework-harbor/jobs/` | Model outputs, prompts, trajectories, logs, copies of task inputs, container paths; one console log holds a maintainer's local path | **Review required:** provider terms, privacy scrub and the rights in copied inputs ([execution records](#execution-records-and-model-training)) |
+| Historical packages and audit material: `experiments/01`, `02`, `framework-harbor/tasks`, the EngiWorld-derived problems, `submissions/` | Imported checkers, decks, STLs, CAD and scene assets | **Review required:** see [historical packages](#historical-problem-packages) and [release blockers](#release-blockers) |
+
+What the findings claim can be reproduced from public material: the library problems and their samples, the
+evaluator and the documented commands. Raw records are kept as provenance for those claims, not as material to
+reuse.
+
 ## Starter collection
 
 The [manifest](../collections/starter/collection.json) selects seven packages and eight entries. The standing 55 N caller instance is the second use of the parameterised package. A package includes its brief, supplied inputs, evaluator, oracle and controls. CI and generated problem cards inherit the provenance of the inputs or text they reproduce.

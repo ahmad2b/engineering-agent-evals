@@ -1,6 +1,6 @@
 # Framework compatibility experiment: Harbor and Inspect AI
 
-Supports [FRAMEWORK_RESEARCH.md](../../FRAMEWORK_RESEARCH.md). No model calls: every agent here is scripted or the reference solution. Separate from `03-codex-pilot/`.
+Supports the framework decision in [ARCHITECTURE.md](../../ARCHITECTURE.md#harbor-as-an-internal-executor-not-the-framework). No model calls: every agent here is scripted or the reference solution. Separate from `03-codex-pilot/`.
 
 ## Contents
 | Path | What it is |

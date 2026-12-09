@@ -6,7 +6,7 @@
   import            engineering-evals/run-import@1  a run evaluated elsewhere, with identity checks against local problems
 
 Harbor jobs are converted into the same outputs layout (one outputs folder per attempt). Nothing here grades: evaluation
-is always collection.py evaluate, i.e. the problem's evaluator image. See specs/execution-interoperability.md.
+is always collection.py evaluate, i.e. the problem's evaluator image. See examples/interop/README.md.
 """
 import json
 import re

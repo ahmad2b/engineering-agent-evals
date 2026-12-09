@@ -1,8 +1,8 @@
 # Run records (Harbor jobs)
 
-Each folder is a Harbor job: `result.json` (timing, tokens, exceptions), `agent/` (trajectory and Codex session log), `artifacts/` (deliverables), `verifier/result.json` (requirements, measurements, verdicts). Records contain absolute local paths; strip them before publishing. FE solver scratch files are not kept: re-grade to regenerate them.
+Each folder is a Harbor job: `result.json` (timing, tokens, exceptions), `agent/` (trajectory and Codex session log), `artifacts/` (deliverables), `verifier/result.json` (requirements, measurements, verdicts). Records contain absolute local paths and model output; see [docs/licensing.md](../docs/licensing.md#evidence-in-this-repository) before reusing or redistributing them. FE solver scratch files are not kept: re-grade to regenerate them.
 
-The six completed Standard-mode trials under `pilot-model-*` are summarised in [GENERATION.md](../GENERATION.md#pilot-result-2026-12-08). Their execution records bind the task and submitted artifacts to the actual images. Pilot launch failures and the provenance-only oracle smoke test are retained as harness evidence.
+The six completed Standard-mode trials under `pilot-model-*` are summarised in [FINDINGS.md](../FINDINGS.md#2026-12-08--problem-variation-and-a-same-harness-model-pilot), with the `g34-*` trials. Their execution records bind the task and submitted artifacts to the actual images. Pilot launch failures and the provenance-only oracle smoke test are retained as harness evidence.
 
 The pilot's shareable session logs omit opaque encrypted reasoning payloads. The retained deliverables match the submission hashes recorded by the verifiers.
 
