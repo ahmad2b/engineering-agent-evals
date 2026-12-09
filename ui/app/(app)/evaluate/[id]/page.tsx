@@ -6,7 +6,7 @@ import { AutoRefresh } from "@/components/action-form";
 import { Callout, SectionTitle } from "@/components/evidence";
 import { CommandLine, ExampleTag, JobLog, JobStages, JobState } from "@/components/workspace-actions";
 import { EvidenceFields, ResultEvidence, reviewLink } from "@/components/workspace-evidence";
-import { evaluatorStatus, findProblem, getEvaluation, jobLog, problemKey } from "@/lib/project";
+import { evaluatorStatus, findProblem, getEvaluation, jobLog, listEvaluations, problemKey, systemOf } from "@/lib/project";
 import { fileHref, fmtDate } from "@/lib/summary";
 import { fileRef, listDirectory } from "@/lib/sources";
 import { resultFromRef } from "@/lib/workspace";
@@ -46,6 +46,8 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
   const log = e.job ? jobLog(e.job.id) : "";
   const problem = findProblem(s.origin === "project" ? `project/${s.problem}` : s.problem);
   const files = workFiles(path.join(e.dir, "work"));
+  const who = systemOf(s);
+  const others = result ? listEvaluations().filter((x) => x.id !== id && x.submission.problem === s.problem && x.submission.origin === s.origin && x.resultRef) : [];
   const identityFailed = !!result && e.job?.status === "finished" && e.job.exit_code === 1;
   return <>
     <AutoRefresh active={running} />
@@ -54,6 +56,11 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
       <span>{presentation(s.problem, {}).title}</span>{s.source === "example" ? <ExampleTag /> : null}
     </h1>
     {s.origin === "library" ? <Link className="text-sm text-muted-foreground hover:text-foreground hover:underline" href={`/problems/${s.problem}?tab=results&a=${encodeURIComponent(e.resultRef ?? "")}`}>See it among this problem’s results</Link> : null}
+    {who.kind === "agent" ? <p className="mt-1 text-sm">
+      Submitted by <span className="font-medium">{who.name}</span>{who.version ? ` ${who.version}` : ""}{who.model ? ` · model ${who.model}` : ""}
+      {who.client && s.reported?.system ? <span className="text-muted-foreground"> · via {who.client}</span> : null}
+      <span className="text-muted-foreground" title="Identity is metadata reported by the agent, not verified"> · as reported</span>
+    </p> : null}
     <p className="mt-1 text-sm text-muted-foreground">
       {s.source === "example" ? <>Example work: control case <span className="font-mono text-xs">{s.example_case}</span>{s.example_truth ? `, ${s.example_truth}` : ""}</> : s.label || "Your work"}
       {" "}· {fmtDate(s.created_utc)}
@@ -76,6 +83,19 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
       <Callout><span className="font-mono text-xs">{e.error.kind}</span>: {e.error.message}</Callout>
       <p className="mt-3 max-w-[75ch] text-sm">{NEXT[e.error.kind ?? ""] ?? "Nothing was graded. See the log below."}</p>
     </> : !running ? <div className="mt-4"><Callout>No result was recorded: the job {e.job?.status ?? "record is missing"}. {e.job?.status === "interrupted" ? "The workspace stopped while it ran. " : ""}See the log, then evaluate again.</Callout></div> : null}
+
+    {others.length ? <>
+      <SectionTitle id="compare" count={others.length}>Compare with another evaluation</SectionTitle>
+      <ul className="grid gap-1 text-sm">
+        {others.slice(0, 12).map((o) => {
+          const w = systemOf(o.submission);
+          const earlier = o.id < id;
+          return <li key={o.id}><Link className={reviewLink} href={`/evaluate/compare?a=${earlier ? o.id : id}&b=${earlier ? id : o.id}`}>
+            {w.kind === "example" ? `Example ${o.submission.example_case}` : w.kind === "agent" ? `${w.name}${w.version ? ` ${w.version}` : ""}` : o.submission.label || "Uploaded work"}
+          </Link> <span className="text-muted-foreground">· {fmtDate(o.submission.created_utc)}</span></li>;
+        })}
+      </ul>
+    </> : null}
 
     {!running && (!result || e.error) && problem ? <p className="mt-4"><Link className={reviewLink} href={`/evaluate/new?problem=${encodeURIComponent(problemKey(problem))}`}>Evaluate again</Link></p> : null}
 

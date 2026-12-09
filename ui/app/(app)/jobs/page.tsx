@@ -7,7 +7,7 @@ import { actionsEnabled } from "@/lib/trust";
 
 export const metadata = { title: "Jobs" };
 
-const KIND: Record<string, string> = { evaluate: "Evaluation", prepare: "Evaluator preparation", "collection-run": "Version evaluation", compare: "Version comparison" };
+const KIND: Record<string, string> = { evaluate: "Evaluation", prepare: "Evaluator preparation", "collection-run": "Version evaluation", compare: "Version comparison", qualify: "Problem qualification" };
 
 export default function JobsPage() {
   const jobs = listJobs();

@@ -1,8 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { COOKIE, allowedHost, refusal, sameSecret } from "@/lib/trust";
+import { COOKIE, allowedHost, mcpRefusal, refusal, sameSecret } from "@/lib/trust";
 
 // Every request passes the trust boundary in lib/trust.ts. Without EVALS_TOKEN (npm run dev, EVALS_CONFIG use) it is a no-op.
 export function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/mcp") {  // agents, not browsers: bearer token instead of the session cookie
+    const reason = mcpRefusal(request.headers);
+    return reason ? NextResponse.json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: reason } }, { status: 401 }) : NextResponse.next();
+  }
   if (!process.env.EVALS_TOKEN) return NextResponse.next();
   const url = request.nextUrl;
   const offered = url.searchParams.get("token");

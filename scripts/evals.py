@@ -14,6 +14,7 @@
 Evaluating any system (any model, framework or runtime; see specs/execution-interoperability.md):
 
   ./evals tasks export <set> <dir>                        task pack: instructions, inputs, environment, deliverables
+  ./evals tasks material <problem dir> <dir>              one problem's statement, inputs and deliverables (JSON)
   ./evals outputs check <set> <outputs>                   what each task delivered (warns; never blocks)
   ./evals evaluate-outputs <set> <outputs> [--run-id ID]  evaluate an outputs folder using its run-meta.json
   ./evals harbor import <job>... --set S --system NAME --version V   Harbor samples -> attempts -> evaluated runs
@@ -321,6 +322,21 @@ def prepare_ui():
         built.write_text(digest)
 
 
+def mcp_token(project: Path) -> str:
+    """The project's MCP bearer token. Persisted (owner-only) so an agent's MCP configuration survives restarts."""
+    path = project / ".evals" / "mcp-token"
+    if path.is_file():
+        value = path.read_text().strip()
+        if value:
+            return value
+    path.parent.mkdir(parents=True, exist_ok=True)
+    value = secrets.token_urlsafe(32)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(value + "\n")
+    return value
+
+
 def cmd_start(args):
     rows = checks()
     missing = [r for r in rows if not r["ok"] and r["needed_for"] in ("everything", "the workspace")]
@@ -337,7 +353,8 @@ def cmd_start(args):
     token = secrets.token_urlsafe(32)
     url = f"http://127.0.0.1:{port}/?token={token}"
     env = {**os.environ, "EVALS_ROOT": str(ROOT), "EVALS_PROJECT": str(project), "EVALS_TOKEN": token,
-           "EVALS_PORT": str(port), "EVALS_PYTHON": sys.executable, "NEXT_TELEMETRY_DISABLED": "1"}
+           "EVALS_PORT": str(port), "EVALS_PYTHON": sys.executable, "NEXT_TELEMETRY_DISABLED": "1",
+           "EVALS_MCP_TOKEN": mcp_token(project)}
     env.pop("EVALS_CONFIG", None) if not args.config else env.update(EVALS_CONFIG=str(Path(args.config).resolve()))
     server = subprocess.Popen(["npx", "--no-install", "next", "start", "-H", "127.0.0.1", "-p", str(port)], cwd=UI, env=env,
                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
@@ -349,8 +366,8 @@ def cmd_start(args):
             if s.connect_ex(("127.0.0.1", port)) == 0:
                 break
         time.sleep(0.2)
-    print(f"\nWorkspace: {url}\nProject:   {project}\n\nThe link carries this session's key; keep it private. Press Ctrl+C to stop.",
-          flush=True)
+    print(f"\nWorkspace: {url}\nProject:   {project}\nAgents:    MCP at http://127.0.0.1:{port}/mcp (setup on the workspace's Connect page)"
+          f"\n\nThe link carries this session's key; keep it private. Press Ctrl+C to stop.", flush=True)
     if not args.no_open:
         webbrowser.open(url)
     try:
@@ -369,8 +386,11 @@ def cmd_interop(argv):
     import interop  # noqa: E402
     parser = argparse.ArgumentParser(prog="evals")
     sub = parser.add_subparsers(dest="group", required=True)
-    t = sub.add_parser("tasks").add_subparsers(dest="action", required=True).add_parser("export")
+    ts = sub.add_parser("tasks").add_subparsers(dest="action", required=True)
+    t = ts.add_parser("export")
     t.add_argument("set"); t.add_argument("dir", type=Path)
+    tm = ts.add_parser("material")
+    tm.add_argument("problem", type=Path); tm.add_argument("dir", type=Path)
     o = sub.add_parser("outputs").add_subparsers(dest="action", required=True).add_parser("check")
     o.add_argument("set"); o.add_argument("outputs", type=Path); o.add_argument("--json", action="store_true")
     e = sub.add_parser("evaluate-outputs")
@@ -390,7 +410,9 @@ def cmd_interop(argv):
     project = project_dir()
     resolve = lambda v: interop.resolve_set(v, project)  # noqa: E731
     try:
-        if args.group == "tasks":
+        if args.group == "tasks" and args.action == "material":
+            print(json.dumps(interop.problem_material(args.problem, args.dir), indent=2))
+        elif args.group == "tasks":
             print(f"task pack -> {interop.export_tasks(resolve(args.set), args.dir)}")
         elif args.group == "outputs":
             report = interop.check_outputs(resolve(args.set), args.outputs)

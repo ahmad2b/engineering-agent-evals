@@ -37,6 +37,7 @@ Two JSON files connect a problem, its grader and every consumer (reports, the UI
 
   Some requirements are judged by logic that isn't a single number (e.g. "all deliverables present"). Those have no `limit`, and their statement is authoritative.
 - `measurable` (optional, default true): `false` marks a requirement the grader can't judge by design (it's always `unmeasured`). It's exempt from control coverage.
+- `basis` (optional): why the requirement and its limit are right, `{"type": "source-document" | "standard" | "calculation" | "expert" | "assumption", "source": "<where it comes from>", "note": "<optional>"}`. `assumption` marks a limit that has no independent ground truth yet; reviewers and reports should treat it as such. Problems without `basis` remain valid.
 - `depends_on`: requirement ids. If any isn't `pass`, this requirement is `unmeasured`, never `fail`.
 
 ## result.json

@@ -4,8 +4,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 
 // The homepage is an introduction, not a working screen: full width, a plain header, direct links into the workspace.
 const LINKS = [
+  { href: "/systems", label: "Systems" },
   { href: "/problems", label: "Problems" },
   { href: "/evaluate", label: "Evaluations" },
+  { href: "/connect", label: "Connect" },
   { href: "/workspace", label: "Collections" },
   { href: "/guide", label: "Guide" },
 ];
@@ -24,7 +26,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <div className="hidden sm:block"><TooltipProvider delay={300}><ThemeSwitch compact={false} /></TooltipProvider></div>
-            <Link href="/problems" className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground hover:bg-primary/90">Open workspace</Link>
+            <Link href="/systems" className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground hover:bg-primary/90">Open workspace</Link>
           </div>
         </div>
       </header>

@@ -11,7 +11,7 @@ import { workspaceHref } from "@/lib/workspace";
 
 export const metadata = { title: "Job" };
 
-const KIND: Record<string, string> = { evaluate: "Evaluation", prepare: "Evaluator preparation", "collection-run": "Version evaluation", compare: "Version comparison" };
+const KIND: Record<string, string> = { evaluate: "Evaluation", prepare: "Evaluator preparation", "collection-run": "Version evaluation", compare: "Version comparison", qualify: "Problem qualification" };
 
 export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -29,7 +29,8 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const next = o.evaluation ? { href: `/evaluate/${o.evaluation}`, label: "Open the evaluation" }
     : job.kind === "collection-run" && o.collection && o.run ? { href: workspaceHref({ collection: o.collection, run: o.run }, "/run"), label: "Open the version’s results" }
       : job.kind === "compare" && o.collection && comparisonRef ? { href: workspaceHref({ collection: o.collection, baseline: runId(baseline), candidate: runId(candidate), artifact: comparisonRef }, "/compare"), label: "Open the comparison" }
-        : job.kind === "prepare" && o.problem ? { href: `/evaluate/new?problem=${encodeURIComponent(o.problem)}`, label: "Evaluate work for this problem" } : null;
+        : job.kind === "prepare" && o.problem ? { href: `/evaluate/new?problem=${encodeURIComponent(o.problem)}`, label: "Evaluate work for this problem" }
+          : job.kind === "qualify" && o.problem ? { href: `/author/${o.problem.replace(/^project\//, "")}`, label: "Back to the problem" } : null;
   const problem = job.kind === "prepare" && o.problem ? findProblem(o.problem) : null;
   const preparedNow = running && problem ? (await evaluatorStatus(problem)).prepared : undefined;
   return <>

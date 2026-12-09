@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
 
 export const actionButton = "inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50";
 
-export function ActionForm({ action, submit, note, children, className, compact }: {
-  action: string; submit: string; note?: string; children?: React.ReactNode; className?: string; compact?: boolean;
+export function ActionForm({ action, submit, note, children, className, compact, busyLabel }: {
+  action: string; submit: string; note?: string; children?: React.ReactNode; className?: string; compact?: boolean; busyLabel?: string;
 }) {
   const router = useRouter();
   const [error, setError] = useState("");
@@ -46,7 +46,7 @@ export function ActionForm({ action, submit, note, children, className, compact 
     <form onSubmit={onSubmit} className={className}>
       {children}
       <div className={compact ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "mt-4 flex flex-wrap items-center gap-3"}>
-        <button type="submit" className={actionButton} disabled={busy}>{busy ? "Starting…" : submit}</button>
+        <button type="submit" className={actionButton} disabled={busy}>{busy ? busyLabel ?? "Starting…" : submit}</button>
         {note ? <span className="text-xs text-muted-foreground">{note}</span> : null}
       </div>
       {error ? <p role="alert" className="mt-3 rounded-md border px-3 py-2 text-sm">{error}</p> : null}

@@ -75,6 +75,19 @@ class Interop(unittest.TestCase):
             interop.export_tasks(self.manifest(), pack)
 
     # T2
+    def test_problem_material_is_the_statement_inputs_and_deliverables_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m = interop.problem_material(FILTER, Path(tmp) / "material")
+            self.assertEqual(m["instruction"], (FILTER / "instruction.md").read_text())  # never rewritten
+            self.assertEqual(m["deliverables"], ["design/", "sim/", "report/"])
+            self.assertEqual([i["statement_location"] for i in m["inputs"]], ["/opt/filter/opamp.lib"])
+            self.assertTrue(Path(m["inputs"][0]["file"]).is_file())
+            self.assertEqual(m["suggested_tools"], [])
+            shipped = {f.name for f in (Path(tmp) / "material").rglob("*") if f.is_file()}
+            self.assertFalse(shipped & HIDDEN, shipped & HIDDEN)
+            with self.assertRaises(FileExistsError):  # never writes into an existing folder
+                interop.problem_material(FILTER, Path(tmp) / "material")
+
     def test_run_meta_is_minimal_and_validated(self):
         good = {"contract": "engineering-evals/run-meta@1", "system": {"name": "designer", "version": "1.5"},
                 "conditions": {"model": "m"}, "attempt": "1"}

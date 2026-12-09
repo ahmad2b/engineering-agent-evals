@@ -3,7 +3,7 @@ import { ArrowRight, FlaskConical, LibraryBig } from "lucide-react";
 import { OriginTag, PageHeader } from "@/components/labels";
 import { JobLink, ReadOnlyNote } from "@/components/workspace-actions";
 import { buttonVariants } from "@/components/ui/button";
-import { activeJob, listEvaluations } from "@/lib/project";
+import { activeJob, listEvaluations, systemOf } from "@/lib/project";
 import { presentation } from "@/lib/presentation";
 import { gateCounts, qualificationOf } from "@/lib/results";
 import { fmtDate } from "@/lib/summary";
@@ -58,7 +58,7 @@ export default function EvaluatePage() {
                     </Link>
                   </td>
                   <td className="px-4 py-3"><div className="flex flex-wrap items-center gap-2"><OriginTag origin={example ? "example" : "own"} />
-                    <span>{example ? "Prepared design" : e.submission.label || "Uploaded work"}</span></div>
+                    <span>{example ? "Prepared design" : systemOf(e.submission).kind === "agent" ? `${systemOf(e.submission).name}${systemOf(e.submission).version ? ` ${systemOf(e.submission).version}` : ""}` : e.submission.label || "Uploaded work"}</span></div>
                     {e.inputs ? <div className="mt-0.5 text-xs text-muted-foreground">Own inputs · {e.submission.inputs_source}</div> : null}</td>
                   <td className="px-4 py-3"><Outcome e={e} /></td>
                   <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{fmtDate(e.submission.created_utc)}</td>

@@ -113,6 +113,33 @@ def export_tasks(manifest: Path, dest: Path):
     return dest / "tasks.json"
 
 
+def problem_material(problem: Path, dest: Path):
+    """One problem's task material for an agent that works in its own environment: the statement as written, the input
+    files (copied to dest/inputs) with the locations the statement assumes, and the deliverables relative to the
+    submitted folder. Never tests/, solution/ or controls/. Suggested tools are listed only if the problem declares them."""
+    problem = problem.resolve()
+    toml = tomllib.loads((problem / "task.toml").read_text())
+    workdir = toml.get("environment", {}).get("workdir", "/")
+    environment = problem / "environment"
+    dest.mkdir(parents=True)  # refuses an existing directory
+    inputs = []
+    for src, place in _placements(environment, workdir):
+        target = dest / "inputs" / src
+        target.parent.mkdir(parents=True, exist_ok=True)
+        (shutil.copytree if (environment / src).is_dir() else shutil.copyfile)(environment / src, target)
+        inputs.append({"file": str(target), "statement_location": place})
+    meta = toml.get("metadata", {})
+    return {
+        "problem": problem.name, "problem_identity_sha256": _identity_digest(problem),
+        "instruction": (problem / "instruction.md").read_text(),
+        "statement_workdir": workdir,
+        "inputs": inputs,
+        "deliverables": _deliverables(problem, workdir),
+        "suggested_tools": [str(t) for t in meta.get("suggested_tools", [])],
+        "timeout_sec": toml.get("agent", {}).get("timeout_sec"),
+    }
+
+
 # ---------- outputs ----------
 
 def read_run_meta(path: Path):

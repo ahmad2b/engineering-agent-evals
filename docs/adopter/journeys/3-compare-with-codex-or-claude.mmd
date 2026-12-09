@@ -1,0 +1,53 @@
+graph LR
+  subgraph A["1 FIX THE YARDSTICK"]
+    direction TB
+    A1["one collection for every system:<br/>starter, demo, model-upgrade or yours"]:::detail
+    A2["same problems, evaluators<br/>and instances for all sides"]:::detail
+    A1 ~~~ A2
+  end
+  subgraph B["2 RUN YOUR AGENT"]
+    direction TB
+    B1["run-meta: system vector-agent,<br/>version 1.4"]:::detail
+    B2["conditions: model, framework,<br/>prompt, anything you vary"]:::detail
+    B3["3+ attempts, unique attempt ids:<br/>one attempt is an anecdote"]:::detail
+    B1 ~~~ B2 ~~~ B3
+  end
+  subgraph C["3 GET REFERENCE RUNS: pick one"]
+    direction TB
+    C1["a) shipped Codex runs with work<br/>./evals runs reevaluate<br/>no model calls"]:::cmd
+    C2["b) Codex CLI on the same pack<br/>examples/interop/codex_cli_executor.py<br/>needs a Codex login; paid"]:::cmd
+    C3["c) Harbor: harbor run -a codex<br/>or -a claude-code on a dataset<br/>folder of task symlinks"]:::cmd
+    C4["then ./evals harbor import<br/>--system --version --condition"]:::cmd
+    C1 ~~~ C2 ~~~ C3 ~~~ C4
+  end
+  subgraph D["4 EVALUATE EVERYTHING HERE"]
+    direction TB
+    D1["same machine, same evaluator images:<br/>verifier runtimes match"]:::detail
+    D2["work retained per run,<br/>re-evaluation needs no agent"]:::detail
+    D1 ~~~ D2
+  end
+  subgraph E["5 COMPARE"]
+    direction TB
+    E1["Versions page, or<br/>./evals compare-versions<br/>--a runs --b runs"]:::cmd
+    E2["like for like or not comparable:<br/>problem, evaluator, entry,<br/>instance, verifier runtime"]:::detail
+    E3["different agents are valid;<br/>differing conditions shown,<br/>never blocking"]:::detail
+    E1 ~~~ E2 ~~~ E3
+  end
+  subgraph F["6 READ THE DIFFERENCE"]
+    direction TB
+    F1["per requirement: k of n<br/>attempts passed, each side"]:::detail
+    F2["improved or regressed in every<br/>attempt, partly, variable, unchanged"]:::detail
+    F3["objectives as values, e.g.<br/>stiffness per volume 0.017 to 0.051"]:::detail
+    F4["open the evidence behind a change,<br/>down to the FE measurement;<br/>no significance claimed"]:::detail
+    F1 ~~~ F2 ~~~ F3 ~~~ F4
+  end
+  A ==> B ==> C ==> D ==> E ==> F
+
+  classDef detail fill:#f8fafc,stroke:#94a3b8,color:#0f172a
+  classDef cmd fill:#0f172a,stroke:#0f172a,color:#f8fafc,font-family:monospace
+  style A fill:#eef2ff,stroke:#4338ca,stroke-width:2px
+  style B fill:#ecfdf5,stroke:#047857,stroke-width:2px
+  style C fill:#ecfdf5,stroke:#047857,stroke-width:2px
+  style D fill:#fff7ed,stroke:#c2410c,stroke-width:2px
+  style E fill:#f5f3ff,stroke:#6d28d9,stroke-width:2px
+  style F fill:#f5f3ff,stroke:#6d28d9,stroke-width:2px

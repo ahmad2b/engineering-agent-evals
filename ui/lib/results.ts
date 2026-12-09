@@ -5,7 +5,7 @@ import { execFile } from "node:child_process";
 import { cache } from "react";
 import path from "node:path";
 import { allGradings, type GraderRecord } from "./repo";
-import { listEvaluations, PYTHON } from "./project";
+import { listEvaluations, PYTHON, systemOf } from "./project";
 import { fileRef, ROOT, safePath, sources } from "./sources";
 import { trialHref } from "./summary";
 import { collectionRuns, entryResult, loadCollection, resultFromRef, workspaceHref } from "./workspace";
@@ -67,9 +67,11 @@ export const allResults = cache((): ResultItem[] => {
     const record = resultFromRef(e.resultRef!);
     if (!record) continue;
     const example = e.submission.source === "example";
-    items.push({ problem, id: e.resultRef!, origin: example ? "example" : "own", source: example ? "Example evaluation" : "Your evaluation",
-      system: example ? `Control case ${e.submission.example_case}` : e.submission.label || "Your work", date: e.submission.created_utc,
-      record, href: `/evaluate/${e.id}` });
+    const who = systemOf(e.submission);
+    items.push({ problem, id: e.resultRef!, origin: example ? "example" : "own", source: example ? "Example evaluation" : who.kind === "agent" ? "Submitted by an agent" : "Your evaluation",
+      system: example ? `Control case ${e.submission.example_case}` : who.kind === "agent" ? who.name : e.submission.label || "Your work",
+      version: who.kind === "agent" ? who.version : undefined, date: e.submission.created_utc,
+      record, href: `/evaluate/${e.id}`, ...(e.submission.label && who.kind === "agent" ? { note: e.submission.label } : {}) });
   }
   const order: Record<Origin, number> = { own: 0, example: 1, historical: 2 };
   return items.sort((a, b) => order[a.origin] - order[b.origin] || (b.date ?? "").localeCompare(a.date ?? ""));

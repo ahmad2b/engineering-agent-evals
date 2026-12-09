@@ -2,13 +2,30 @@
 
 ## Try it
 
-With Python 3.12+, Node.js 20.19+ and (for evaluations) Docker:
+An evaluation and feedback loop for engineering AI systems. Your agent solves real engineering problems in its own environment. An independent evaluator checks the files it delivers, requirement by requirement, with engineering tools. You compare evaluations as your system changes.
 
-```sh
-./evals start
-```
+Requirements: Python 3.12+, Node.js 20.19+ and Docker (for the evaluator).
 
-This opens the local workspace: browse the problem library and example results, evaluate example work or your own, create collections, compare versions, and add your own problems. Everything you create goes in your project directory (`~/engineering-evals` by default), never in this checkout. `./evals doctor` checks prerequisites; `./evals --help` lists the same operations for terminals, scripts and coding agents.
+1. **Start the workspace:**
+
+   ```sh
+   ./evals start
+   ```
+
+   It opens in your browser. Everything you create goes in your project directory (`~/engineering-evals` by default), never in this checkout. `./evals doctor` checks prerequisites.
+2. **Connect your agent.** Open **Connect an agent** in the workspace and run the line for your agent (Codex, Claude Code or any MCP client). The connection uses MCP over Streamable HTTP on this machine, with a bearer token that persists across restarts.
+3. **Ask your agent to solve a problem**, for example: *"Use the engineering-evals MCP server: take cantilever-beam-sizing-verified, solve it in a new folder under ~/evals-work and submit it."* It reads the statement and inputs, works with its own tools, and submits the folder. It gets a receipt, not the verdict.
+4. **Review the result** under **Systems**: every requirement, with its measurements and evidence. Change your system, evaluate again, and **compare** the two evaluations.
+5. **Bring your own problems.** Copy `skills/engineering-eval-problem` into your agent's skills folder and ask it to turn your brief into a problem. It writes the requirements with their basis, the grader, trusted references and negative controls, then validates and qualifies them and reports its assumptions. Solve it in a separate session. You can also create problems by hand in the workspace.
+
+Results are retrieved through MCP only when you ask your agent to (`get_result`, `compare`). How you use them to improve your system is up to you.
+
+**Current limits:**
+- Only agents on the same machine can connect. For an agent running elsewhere, upload its files on a problem's Evaluate page.
+- The evaluator is independent of the agent, but on a local install the grader files are readable by an agent that goes looking. Keep solving sessions outside the project folder.
+- Client names and versions are reported by the agent, not verified.
+
+`./evals --help` lists the same operations for terminals, scripts and CI.
 
 ## The idea
 

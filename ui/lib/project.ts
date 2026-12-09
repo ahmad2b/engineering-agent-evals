@@ -139,7 +139,7 @@ export function qualificationSummary(record: ControlRecord | null) {
 
 // ---------- jobs ----------
 
-export type JobKind = "evaluate" | "prepare" | "collection-run" | "compare";
+export type JobKind = "evaluate" | "prepare" | "collection-run" | "compare" | "qualify";
 export type Job = {
   id: string;
   kind: JobKind;
@@ -275,7 +275,22 @@ export type Submission = {
   inputs_source?: string;
   created_utc: string;
   job: string;
+  /** How the work arrived: the workspace form (default) or an agent through MCP. */
+  channel?: "workspace" | "mcp";
+  /** Identity metadata as reported, never verified: the MCP client's own name and version, and any label the agent passed. */
+  reported?: { client?: { name: string; version?: string }; system?: string; version?: string; model?: string };
 };
+
+/** Who produced a submission, from metadata as reported (never verified). The explicit system label wins over the MCP
+ * client's self-reported name; prepared examples and plain uploads are their own groups. */
+export function systemOf(s: Submission): { key: string; name: string; version?: string; model?: string; client?: string; kind: "agent" | "upload" | "example" } {
+  if (s.source === "example") return { key: "example", name: "Prepared examples", kind: "example" };
+  const r = s.reported;
+  const client = r?.client ? `${r.client.name}${r.client.version ? ` ${r.client.version}` : ""}` : undefined;
+  if (r?.system) return { key: `system:${r.system}`, name: r.system, version: r.version, model: r.model, client, kind: "agent" };
+  if (r?.client) return { key: `client:${r.client.name}`, name: r.client.name, version: r.version ?? r.client.version, model: r.model, client, kind: "agent" };
+  return { key: "upload", name: "Uploaded in the workspace", kind: "upload" };
+}
 
 export const evaluationsDir = () => path.join(PROJECT!, "evaluations");
 

@@ -87,8 +87,8 @@ export default function Overview() {
           so you can decide what to release and see whether a new version of your system is better or only different.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/problems" className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">Explore the problems</Link>
-          <Link href="/evaluate" className="inline-flex h-9 items-center rounded-md border px-4 text-sm font-medium hover:bg-muted">Evaluate work</Link>
+          <Link href="/connect" className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">Connect your agent</Link>
+          <Link href="/problems" className="inline-flex h-9 items-center rounded-md border px-4 text-sm font-medium hover:bg-muted">Explore the problems</Link>
         </div>
       </section>
 

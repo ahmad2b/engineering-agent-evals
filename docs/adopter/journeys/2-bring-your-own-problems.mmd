@@ -1,0 +1,62 @@
+graph LR
+  subgraph A["1 SCAFFOLD"]
+    direction TB
+    A1["./evals new-problem name"]:::cmd
+    A2["a complete working template:<br/>brief, environment, verifier,<br/>solution, controls"]:::detail
+    A3["lives in your project,<br/>private, outside the checkout"]:::detail
+    A1 ~~~ A2 ~~~ A3
+  end
+  subgraph B["2 STATE THE TASK"]
+    direction TB
+    B1["instruction.md: brief, units,<br/>filenames, schemas, tolerances"]:::detail
+    B2["task.toml: family, version,<br/>deliverables, workdir, resources"]:::detail
+    B3["environment/Dockerfile:<br/>the tools your engineers use"]:::detail
+    B1 ~~~ B2 ~~~ B3
+  end
+  subgraph C["3 BUILD THE INSTRUMENT"]
+    direction TB
+    C1["requirements.json: gate, reporting,<br/>process, objective, depends_on, limits"]:::detail
+    C2["grade.py with evalkit:<br/>measure, then one verdict each;<br/>broken instrument = unmeasured"]:::detail
+    C3["tests/Dockerfile: workspace and<br/>/logs as the default user<br/>(checked by preflight)"]:::detail
+    C4["optional instance.json:<br/>one type, many parameterised<br/>variants (loads, materials)"]:::detail
+    C1 ~~~ C2 ~~~ C3 ~~~ C4
+  end
+  subgraph D["4 CALIBRATE"]
+    direction TB
+    D1["controls: a valid design,<br/>an awkward-but-valid one,<br/>a known failure per requirement"]:::detail
+    D2["./evals lint problem"]:::cmd
+    D3["./evals qualify problem<br/>controls/results.json per instance"]:::cmd
+    D4["./evals card: what it checks,<br/>how far it was tested"]:::cmd
+    D1 ~~~ D2 ~~~ D3 ~~~ D4
+  end
+  subgraph E["5 COLLECT"]
+    direction TB
+    E1["./evals new-collection 'Vector suite'<br/>--problem yours --problem library"]:::cmd
+    E2["your tags: discipline, risk,<br/>customer, release stage"]:::detail
+    E1 ~~~ E2
+  end
+  subgraph F["6 EVALUATE: same as flow 1"]
+    direction TB
+    F1["tasks export, your agent,<br/>evaluate-outputs, workspace"]:::detail
+    F2["your problems and ours,<br/>one run, one overview"]:::detail
+    F1 ~~~ F2
+  end
+  subgraph G["ALTERNATIVE: you already have trusted checks"]
+    direction TB
+    G1["your verifier writes result@1<br/>with a verification block"]:::detail
+    G2["by, environment,<br/>independent_of_system, qualification"]:::detail
+    G3["workspace shows provenance<br/>beside our evaluator's record,<br/>never ranked"]:::detail
+    G1 ~~~ G2 ~~~ G3
+  end
+  A ==> B ==> C ==> D ==> E ==> F
+  B -.-> G -.-> F
+
+  classDef detail fill:#f8fafc,stroke:#94a3b8,color:#0f172a
+  classDef cmd fill:#0f172a,stroke:#0f172a,color:#f8fafc,font-family:monospace
+  style A fill:#eef2ff,stroke:#4338ca,stroke-width:2px
+  style B fill:#eef2ff,stroke:#4338ca,stroke-width:2px
+  style C fill:#fff7ed,stroke:#c2410c,stroke-width:2px
+  style D fill:#fff7ed,stroke:#c2410c,stroke-width:2px
+  style E fill:#ecfdf5,stroke:#047857,stroke-width:2px
+  style F fill:#f5f3ff,stroke:#6d28d9,stroke-width:2px
+  style G fill:#fefce8,stroke:#a16207,stroke-width:2px,stroke-dasharray:6 4

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { KindTag, PageHeader, Tag } from "@/components/labels";
 import { buttonVariants } from "@/components/ui/button";
-import { catalogue, problemKey, qualificationText, type CatalogProblem } from "@/lib/project";
+import { catalogue, qualificationText, type CatalogProblem } from "@/lib/project";
+import { actionsEnabled } from "@/lib/trust";
 import { presentation } from "@/lib/presentation";
 import { allResults } from "@/lib/results";
 import { PROJECT } from "@/lib/sources";
@@ -10,7 +11,7 @@ import { PROJECT } from "@/lib/sources";
 export const metadata = { title: "Problems" };
 
 function problemHref(p: CatalogProblem) {
-  return p.origin === "library" ? `/problems/${p.name}` : `/evaluate/new?problem=${encodeURIComponent(problemKey(p))}`;
+  return p.origin === "library" ? `/problems/${p.name}` : `/author/${p.name}`;
 }
 
 function Row({ p, results }: { p: CatalogProblem; results: number }) {
@@ -50,7 +51,7 @@ export default function LibraryPage() {
   }
   return (
     <>
-      <PageHeader title="Problems" actions={<Link href="/evaluate" className={buttonVariants({ variant: "outline" })}>Evaluate work</Link>}>
+      <PageHeader title="Problems" actions={<>{actionsEnabled() ? <Link href="/problems/new" className={buttonVariants({ variant: "outline" })}>New problem</Link> : null}<Link href="/evaluate" className={buttonVariants({ variant: "outline" })}>Evaluate work</Link></>}>
         Engineering tasks with an independent evaluator. Each states what must be produced, what is checked and how far its evaluator has been tested.
         Open one to read the task, its requirements, recorded results and how its evaluator was qualified.
       </PageHeader>
@@ -74,7 +75,7 @@ export default function LibraryPage() {
         {mine.length ? <ul className="rounded-md border">{mine.map((p) => <Row key={p.name} p={p} results={count(p.name)} />)}</ul> : (
           <div className="rounded-md border border-dashed px-4 py-5 text-sm">
             <p>When these problems do not cover your engineering, add your own. It is evaluated, qualified and compared exactly like these.</p>
-            <Link href="/extend" className="mt-2 inline-flex items-center gap-1 font-medium hover:underline">How to add a problem <ArrowRight className="size-3.5" aria-hidden="true" /></Link>
+            <Link href={actionsEnabled() ? "/problems/new" : "/extend"} className="mt-2 inline-flex items-center gap-1 font-medium hover:underline">{actionsEnabled() ? "Create a problem" : "How to add a problem"} <ArrowRight className="size-3.5" aria-hidden="true" /></Link>
             {PROJECT ? <p className="mt-2 text-xs text-muted-foreground">Problems placed in <code className="font-mono">{PROJECT}/problems/</code> appear here.</p> : null}
           </div>
         )}

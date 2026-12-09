@@ -1,0 +1,59 @@
+graph LR
+  subgraph A["1 START: one command"]
+    direction TB
+    A1["./evals start<br/>in the foundation checkout"]:::cmd
+    A2["doctor checks Python 3.12,<br/>Docker + Buildx, Node (first build)"]:::detail
+    A3["creates your project<br/>~/engineering-evals (private)"]:::detail
+    A4["opens the workspace<br/>on a private local link"]:::detail
+    A1 ~~~ A2 ~~~ A3 ~~~ A4
+  end
+  subgraph B["2 CHOOSE PROBLEMS"]
+    direction TB
+    B1["starter collection<br/>beam sizing, release decisions,<br/>anti-alias filter"]:::detail
+    B2["demo sets<br/>bridge design, model upgrade"]:::detail
+    B3["problem cards: requirements,<br/>instruments, qualification"]:::detail
+    B4["or ./evals new-collection<br/>from the library"]:::cmd
+    B1 ~~~ B2 ~~~ B3 ~~~ B4
+  end
+  subgraph C["3 EXPORT TASKS"]
+    direction TB
+    C1["./evals tasks export starter pack/"]:::cmd
+    C2["pack/tasks.json, per task:<br/>instruction, inputs + place_at"]:::detail
+    C3["environment: Dockerfile + workdir<br/>the toolchain, never the grader"]:::detail
+    C4["deliverables, timeout_sec"]:::detail
+    C1 ~~~ C2 ~~~ C3 ~~~ C4
+  end
+  subgraph D["4 RUN YOUR AGENT: your side"]
+    direction TB
+    D1["wrap: read tasks.json, run agent,<br/>copy outputs (~50 lines,<br/>scripted_executor.py)"]:::detail
+    D2["inside the task's environment:<br/>env image + agent layer,<br/>zero-cost preflight before model calls"]:::detail
+    D3["or Harbor: harbor run, then<br/>./evals harbor import"]:::cmd
+    D4["write outputs/run-meta.json<br/>system, version, conditions, attempt"]:::detail
+    D1 ~~~ D2 ~~~ D3 ~~~ D4
+  end
+  subgraph E["5 EVALUATE: our side"]
+    direction TB
+    E1["./evals outputs check starter outputs/<br/>warns on missing files, never blocks"]:::cmd
+    E2["./evals evaluate-outputs starter outputs/"]:::cmd
+    E3["evaluator image per problem, cached;<br/>preflight; isolated container per task"]:::detail
+    E4["run saved under records/<br/>system/version/run, work retained"]:::detail
+    E1 ~~~ E2 ~~~ E3 ~~~ E4
+  end
+  subgraph F["6 SEE HOW IT PERFORMED"]
+    direction TB
+    F1["run overview: all pass / failed /<br/>unmeasured or no output, by tag"]:::detail
+    F2["what failed: value vs limit,<br/>instrument, link to evidence"]:::detail
+    F3["objectives: measured values<br/>against the problem's reference"]:::detail
+    F4["each result: verdicts, readings,<br/>qualification, submitted work"]:::detail
+    F1 ~~~ F2 ~~~ F3 ~~~ F4
+  end
+  A ==> B ==> C ==> D ==> E ==> F
+
+  classDef detail fill:#f8fafc,stroke:#94a3b8,color:#0f172a
+  classDef cmd fill:#0f172a,stroke:#0f172a,color:#f8fafc,font-family:monospace
+  style A fill:#eef2ff,stroke:#4338ca,stroke-width:2px
+  style B fill:#eef2ff,stroke:#4338ca,stroke-width:2px
+  style C fill:#eef2ff,stroke:#4338ca,stroke-width:2px
+  style D fill:#ecfdf5,stroke:#047857,stroke-width:2px
+  style E fill:#fff7ed,stroke:#c2410c,stroke-width:2px
+  style F fill:#f5f3ff,stroke:#6d28d9,stroke-width:2px

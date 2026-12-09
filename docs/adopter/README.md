@@ -62,6 +62,7 @@ Two shipped collections show this with recorded runs:
 
 ## Choose your workflow
 
+- [Adopter journeys](journeys/README.md): your agent on our problems, your own problems, and comparison with Codex or Claude, each with a diagram.
 - [Command-line walkthrough](mvp-walkthrough.md) takes a team through the same journeys from a terminal, with expected results and acceptance checks.
 - [Evaluate any system](../../examples/interop/README.md): task packs out, outputs back, from Harbor or any runtime, with portable run records.
 - [Development and CI](development.md) covers collections, baseline outputs, comparison and review.

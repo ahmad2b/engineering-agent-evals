@@ -1,21 +1,43 @@
 {
   "contract": "engineering-evals/requirements@1",
-  "problem": {"name": "problem", "version": "1"},
+  "problem": {
+    "name": "problem",
+    "version": "1"
+  },
   "requirements": [
     {
       "id": "dimensions_format",
       "kind": "reporting",
       "origin": "original",
-      "statement": "dimensions.txt contains the thickness in the specified whole-millimetre format."
+      "statement": "dimensions.txt contains the thickness in the specified whole-millimetre format.",
+      "basis": {
+        "type": "source-document",
+        "source": "instruction.md: the requested file format"
+      }
     },
     {
       "id": "mass_limit",
       "kind": "gate",
       "origin": "original",
       "statement": "The blank mass calculated from the submitted thickness and trusted sheet data is at most 27 g.",
-      "depends_on": ["dimensions_format"],
-      "limit": {"op": "<=", "quantity": "mass", "value": 27, "unit": "g"}
+      "depends_on": [
+        "dimensions_format"
+      ],
+      "limit": {
+        "op": "<=",
+        "quantity": "mass",
+        "value": 27,
+        "unit": "g"
+      },
+      "basis": {
+        "type": "calculation",
+        "source": "mass = 100 mm x 100 mm x thickness x 2700 kg/m3; the 27 g limit is stated in the instruction"
+      }
     }
   ],
-  "not_measured": ["strength", "manufacturing tolerances", "manufacturability"]
+  "not_measured": [
+    "strength",
+    "manufacturing tolerances",
+    "manufacturability"
+  ]
 }

@@ -18,6 +18,9 @@ source_license = "See the foundation's licence and notices for this template"
 known_limits = "Uniform ideal sheet and nominal density. Strength, tolerances and manufacturability are outside the task."
 # Paths relative to the submitted work, including files checked for absence.
 deliverables = ["dimensions.txt"]
+# Optional. Software an agent might find useful, shown as a suggestion only. The instruction states outcomes,
+# inputs and deliverables; the solving agent chooses its own tools and environment.
+suggested_tools = []
 
 [agent]
 timeout_sec = 120.0

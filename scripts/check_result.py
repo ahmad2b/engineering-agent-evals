@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 KINDS = {"gate", "reporting", "process", "objective"}
 OPS = {"<=", ">=", "<", ">", "between", "within"}
+BASIS_TYPES = {"source-document", "standard", "calculation", "expert", "assumption"}
 REF_KINDS = {"analytical", "numerical", "rule", "tool-reproduction", "expert"}
 
 
@@ -22,6 +23,10 @@ def check_requirements(reqs, errs, where):
                 errs.append(f"{where}: requirement missing '{k}': {r.get('id')}")
         if r.get("kind") not in KINDS:
             errs.append(f"{where}: {r.get('id')} kind {r.get('kind')!r}")
+        basis = r.get("basis")
+        if basis is not None and not (isinstance(basis, dict) and isinstance(basis.get("source"), str) and basis["source"].strip()
+                                      and basis.get("type") in BASIS_TYPES):
+            errs.append(f"{where}: {r.get('id')} basis needs a type ({', '.join(sorted(BASIS_TYPES))}) and a non-empty source")
         lim = r.get("limit")
         if lim is not None:
             if r.get("kind") == "objective":

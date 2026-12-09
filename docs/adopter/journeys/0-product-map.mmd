@@ -1,0 +1,56 @@
+graph LR
+  subgraph P["1 PROBLEM: a real engineering brief"]
+    direction TB
+    P1["instruction.md + inputs<br/>what to design, units, files"]:::detail
+    P2["environment/Dockerfile<br/>the toolchain the work needs"]:::detail
+    P3["tests/ = the instrument<br/>requirements.json: gate, reporting,<br/>process, objective"]:::detail
+    P4["controls = calibration<br/>known-good and known-bad designs,<br/>qualification record per instance"]:::detail
+    P1 ~~~ P2 ~~~ P3 ~~~ P4
+  end
+  subgraph S["2 YOUR SYSTEM: any agent, any runtime"]
+    direction TB
+    S1["task pack out: task-pack@1<br/>never the evaluator or solutions"]:::detail
+    S2["run-meta.json, declared by you:<br/>system, version, conditions, attempt"]:::detail
+    S3["Harbor, Codex CLI or your own<br/>executor: architecture unchanged"]:::detail
+    S1 ~~~ S2 ~~~ S3
+  end
+  subgraph W["3 WORK: the deliverables"]
+    direction TB
+    W1["outputs/task/work<br/>models, reports, netlists"]:::detail
+    W2["outputs/task/evidence<br/>trajectory, logs, kept apart"]:::detail
+    W3["no work delivered =<br/>no output, never a failed design"]:::detail
+    W1 ~~~ W2 ~~~ W3
+  end
+  subgraph E["4 INDEPENDENT EVALUATOR: re-measures"]
+    direction TB
+    E1["evaluator image = verifier + entry<br/>preflight checks the image first"]:::detail
+    E2["isolated: no network, no capabilities,<br/>CPU, memory and process limits"]:::detail
+    E3["re-runs real instruments<br/>CalculiX FE, KiCad, OpenSCAD,<br/>FreeCAD, Blender"]:::detail
+    E4["never sees how the work was made:<br/>agents, people, products alike"]:::detail
+    E1 ~~~ E2 ~~~ E3 ~~~ E4
+  end
+  subgraph R["5 RESULT: evidence, not a score"]
+    direction TB
+    R1["result@1: verdict per requirement<br/>value, limit, instrument"]:::detail
+    R2["unmeasured is never a pass;<br/>objectives are values, not verdicts"]:::detail
+    R3["qualification: exact instance,<br/>within or outside tested range"]:::detail
+    R4["provenance: who verified,<br/>independence, identities"]:::detail
+    R1 ~~~ R2 ~~~ R3 ~~~ R4
+  end
+  subgraph D["6 DECISIONS: yours"]
+    direction TB
+    D1["workspace: run overview,<br/>failures, objectives, evidence"]:::detail
+    D2["compare-versions: k of n per side,<br/>consistent, partial, variable"]:::detail
+    D3["CI gate: policy.json, exit 0/1/2"]:::detail
+    D4["product: release or hold<br/>a customer's design"]:::detail
+    D1 ~~~ D2 ~~~ D3 ~~~ D4
+  end
+  P ==> S ==> W ==> E ==> R ==> D
+
+  classDef detail fill:#f8fafc,stroke:#94a3b8,color:#0f172a
+  style P fill:#eef2ff,stroke:#4338ca,stroke-width:2px
+  style S fill:#ecfdf5,stroke:#047857,stroke-width:2px
+  style W fill:#ecfdf5,stroke:#047857,stroke-width:2px
+  style E fill:#fff7ed,stroke:#c2410c,stroke-width:2px
+  style R fill:#fff7ed,stroke:#c2410c,stroke-width:2px
+  style D fill:#f5f3ff,stroke:#6d28d9,stroke-width:2px

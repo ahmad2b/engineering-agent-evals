@@ -77,7 +77,8 @@ export default async function NewEvaluation({ searchParams }: { searchParams: Wo
     <p className="mt-2 max-w-[80ch] text-[15px] text-muted-foreground">{presentation(p.name, { description: p.description, keywords: p.keywords }).objective}</p>
     <p className="mt-1 font-mono text-xs text-muted-foreground">{p.name}</p>
     <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-      {p.origin === "library" ? <li><Link className={reviewLink} href={`/problems/${p.name}`}>Problem, requirements and results</Link></li> : null}
+      {p.origin === "library" ? <li><Link className={reviewLink} href={`/problems/${p.name}`}>Problem, requirements and results</Link></li>
+        : <li><Link className={reviewLink} href={`/author/${p.name}`}>Edit this problem</Link></li>}
       {p.links.map((l) => <li key={l.ref}><Link className={reviewLink} href={fileHref(l.ref)}>{l.name}</Link></li>)}
     </ul>
 
