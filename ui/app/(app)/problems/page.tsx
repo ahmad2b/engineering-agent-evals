@@ -112,7 +112,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Work
 
       <p className="mt-6 text-sm text-muted-foreground">
         Earlier versions are kept under{" "}
-        <Link href="/research" className="inline-flex items-center gap-1 underline-offset-4 hover:text-foreground hover:underline">Problem versions <ArrowRight className="size-3" aria-hidden="true" /></Link>
+        <Link href="/research/versions" className="inline-flex items-center gap-1 underline-offset-4 hover:text-foreground hover:underline">Problem versions <ArrowRight className="size-3" aria-hidden="true" /></Link>
       </p>
     </>
   );

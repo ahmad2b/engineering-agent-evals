@@ -57,7 +57,7 @@ export default async function ProblemPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <Link href={catalogued ? "/problems" : "/research"} className="group -ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+      <Link href={catalogued ? "/problems" : "/research/versions"} className="group -ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
         <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
         {catalogued ? "Problems" : "Problem versions"}
       </Link>

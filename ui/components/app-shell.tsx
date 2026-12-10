@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   Cable,
-  BookOpen, Boxes, ChevronRight, Lightbulb, ChevronsLeft, ChevronsRight, FlaskConical, GitCompareArrows, Home, Layers, LibraryBig, Menu, Monitor, Moon,
-  ScrollText, Sun, X,
+  BookOpen, Boxes, ChevronRight, Lightbulb, ChevronsLeft, ChevronsRight, FlaskConical, Home, LibraryBig, Menu, Monitor, Moon,
+  Sun, X,
 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
@@ -36,17 +36,12 @@ const GROUPS: { label?: string; items: Item[]; muted?: boolean }[] = [
   ] },
   { label: "Build on it", items: [
     { href: "/connect", label: "Connect an agent", icon: Cable, match: (p) => p.startsWith("/connect") },
+    { href: "/research", label: "Research", icon: Lightbulb, match: (p) => p.startsWith("/research") || p.startsWith("/runs") || p.startsWith("/compare") },
     { href: "/guide", label: "Guide", icon: BookOpen, match: (p) => p.startsWith("/guide"), children: [
       { href: "/guide", label: "Terms", match: (p) => p === "/guide" },
       { href: "/guide/questions", label: "Common questions", match: (p) => p.startsWith("/guide/questions") },
       { href: "/guide/command-line", label: "Command line", match: (p) => p.startsWith("/guide/command-line") },
     ] },
-  ] },
-  { label: "Research", muted: true, items: [
-    { href: "/findings", label: "Findings", icon: Lightbulb, match: (p) => p.startsWith("/findings") },
-    { href: "/research", label: "Problem versions", icon: Layers, match: (p) => p.startsWith("/research") || p.endsWith("/derive") },
-    { href: "/runs", label: "Agent trials", icon: ScrollText, match: (p) => p.startsWith("/runs") },
-    { href: "/compare", label: "Trial comparison", icon: GitCompareArrows, match: (p) => p.startsWith("/compare") },
   ] },
 ];
 
