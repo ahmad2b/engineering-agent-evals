@@ -81,7 +81,8 @@ export function authoringStatus(p: CatalogProblem) {
   const walk = (dir: string, rel = "") => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const r = rel ? `${rel}/${e.name}` : e.name;
-      if (r === "controls/results.json" || e.name.startsWith(".") || e.name === "__pycache__") continue;
+      // Sidecars outside the problem's identity (scripts/evidence.py problem_identity) never make it stale.
+      if (r === "controls/results.json" || r === "views" || r === "lineage.md" || e.name.startsWith(".") || e.name === "__pycache__") continue;
       if (e.isDirectory()) walk(path.join(dir, e.name), r);
       else if (e.isFile() && fs.statSync(path.join(dir, e.name)).mtimeMs > recorded) changed.push(r);
     }
