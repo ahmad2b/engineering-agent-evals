@@ -15,13 +15,13 @@ const doc = (p: string) => `${REPO}/blob/main/${p}`;
 
 const PRINCIPLES = [
   { title: "Start from real engineering work", body: "Problems come from workflows, artifacts and documented requirements. One trustworthy task is worth more than thousands of questionable ones." },
-  { title: "Measure the outcome, independently", body: "Graders re-measure what was delivered with engineering tools, never the agent's account of it, and never how it was produced." },
+  { title: "Measure the outcome, independently", body: "Graders re-measure what was delivered with engineering tools, rather than trusting the agent's account of it." },
   { title: "Test the graders too", body: "A grader is trusted only as far as it has been shown to pass correct work and catch each kind of wrong work." },
   { title: "Requirements, not imitation", body: "Any design that meets the requirements passes. What cannot be measured is reported as unmeasured, never as a pass." },
 ];
 
 const LESSONS = [
-  { what: "Published verifiers accepted 8 of 10 deliberately wrong parts.", so: "Every grader here is qualified against wrong samples first." },
+  { what: "Published verifiers accepted 8 of 10 deliberately wrong parts.", so: "Graders are tested against valid and invalid samples, and every result reports how far." },
   { what: "A proxy score ranked bridge designs in the opposite order to the physics.", so: "Graders re-measure physical outcomes with engineering solvers." },
   { what: "A single score per task was wrong in both directions.", so: "Results stay per requirement, with unmeasured kept apart from fail." },
 ];
@@ -83,14 +83,11 @@ export default function ResearchPage() {
         </ul>
       </Section>
 
-      <Section title="Where it is going" intro="Research directions, not built features. What exists today is the evaluation harness in this workspace.">
+      <Section title="Where it is going" intro="The evaluation foundation is in place. The next challenge is developing representative engineering problems and trustworthy verification methods grounded in real-world workflows. These are research directions, not built features.">
         <ul className="grid gap-3 sm:grid-cols-2">
           {DIRECTIONS.map((d) => (
             <li key={d.title} className="rounded-lg border p-5">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-sm font-semibold">{d.title}</h3>
-                <span className="rounded-md border px-1.5 text-[11px] text-muted-foreground">direction</span>
-              </div>
+              <h3 className="text-sm font-semibold">{d.title}</h3>
               <p className="mt-1 text-sm text-pretty text-muted-foreground">{d.body}</p>
             </li>
           ))}
@@ -106,7 +103,7 @@ export default function ResearchPage() {
 
       <Section title="Build on it">
         <ul className="grid gap-3 text-sm">
-          <li><span className="font-medium">Contribute a problem</span> from your discipline: ask your agent from the <Link href="/connect" className="underline underline-offset-4 hover:text-foreground">Connect</Link> page, or <Link href="/problems/new" className="underline underline-offset-4 hover:text-foreground">write one by hand</Link>.</li>
+          <li><span className="font-medium">Bring your own engineering problems:</span> ask your agent from the <Link href="/connect" className="underline underline-offset-4 hover:text-foreground">Connect</Link> page, or <Link href="/problems/new" className="underline underline-offset-4 hover:text-foreground">write one by hand</Link>.</li>
           <li><span className="font-medium">Read the reasoning:</span> <External href={doc("docs/direction.md")}>direction and principles</External></li>
           <li><span className="font-medium">Check the evidence:</span> <External href={doc("FINDINGS.md")}>findings and experiment log</External></li>
           <li><span className="font-medium">See how problems evolved:</span> <Link href="/research/versions" className="font-medium underline-offset-4 hover:underline">problem versions</Link>, each with why it was made</li>
