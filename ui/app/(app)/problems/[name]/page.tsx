@@ -24,6 +24,8 @@ import { ORIGIN_LABEL, compareResults, gateCounts, problemResults, qualification
 import { ROOT, readJson } from "@/lib/sources";
 import { contractLimitText, controlsSummary, duration, fileHref, fmtDate, rawHref } from "@/lib/summary";
 import { controlRecord, queryValue, type WorkspaceParams } from "@/lib/workspace";
+import { ProblemDetail } from "@/components/problem-detail";
+import { collectionBack } from "@/lib/collection-link";
 import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ name: string }>; searchParams: WorkspaceParams };
@@ -54,6 +56,21 @@ export default async function ProblemPage({ params, searchParams }: Props) {
   const results = problemResults(p.name);
   const record = controlRecord(path.join(ROOT, "problems", p.name));
   const href = (t: Tab, extra: Record<string, string> = {}) => `/problems/${p.name}?${new URLSearchParams({ tab: t, ...extra })}`;
+
+  // The shared problem view is the default for every problem in the library; the tabs below stay for the full
+  // definition, research results and trust record, and for research versions kept outside the library.
+  if (catalogued && !queryValue(query.tab)) {
+    const from = collectionBack(query, catalogued.dir);
+    return <ProblemDetail p={catalogued} title={pres.title} back={from?.back ?? { href: "/problems", label: "Problems" }} note={from?.note}
+      figure={view?.schematic ? <ProblemFigure view={view} /> : undefined}
+      tryIt={<TryIt p={p} bare />} runs={results}
+      more={<>
+        <span>More on this problem:</span>
+        <Link href={href("definition")} className="underline-offset-4 hover:text-foreground hover:underline">Full definition and inputs</Link>
+        <Link href={href("results")} className="underline-offset-4 hover:text-foreground hover:underline">All results, including research runs</Link>
+        <Link href={href("trust")} className="underline-offset-4 hover:text-foreground hover:underline">Qualification record and lineage</Link>
+      </>} />;
+  }
 
   return (
     <>
@@ -126,20 +143,7 @@ function Overview({ p, view, results, record, href }: {
           <div className="prose-eval mt-2" dangerouslySetInnerHTML={{ __html: lead(instruction(p.name)) }} />
           <Link href={href("definition")} className="mt-2 inline-flex items-center gap-1 text-sm font-medium hover:underline">Full definition and inputs <ArrowRight className="size-3.5" aria-hidden="true" /></Link>
         </section>
-        {view?.schematic ? (
-          <figure className="rounded-md border p-4">
-            <Schematic s={view.schematic} />
-            {view.params.some((x) => x.group === "Limits") ? (
-              <dl className="mt-3 grid gap-2 sm:grid-cols-2">
-                {view.params.filter((x) => x.group === "Limits").map((x) => (
-                  <div key={x.label} className="rounded-md border px-3 py-2"><dt className="text-xs text-muted-foreground">{x.label}</dt>
-                    <dd className="mt-0.5 font-mono text-base tabular-nums">{formatValue(x.value)}{x.unit ? <span className="text-sm text-muted-foreground"> {x.unit}</span> : null}</dd></div>
-                ))}
-              </dl>
-            ) : null}
-            <figcaption className="mt-2 text-xs text-muted-foreground">Values from {[...new Set(view.params.map((x) => x.source.split("/").slice(2).join("/")))].join(", ")}. Only stated dimensions are drawn.</figcaption>
-          </figure>
-        ) : null}
+        {view?.schematic ? <ProblemFigure view={view} /> : null}
         <Deliverables p={p} />
       </div>
       <aside className="min-w-0 space-y-4">
@@ -182,8 +186,27 @@ function Overview({ p, view, results, record, href }: {
   );
 }
 
+/** The problem drawn from its own inputs, for the families that have a drawing. */
+function ProblemFigure({ view }: { view: ProblemView }) {
+  if (!view.schematic) return null;
+  return (
+          <figure className="rounded-md border p-4">
+            <Schematic s={view.schematic} />
+            {view.params.some((x) => x.group === "Limits") ? (
+              <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+                {view.params.filter((x) => x.group === "Limits").map((x) => (
+                  <div key={x.label} className="rounded-md border px-3 py-2"><dt className="text-xs text-muted-foreground">{x.label}</dt>
+                    <dd className="mt-0.5 font-mono text-base tabular-nums">{formatValue(x.value)}{x.unit ? <span className="text-sm text-muted-foreground"> {x.unit}</span> : null}</dd></div>
+                ))}
+              </dl>
+            ) : null}
+            <figcaption className="mt-2 text-xs text-muted-foreground">Values from {[...new Set(view.params.map((x) => x.source.split("/").slice(2).join("/")))].join(", ")}. Only stated dimensions are drawn.</figcaption>
+          </figure>
+  );
+}
+
 /** One click to first value: evaluate the problem's own valid design, or one built to fail a must-pass check. */
-function TryIt({ p }: { p: Problem }) {
+function TryIt({ p, bare }: { p: Problem; bare?: boolean }) {
   if (!actionsEnabled() || !findProblem(p.name)) return null;
   const gates = new Set((p.requirements ?? []).filter((r) => r.kind === "gate").map((r) => r.id));
   const valid = p.controls.find((c) => c.others === "pass" && Object.values(c.expect).every((v) => v === "pass"));
@@ -193,7 +216,7 @@ function TryIt({ p }: { p: Problem }) {
   if (!valid && !flawed) return null;
   const statement = (id: string) => p.requirements?.find((r) => r.id === id)?.statement ?? id;
   return (
-    <section aria-labelledby="try" className="rounded-md border p-4">
+    <section aria-labelledby="try" className={bare ? "" : "rounded-md border p-4"}>
       <h2 id="try" className="text-sm font-semibold">Try it</h2>
       <p className="mt-1 text-sm text-muted-foreground">Run the evaluator on a prepared design and see every requirement checked. Results are labelled Example.</p>
       <div className="mt-3 grid gap-2">
