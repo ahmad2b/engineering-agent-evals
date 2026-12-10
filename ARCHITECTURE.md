@@ -12,7 +12,7 @@ flowchart LR
     end
     subgraph ws[Workspace on 127.0.0.1]
         M[MCP endpoint /mcp<br/>bearer token]
-        UI[Browser UI<br/>Systems · Evaluations · Problems]
+        UI[Browser UI<br/>Evaluations · Problems · Collections]
         J[Job runner<br/>one job at a time]
     end
     subgraph proj[Project folder]

@@ -26,7 +26,7 @@ export default function ConnectPage() {
   return <>
     <PageHeader title="Connect an agent">
       Your agent connects once through MCP. It reads a problem, does the work in its own environment with its own tools, and submits the
-      folder of deliverables. The evaluator here checks those files independently and the result appears under Systems.
+      folder of deliverables. The evaluator here checks those files independently and the result appears under Evaluations.
     </PageHeader>
 
     <SectionTitle id="server">1. The server</SectionTitle>
@@ -55,7 +55,7 @@ export default function ConnectPage() {
     <ul className="mt-3 grid max-w-[80ch] gap-1 text-sm text-muted-foreground">
       <li>Work in a folder outside your evaluation project: the server refuses folders inside it, and keeping the solving agent away from the evaluator files keeps the evaluation honest.</li>
       <li>One evaluation runs at a time. Run it again after changing your system, then compare the two evaluations.</li>
-      <li>The agent gets a receipt, not the verdict. Review results under <Link href="/systems" className="underline underline-offset-4 hover:text-foreground">Systems</Link>, or ask your agent to call <code className="font-mono">get_result</code>.</li>
+      <li>The agent gets a receipt, not the verdict. Review results under <Link href="/evaluate" className="underline underline-offset-4 hover:text-foreground">Evaluations</Link>, or ask your agent to call <code className="font-mono">get_result</code>.</li>
       <li>Evaluations are grouped by the agent name you give in the prompt. Without one, the MCP client&apos;s own name is used (Codex reports itself as <code className="font-mono">codex-mcp-client</code>). Names are shown as reported, not verified.</li>
     </ul>
 

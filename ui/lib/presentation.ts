@@ -17,7 +17,7 @@ export type Presentation = {
 
 export const KIND_LABEL: Record<ProblemKind, string> = {
   design: "Design",
-  parameterised: "Design for your inputs",
+  parameterised: "Parametric",
   decision: "Release decision",
   revision: "Design revision",
   analysis: "Analysis",

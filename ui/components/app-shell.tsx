@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
-  Cable, Cpu,
+  Cable,
   BookOpen, Boxes, ChevronsLeft, ChevronsRight, FlaskConical, GitCompareArrows, Home, Layers, LibraryBig, Menu, Monitor, Moon,
   PlugZap, ScrollText, Sun, X,
 } from "lucide-react";
@@ -29,9 +29,8 @@ type Item = { href: string; label: string; icon: React.ComponentType<{ className
 const GROUPS: { label?: string; items: Item[]; muted?: boolean }[] = [
   { items: [{ href: "/", label: "Overview", icon: Home, match: (p) => p === "/" }] },
   { label: "Evaluate", items: [
-    { href: "/systems", label: "Systems", icon: Cpu, match: (p) => p.startsWith("/systems") },
-    { href: "/problems", label: "Problems", icon: LibraryBig, match: (p) => p === "/problems" || (p.startsWith("/problems/") && !p.endsWith("/derive")) },
     { href: "/evaluate", label: "Evaluations", icon: FlaskConical, match: (p) => p.startsWith("/evaluate") || p.startsWith("/jobs") },
+    { href: "/problems", label: "Problems", icon: LibraryBig, match: (p) => p === "/problems" || (p.startsWith("/problems/") && !p.endsWith("/derive")) },
     { href: "/workspace", label: "Collections", icon: Boxes, match: (p) => p.startsWith("/workspace") },
   ] },
   { label: "Build on it", items: [

@@ -3,7 +3,7 @@ import path from "node:path";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marked } from "marked";
-import { ArrowRight, GitBranchPlus, GitCompareArrows } from "lucide-react";
+import { ArrowLeft, ArrowRight, GitBranchPlus, GitCompareArrows } from "lucide-react";
 import { ActionForm, AutoSubmitSelect } from "@/components/action-form";
 import { actionsEnabled } from "@/lib/trust";
 import { qualificationWords } from "@/lib/words";
@@ -57,10 +57,10 @@ export default async function ProblemPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href={catalogued ? "/problems" : "/research"} className="hover:text-foreground hover:underline">{catalogued ? "Problems" : "Problem versions"}</Link>
-        <span className="px-1.5">/</span><span>{pres.family}</span>
-      </nav>
+      <Link href={catalogued ? "/problems" : "/research"} className="group -ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+        <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
+        {catalogued ? "Problems" : "Problem versions"}
+      </Link>
       <header className="mt-2 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
         <div className="min-w-0 max-w-[85ch]">
           <h1 className="text-2xl font-semibold tracking-tight text-balance">{pres.title}</h1>

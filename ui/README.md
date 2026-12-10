@@ -1,6 +1,6 @@
 # UI
 
-The local workspace: the systems that submitted work and their evaluations, the problem library, problem authoring, collections and standalone evaluation records, plus the MCP endpoint (`/mcp`) that agents connect to. It is read-only unless started with `./evals start`.
+The local workspace: evaluations, grouped by the agent that submitted the work or listed in full, the problem library, problem authoring, collections and standalone evaluation records, plus the MCP endpoint (`/mcp`) that agents connect to. It is read-only unless started with `./evals start`.
 
 **Before changing the interface, read [DESIGN.md](DESIGN.md).** It records the design principles, visual identity and visualisation rules.
 
@@ -17,7 +17,7 @@ It reads the repository one level up. To point it at another checkout, set `EVAL
 
 | An engineer wants to… | Where | What they see first |
 | --- | --- | --- |
-| See how an agent is doing | **Systems** | Each agent that submitted work (by the name it gave), its evaluations and the latest outcome per problem; each evaluation lists failed requirements first, with evidence, and offers a comparison with earlier evaluations of the same problem |
+| See how an agent is doing | **Evaluations**, By agent | Each agent that submitted work (by the name it gave), the latest outcome per problem with each must-pass requirement shown, and its attempt history; each evaluation lists failed requirements first, with evidence, and offers a comparison with earlier evaluations of the same problem |
 | Connect an agent | **Connect an agent** | The MCP address, token location and one setup line per agent, plus the authoring skill |
 | Author a problem | **Problems → New problem** | The problem's files in order (brief, requirements, evaluator data and toolbox, settings), checks on every visit, sample answers and a Qualify button |
 | Understand a problem | **Problem** | A load-case schematic and the parameters (load, span, material, limits) read from the problem's inputs, next to the latest run: verdict strip and each measured quantity against its limit |

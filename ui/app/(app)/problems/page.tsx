@@ -1,88 +1,118 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { KindTag, PageHeader, Tag } from "@/components/labels";
+import { ArrowRight, ChevronRight, ShieldAlert, ShieldCheck } from "lucide-react";
+import { PageHeader, Tag } from "@/components/labels";
 import { buttonVariants } from "@/components/ui/button";
-import { catalogue, qualificationText, type CatalogProblem } from "@/lib/project";
+import { catalogue, qualificationSummary, qualificationText, type CatalogProblem } from "@/lib/project";
 import { actionsEnabled } from "@/lib/trust";
 import { presentation } from "@/lib/presentation";
 import { allResults } from "@/lib/results";
 import { PROJECT } from "@/lib/sources";
+import { cn } from "@/lib/utils";
+import { queryValue, type WorkspaceParams } from "@/lib/workspace";
 
 export const metadata = { title: "Problems" };
+
+type Filter = "all" | "structural" | "mechanical" | "electrical" | "yours";
+const FILTER_LABEL: Record<Filter, string> = { all: "All", structural: "Structural", mechanical: "Mechanical", electrical: "Electrical", yours: "Yours" };
 
 function problemHref(p: CatalogProblem) {
   return p.origin === "library" ? `/problems/${p.name}` : `/author/${p.name}`;
 }
 
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
 function Row({ p, results }: { p: CatalogProblem; results: number }) {
   const view = presentation(p.name, { description: p.description, keywords: p.keywords, parameterised: !!p.inputs });
-  const gates = p.requirements.filter((r) => r.kind === "gate").length;
-  const q = qualificationText(p.record);
+  const q = qualificationSummary(p.record);
+  const qualified = !!q && q.qualified === q.instances;
+  const qText = qualificationText(p.record);
   return (
-    <li className="grid gap-x-8 gap-y-3 border-t px-4 py-4 first:border-t-0 lg:grid-cols-[minmax(0,1fr)_27rem]">
+    <li className="group relative grid gap-x-8 gap-y-2 px-5 py-4 hover:bg-muted/30 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={problemHref(p)} className="font-medium hover:underline">{view.title}</Link>
-          <KindTag kind={view.kind} />
+          <Link href={problemHref(p)} className="font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring">
+            {view.title}
+          </Link>
+          {p.origin === "project" ? <Tag className="border-foreground/30 text-foreground">Yours</Tag> : null}
+          {p.inputs ? <Tag title="Takes your own values: loads, dimensions, limits">Parametric</Tag> : null}
         </div>
-        <p className="mt-1 max-w-[80ch] text-sm text-pretty text-muted-foreground">{view.objective}</p>
-        {view.variant ? <p className="mt-1 text-sm text-pretty">{view.variant}</p> : null}
+        <p className="mt-1 truncate text-sm text-muted-foreground" title={view.objective}>
+          {p.origin === "library" ? <>{view.discipline}<span className="mx-2 text-muted-foreground/50">·</span></> : null}
+          <span className="font-mono text-xs text-foreground/70">{p.name}</span>
+          <span className="mx-2 text-muted-foreground/50">·</span>
+          {view.objective}
+        </p>
       </div>
-      <dl className="grid grid-cols-[7.5rem_12rem_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm lg:items-start">
-        <div><dt className="text-xs text-muted-foreground">Checks</dt><dd className="whitespace-nowrap">{p.requirements.length} <span className="text-muted-foreground">· {gates} must pass</span></dd></div>
-        <div><dt className="text-xs text-muted-foreground">Evaluator</dt><dd className="whitespace-nowrap" title={q.long}>{q.short}</dd></div>
-        <div><dt className="text-xs text-muted-foreground">Results</dt><dd className="whitespace-nowrap">{results ? `${results} recorded` : <span className="text-muted-foreground">None yet</span>}</dd></div>
-      </dl>
+      <div className="flex items-center gap-5 text-sm text-muted-foreground">
+        <span className="whitespace-nowrap tabular-nums">{plural(p.requirements.length, "requirement")}</span>
+        <span className={cn("w-20 whitespace-nowrap tabular-nums", results ? "" : "text-muted-foreground/60")}>{results ? plural(results, "result") : "No results"}</span>
+        <span title={qText.long} className={cn("inline-flex w-28 items-center gap-1.5 whitespace-nowrap", qualified ? "" : "text-unmeasured")}>
+          {qualified ? <ShieldCheck className="size-4" aria-hidden="true" /> : <ShieldAlert className="size-4" aria-hidden="true" />}
+          {qualified ? "Qualified" : q ? `Qualified ${q.qualified}/${q.instances}` : "Unqualified"}
+        </span>
+        <ChevronRight className="hidden size-4 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 lg:block" aria-hidden="true" />
+      </div>
     </li>
   );
 }
 
-export default function LibraryPage() {
+export default async function LibraryPage({ searchParams }: { searchParams: WorkspaceParams }) {
+  const query = await searchParams;
   const problems = catalogue();
   const results = allResults();
   const count = (name: string) => results.filter((r) => r.problem === name).length;
-  const library = problems.filter((p) => p.origin === "library");
-  const mine = problems.filter((p) => p.origin === "project");
-  const families = new Map<string, CatalogProblem[]>();
-  for (const p of library) {
-    const v = presentation(p.name, { description: p.description, keywords: p.keywords, parameterised: !!p.inputs });
-    const key = `${v.family}|${v.discipline}`;
-    families.set(key, [...(families.get(key) ?? []), p]);
-  }
+  const disciplineOf = (p: CatalogProblem) =>
+    presentation(p.name, { description: p.description, keywords: p.keywords, parameterised: !!p.inputs }).discipline.toLowerCase() as Filter;
+  const matches = (p: CatalogProblem, f: Filter) => f === "all" || (f === "yours" ? p.origin === "project" : p.origin === "library" && disciplineOf(p) === f);
+
+  // yours first, then the library
+  const ordered = [...problems.filter((p) => p.origin === "project"), ...problems.filter((p) => p.origin === "library")];
+  const filters = (Object.keys(FILTER_LABEL) as Filter[]).filter((f) => f === "all" || f === "yours" || ordered.some((p) => matches(p, f)));
+  const asked = queryValue(query.show) as Filter;
+  const active: Filter = filters.includes(asked) ? asked : "all";
+  const shown = ordered.filter((p) => matches(p, active));
+  const enabled = actionsEnabled();
+
   return (
     <>
-      <PageHeader title="Problems" actions={<>{actionsEnabled() ? <Link href="/problems/new" className={buttonVariants({ variant: "outline" })}>New problem</Link> : null}<Link href="/evaluate" className={buttonVariants({ variant: "outline" })}>Evaluate work</Link></>}>
-        Engineering tasks with an independent evaluator. Each states what must be produced, what is checked and how far its evaluator has been tested.
-        Open one to read the task, its requirements, recorded results and how its evaluator was qualified.
+      <PageHeader title="Problems" actions={enabled ? <Link href="/problems/new" className={buttonVariants({ variant: "outline" })}>New problem</Link> : null}>
+        Engineering tasks for your agent. Each says what to deliver and is graded requirement by requirement.
       </PageHeader>
 
-      {[...families.entries()].map(([key, members]) => {
-        const [family, discipline] = key.split("|");
-        return (
-          <section key={key} className="mt-8" aria-labelledby={`f-${family}`}>
-            <div className="mb-2 flex items-baseline gap-3">
-              <h2 id={`f-${family}`} className="text-base font-semibold">{family}</h2>
-              <Tag>{discipline}</Tag>
-              <span className="text-sm text-muted-foreground">{members.length} problem{members.length === 1 ? "" : "s"}</span>
-            </div>
-            <ul className="rounded-md border">{members.map((p) => <Row key={p.name} p={p} results={count(p.name)} />)}</ul>
-          </section>
-        );
-      })}
+      <nav aria-label="Filter problems" className="mt-8 flex flex-wrap gap-2">
+        {filters.map((f) => {
+          const n = ordered.filter((p) => matches(p, f)).length;
+          return (
+            <Link key={f} href={f === "all" ? "/problems" : `/problems?show=${f}`} aria-current={active === f ? "page" : undefined}
+              className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors",
+                active === f ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+              {FILTER_LABEL[f]} <span className="tabular-nums opacity-60">{n}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
-      <section className="mt-10" aria-labelledby="mine">
-        <h2 id="mine" className="mb-2 text-base font-semibold">Your problems</h2>
-        {mine.length ? <ul className="rounded-md border">{mine.map((p) => <Row key={p.name} p={p} results={count(p.name)} />)}</ul> : (
-          <div className="rounded-md border border-dashed px-4 py-5 text-sm">
-            <p>When these problems do not cover your engineering, add your own. It is evaluated, qualified and compared exactly like these.</p>
-            <Link href={actionsEnabled() ? "/problems/new" : "/extend"} className="mt-2 inline-flex items-center gap-1 font-medium hover:underline">{actionsEnabled() ? "Create a problem" : "How to add a problem"} <ArrowRight className="size-3.5" aria-hidden="true" /></Link>
-            {PROJECT ? <p className="mt-2 text-xs text-muted-foreground">Problems placed in <code className="font-mono">{PROJECT}/problems/</code> appear here.</p> : null}
+      {shown.length ? (
+        <ul className="mt-4 divide-y overflow-hidden rounded-lg border">
+          {shown.map((p) => <Row key={`${p.origin}/${p.name}`} p={p} results={count(p.name)} />)}
+        </ul>
+      ) : (
+        <div className="mt-4 rounded-lg border border-dashed px-6 py-12 text-center">
+          <p className="text-base font-medium">No problems of your own yet</p>
+          <p className="mx-auto mt-1 max-w-[58ch] text-sm text-muted-foreground">
+            Turn a brief or a past job into a problem. It is graded, qualified and compared exactly like the library.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <Link href={enabled ? "/problems/new" : "/extend"} className={buttonVariants({ variant: "default" })}>{enabled ? "New problem" : "How to add a problem"}</Link>
+            <Link href="/connect#author" className={buttonVariants({ variant: "outline" })}>Let your agent author one</Link>
           </div>
-        )}
-      </section>
+          {PROJECT ? <p className="mt-4 text-xs text-muted-foreground">Problems in <code className="font-mono">{PROJECT}/problems/</code> appear here.</p> : null}
+        </div>
+      )}
 
-      <p className="mt-10 text-sm text-muted-foreground">
-        Earlier and derived versions of these problems, kept for the research record, are under <Link href="/research" className="underline underline-offset-4 hover:text-foreground">Problem versions</Link>.
+      <p className="mt-6 text-sm text-muted-foreground">
+        Earlier versions are kept under{" "}
+        <Link href="/research" className="inline-flex items-center gap-1 underline-offset-4 hover:text-foreground hover:underline">Problem versions <ArrowRight className="size-3" aria-hidden="true" /></Link>
       </p>
     </>
   );

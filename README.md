@@ -87,7 +87,7 @@ Requirements: Python 3.12+, Node.js 20.19+ and Docker (for the evaluator).
    *"Use the engineering-evals MCP server: take cantilever-beam-sizing-verified, solve it in a new folder here and
    submit it with submit_work as system "my-agent"."* It reads the task, works with its own tools and submits the
    folder. It gets a receipt, not the verdict.
-4. **Review the result** under **Systems**: every requirement with its measurements and evidence. Change your
+4. **Review the result** under **Evaluations**: every requirement with its measurements and evidence. Change your
    agent, run again, and **compare** the two evaluations.
 
 Results reach your agent through MCP only when you ask (`get_result`, `compare`). How you improve your agent stays
