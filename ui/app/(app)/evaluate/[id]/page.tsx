@@ -5,16 +5,15 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ChevronRight, FileText } from "lucide-react";
 import { AutoRefresh } from "@/components/action-form";
 import { Callout, SectionTitle } from "@/components/evidence";
-import { CheckGroups, GateMarks, OtherReadings } from "@/components/evaluation-report";
+import { GradingDetails, ResultBanner, ResultChecks } from "@/components/result-view";
 import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from "@/components/ui/code-block";
 import { CommandLine, ExampleTag, JobLog, JobStages, JobState } from "@/components/workspace-actions";
-import { EvaluationTrust, EvidenceFields, VerificationFacts, headline, reviewLink } from "@/components/workspace-evidence";
-import { checksOf, uncited } from "@/lib/checks";
+import { EvidenceFields, reviewLink } from "@/components/workspace-evidence";
 import { evaluatorStatus, findProblem, getEvaluation, jobLog, listEvaluations, problemKey, systemOf } from "@/lib/project";
 import { presentation } from "@/lib/presentation";
 import { fileHref, fmtDate } from "@/lib/summary";
 import { fileRef, listDirectory } from "@/lib/sources";
-import { evaluationOf, resultFromRef, verificationOf } from "@/lib/workspace";
+import { resultFromRef } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 import { summarize } from "../views";
 
@@ -74,15 +73,8 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
   const problemHref = s.origin === "project" ? `/author/${s.problem}` : `/problems/${s.problem}`;
   const files = workFiles(path.join(e.dir, "work"));
   const who = systemOf(s);
-  const checks = result ? checksOf(result) : [];
-  const extra = result ? uncited(result) : { measurements: [], references: [] };
-  const evaluation = result ? evaluationOf(result) : null;
   const runs = listEvaluations().filter((x) => x.submission.problem === s.problem && x.submission.origin === s.origin);
   const identityFailed = !!result && e.job?.status === "finished" && e.job.exit_code === 1;
-  const gates = checks.filter((c) => c.kind === "gate");
-  const failed = gates.filter((c) => c.verdict === "fail").length;
-  const unmeasured = gates.filter((c) => c.verdict !== "pass" && c.verdict !== "fail").length;
-  const tone = failed ? "border-l-fail" : unmeasured ? "border-l-unmeasured" : "border-l-pass";
   const runName = (x: (typeof runs)[number]) => {
     const w = systemOf(x.submission);
     return w.kind === "example" ? `Example ${x.submission.example_case}` : w.kind === "agent" ? `${w.name}${w.version ? ` ${w.version}` : ""}` : x.submission.label || "Uploaded work";
@@ -122,26 +114,8 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
     {result ? <>
       {identityFailed ? <div className="mt-4"><Callout>The client’s identity check failed: the evaluator’s reported identities did not match the problem, work or inputs that were sent. Do not rely on this result; see the log.</Callout></div> : null}
 
-      <section aria-label="Result" className={cn("mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-l-4 px-5 py-4", tone)}>
-        <div>
-          <p className="text-base font-semibold">{headline(result)}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {gates.length - failed - unmeasured} of {gates.length} must-pass checks pass{failed ? ` · ${failed} failed` : ""}{unmeasured ? ` · ${unmeasured} not measured` : ""}
-          </p>
-        </div>
-        <GateMarks checks={checks} />
-      </section>
-
-      <Section title="Checks" aside={<span className="text-xs text-muted-foreground">Bars show how much of each tolerance or limit the work used (the line is the limit); ranges show where the value sits.</span>}>
-        <CheckGroups checks={checks} />
-        {result.not_measured?.length ? (
-          <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-muted-foreground">Not covered by this evaluation:</span>
-            {result.not_measured.map((n) => <span key={n} className="rounded-md border border-dashed px-2 py-0.5 text-xs">{n}</span>)}
-          </div>
-        ) : null}
-        <div className="mt-6"><OtherReadings measurements={extra.measurements} references={extra.references} /></div>
-      </Section>
+      <ResultBanner result={result} />
+      <ResultChecks result={result} />
     </> : e.error ? <>
       <SectionTitle id="refused">Refused</SectionTitle>
       <Callout><span className="font-mono text-xs">{e.error.kind}</span>: {e.error.message}</Callout>
@@ -216,24 +190,11 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
     </Section>
 
     {result || e.job ? (
-      <details className="group mt-12 rounded-lg border">
-        <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm marker:hidden hover:bg-muted/40 [&::-webkit-details-marker]:hidden">
-          <ChevronRight className="size-4 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden="true" />
-          <span className="font-medium">How this was graded</span>
-          <span className="text-muted-foreground">· who checked it, qualification and identities{e.job ? ", command" : ""}</span>
-        </summary>
-        <div className="border-t px-4 pb-5">
-          {result ? <>
-            {evaluation?.statement ? <p className="mt-4 max-w-[90ch] text-sm text-muted-foreground">{evaluation.statement}</p> : null}
-            <VerificationFacts v={verificationOf(result)} />
-            {evaluation ? <EvaluationTrust evaluation={evaluation} result={result} /> : null}
-            <p className="mt-4"><Link href={fileHref(e.resultRef!)} className={reviewLink}>Open the result record (JSON)</Link></p>
-          </> : null}
-          {e.job && !running ? <div className="mt-6 grid gap-2"><h3 className="text-sm font-medium">Command</h3><CommandLine command={e.job.command} />
-            <p className="text-xs text-muted-foreground">Repeat it from a terminal in the foundation checkout.</p></div> : null}
-          <p className="mt-4 font-mono text-xs break-all text-muted-foreground">{e.dir}</p>
-        </div>
-      </details>
+      <GradingDetails result={result} resultRef={e.resultRef} hint={`who checked it, qualification and identities${e.job ? ", command" : ""}`}>
+        {e.job && !running ? <div className="mt-6 grid gap-2"><h3 className="text-sm font-medium">Command</h3><CommandLine command={e.job.command} />
+          <p className="text-xs text-muted-foreground">Repeat it from a terminal in the foundation checkout.</p></div> : null}
+        <p className="mt-4 font-mono text-xs break-all text-muted-foreground">{e.dir}</p>
+      </GradingDetails>
     ) : null}
     {e.job && (running || (!result && !e.error) || log.trim()) ? <JobLog log={log} open={running || (!result && !e.error)} /> : null}
   </>;
