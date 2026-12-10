@@ -102,14 +102,24 @@ function evaluationOrRefuse(id: string) {
   return e;
 }
 
+/** The authoring guide as text (the engineering-eval-problem skill and its references), so any MCP client can use it
+ * without installing a skill or reading files outside its own folder. */
+function authoringGuide() {
+  const dir = path.join(ROOT, "skills", "engineering-eval-problem");
+  const body = fs.readFileSync(path.join(dir, "SKILL.md"), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "").trim();
+  const refs = ["grader-and-controls.md", "report.md"].map((f) =>
+    `\n\n---\n\n<!-- references/${f} -->\n\n${fs.readFileSync(path.join(dir, "references", f), "utf8").trim()}`);
+  return body + refs.join("");
+}
+
 /** One MCP server per session; `client` is the MCP client's self-reported name and version (metadata, not identity). */
 export function createServer(client: () => { name: string; version?: string } | undefined) {
   const server = new McpServer({ name: "engineering-evals", version: "1.0.0" }, {
     instructions: "Engineering Intelligence Evals runs on this machine. Use list_problems and get_problem to read a task, solve it "
       + "in your own environment and in a folder outside the evaluation project, then submit_work with that folder's path. "
       + "An independent evaluator checks the delivered files; you get a receipt, not a verdict. Call get_result or compare only "
-      + "when your user asks for results. Authoring tools (create_problem, validate_problem, qualify_problem, problem_status) "
-      + "manage the user's own problems.",
+      + "when your user asks for results. To write one of the user's own problems, call get_authoring_guide first and follow "
+      + "it; the authoring tools (create_problem, validate_problem, qualify_problem, problem_status) manage those problems.",
   });
 
   server.registerTool("list_problems", {
@@ -211,10 +221,16 @@ export function createServer(client: () => { name: string; version?: string } | 
 
   // ---------- authoring: the user's own problems ----------
 
+  server.registerTool("get_authoring_guide", {
+    description: "How to turn an engineering brief, specification or past job into a qualified evaluation problem: the workflow, "
+      + "the grader and sample conventions, and the report to give the user. Read it before create_problem.",
+    inputSchema: z.object({}),
+  }, async () => guarded(async () => ({ guide: authoringGuide() })));
+
   server.registerTool("create_problem", {
     description: "Create one of the user's own problems from the working template. Returns its folder: edit the files there with your "
       + "own file tools (instruction.md, tests/requirements.json, tests/grade.py, tests/Dockerfile, task.toml, controls/). "
-      + "Follow the engineering-eval-problem skill if it is installed.",
+      + "Call get_authoring_guide first and follow it.",
     inputSchema: z.object({ name: z.string().describe("Lowercase words joined by hyphens, e.g. bracket-stiffness") }),
   }, async ({ name }) => guarded(async () => {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || name.length > 63) throw new Refused("Use a short lowercase name with hyphens, such as bracket-stiffness.");
