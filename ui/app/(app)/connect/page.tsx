@@ -98,7 +98,7 @@ export default function ConnectPage() {
     <ol className="mt-10 max-w-4xl">
       <Step n={1} title="Connect it once" intro="Pick your agent and run this in the shell you start it from.">
         <AgentTabs items={[
-          { value: "codex", label: "Codex", command: commands.codex, note: <>Codex reads the token from {code("EVALS_MCP_TOKEN")}, so keep the export in the shell or profile that starts it.</> },
+          { value: "codex", label: "Codex", command: commands.codex, note: <>Works for the Codex app and the CLI: the token is written into {code("~/.codex/config.toml")}. Restart the app or start a new session afterwards.</> },
           { value: "claude", label: "Claude Code", command: commands.claude },
           { value: "other", label: "Other MCP client", command: commands.other,
             note: <>Streamable HTTP at {code(url)}, with the token from {code(tokenFile)} as a bearer header. File and key names vary by client.</> },

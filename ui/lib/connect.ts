@@ -9,7 +9,9 @@ export function connectInfo() {
     url,
     tokenFile,
     commands: {
-      codex: `export EVALS_MCP_TOKEN="$(cat ${tokenFile})"\ncodex mcp add engineering-evals \\\n  --url ${url} \\\n  --bearer-token-env-var EVALS_MCP_TOKEN`,
+      // The token goes straight into Codex's config as a header, so the Codex app and the CLI both use it without an
+      // environment variable (the app never sees a terminal's exports).
+      codex: `codex mcp remove engineering-evals >/dev/null 2>&1\ncat >> ~/.codex/config.toml <<EOF\n\n[mcp_servers.engineering-evals]\nurl = "${url}"\nhttp_headers = { Authorization = "Bearer $(cat ${tokenFile})" }\nEOF`,
       claude: `claude mcp add --transport http engineering-evals ${url} \\\n  --header "Authorization: Bearer $(cat ${tokenFile})"`,
       other: JSON.stringify({ mcpServers: { "engineering-evals": { url, headers: { Authorization: "Bearer <contents of the token file>" } } } }, null, 2),
     },
@@ -38,3 +40,4 @@ export function agentPrompts(project: string) {
       prompt: "Use the engineering-evals MCP server: read the authoring guide, then turn brief.md into a qualified problem named my-problem. Ask me about anything the brief leaves open." },
   ];
 }
+
