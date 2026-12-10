@@ -27,7 +27,7 @@ function Tip({ label, show, side = "right", children }: { label: string; show: b
 type Sub = { href: string; label: string; match: (p: string) => boolean };
 type Item = { href: string; label: string; icon: React.ComponentType<{ className?: string }>; match: (p: string) => boolean; children?: Sub[] };
 
-const GROUPS: { label?: string; items: Item[]; muted?: boolean }[] = [
+const GROUPS: { label?: string; items: Item[]; muted?: boolean; divider?: boolean }[] = [
   { items: [{ href: "/", label: "Overview", icon: Home, match: (p) => p === "/" }] },
   { label: "Evaluate", items: [
     { href: "/evaluate", label: "Evaluations", icon: FlaskConical, match: (p) => p.startsWith("/evaluate") || p.startsWith("/jobs") },
@@ -42,8 +42,8 @@ const GROUPS: { label?: string; items: Item[]; muted?: boolean }[] = [
       { href: "/guide/command-line", label: "Command line", match: (p) => p.startsWith("/guide/command-line") },
     ] },
   ] },
-  { label: "Research", muted: true, items: [
-    { href: "/research", label: "Approach and directions", icon: Lightbulb, match: (p) => p.startsWith("/research") || p.startsWith("/runs") || p.startsWith("/compare") },
+  { divider: true, items: [
+    { href: "/research", label: "Research", icon: Lightbulb, match: (p) => p.startsWith("/research") || p.startsWith("/runs") || p.startsWith("/compare") },
   ] },
 ];
 
@@ -63,7 +63,7 @@ export function AppShell({ children, project }: { children: React.ReactNode; pro
       {GROUPS.map((g, i) => (
         <div key={i}>
           {g.label && !compact ? <div className={cn("px-2 pb-1 text-[11px] font-medium tracking-wide uppercase", g.muted ? "text-muted-foreground/70" : "text-muted-foreground")}>{g.label}</div> : null}
-          {g.label && compact ? <div className="mx-2 mb-2 border-t" /> : null}
+          {(g.label && compact) || g.divider ? <div className={cn("mx-2 border-t", g.divider ? "mb-3" : "mb-2")} /> : null}
           <ul className="grid gap-0.5">
             {g.items.map(({ href, label, icon: Icon, match, children }) => {
               const active = match(path);
