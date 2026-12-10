@@ -69,13 +69,23 @@ def stage(path, expected, work):
                     "evidence_sha256": entry.tree_sha256(evidence, ignore_cache=False) if evidence else None}
 
 
+def unrecorded_references(result):
+    """A decided verdict whose limit names a reference the result does not hold: no reader can check it. Caught here, at
+    qualification, rather than in check_result.py, which is part of the evaluator's identity."""
+    held = {x.get("id") for x in result.get("references", [])} | {m.get("id") for m in result.get("measurements", [])}
+    decided = {v.get("requirement") for v in result.get("verdicts", []) if v.get("verdict") in ("pass", "fail")}
+    return [f"{r['id']} limit names reference {r['limit']['reference']}, which the result does not record"
+            for r in result.get("requirements", []) if r.get("id") in decided and (r.get("limit") or {}).get("op") == "within"
+            and isinstance(r["limit"].get("reference"), str) and r["limit"]["reference"] not in held]
+
+
 def run_case(image, work, inputs, evidence, result_file):
     payload, request = request_tar(work, inputs, "qualification control" if inputs else None, evidence)
     code, response, log = invoke(image, payload, problem=problem)
     if code or response.get("contract") == entry.ERROR_CONTRACT:
         return None, [f"evaluation error ({code}): {response.get('error')} {log[-400:].decode(errors='replace')}"]
     result_file.write_text(json.dumps(response))
-    errors = check(result_file) + identity_errors(problem, response, work, request, evidence)
+    errors = check(result_file) + unrecorded_references(response) + identity_errors(problem, response, work, request, evidence)
     return response, errors
 
 
