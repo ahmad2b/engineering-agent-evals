@@ -146,12 +146,12 @@ function CheckRow({ c }: { c: Check }) {
   if (!hasDetail) return <li id={`requirement-${c.id}`}>{row}</li>;
   return (
     <li id={`requirement-${c.id}`}>
-      <details className="group">
+      <details className="group open:bg-muted/50 open:shadow-[inset_3px_0_0_var(--color-foreground)]">
         <summary className="relative cursor-pointer list-none marker:hidden hover:bg-muted/40 [&::-webkit-details-marker]:hidden">
           {row}
           <ChevronRight className="absolute top-3.5 right-2 size-3.5 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden="true" />
         </summary>
-        <div className="grid gap-3 border-t border-dashed bg-muted/20 px-4 py-3 pl-11">
+        <div className="grid gap-3 border-t border-dashed border-foreground/15 px-4 py-3 pl-11">
           {c.basis ? <p className="text-xs"><span className="text-muted-foreground">How it was judged:</span> {c.basis}</p> : null}
           {c.evidence ? <p className="text-xs break-words whitespace-pre-wrap"><span className="text-muted-foreground">Evidence:</span> {c.evidence}</p> : null}
           <Readings measurements={c.measurements} references={c.references} />

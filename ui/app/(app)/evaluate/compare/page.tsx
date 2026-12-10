@@ -26,9 +26,11 @@ const KINDS: { kind: string; title: string }[] = [
 const CHANGE: Record<string, { label: string; className: string; rank: number }> = {
   regression: { label: "Worse", className: "bg-fail-bg text-fail", rank: 0 },
   improvement: { label: "Better", className: "bg-pass-bg text-pass", rank: 1 },
-  unchanged: { label: "Same verdict", className: "text-muted-foreground", rank: 3 },
+  unchanged: { label: "Same", className: "bg-muted text-muted-foreground", rank: 3 },
 };
-const GRID = "grid grid-cols-[minmax(10rem,1.1fr)_minmax(0,1fr)_minmax(0,1fr)_7.5rem] items-start gap-x-5";
+// The second run's column carries a thin divider, full row height, so the two runs never blur into each other.
+const GRID = "grid grid-cols-[minmax(10rem,1.1fr)_minmax(0,1fr)_minmax(0,1fr)_7.5rem] items-start gap-x-5 "
+  + "[&>*:nth-child(3)]:-my-3 [&>*:nth-child(3)]:self-stretch [&>*:nth-child(3)]:border-l [&>*:nth-child(3)]:py-3 [&>*:nth-child(3)]:pl-5";
 
 type Run = NonNullable<ReturnType<typeof getEvaluation>>;
 
@@ -122,7 +124,7 @@ export default async function CompareEvaluations({ searchParams }: { searchParam
       Going from the first run to the second:{" "}
       <span className={cn("font-medium", count("regression") && "text-fail")}>{count("regression")} worse</span>{" · "}
       <span className={cn("font-medium", count("improvement") && "text-pass")}>{count("improvement")} better</span>{" · "}
-      <span className="font-medium">{count("unchanged")} same verdict</span>
+      <span className="font-medium">{count("unchanged")} the same</span>
       {moved ? <span className="text-muted-foreground">, of which {moved} moved noticeably against the limit</span> : null}
     </p>
     {comparison?.notes.length ? <div className="mt-3"><Callout tone="info">{comparison.notes.map((n) => <p key={n}>{n}</p>)}</Callout></div> : null}
@@ -153,7 +155,7 @@ export default async function CompareEvaluations({ searchParams }: { searchParam
                 const c = CHANGE[r.change] ?? { label: r.change, className: "text-muted-foreground", rank: 2 };
                 return (
                   <li key={r.id}>
-                    <details className="group">
+                    <details className="group open:bg-muted/50 open:shadow-[inset_3px_0_0_var(--color-foreground)]">
                       <summary className={cn(GRID, "relative cursor-pointer list-none px-4 py-3 marker:hidden hover:bg-muted/40 [&::-webkit-details-marker]:hidden")}>
                         <span className="flex min-w-0 items-start gap-1.5">
                           <ChevronRight className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden="true" />
@@ -166,7 +168,7 @@ export default async function CompareEvaluations({ searchParams }: { searchParam
                           {r.drift ? <span className={cn("text-[11px] leading-tight", r.drift.worse ? "text-unmeasured" : "text-pass")}>{r.drift.text}</span> : null}
                         </span>
                       </summary>
-                      <div className={cn(GRID, "border-t border-dashed bg-muted/20 px-4 py-3")}>
+                      <div className={cn(GRID, "border-t border-dashed border-foreground/15 px-4 py-3")}>
                         <div className="pl-5 text-xs text-pretty text-muted-foreground">{r.statement}<p className="mt-1 font-mono text-[11px]">{r.id}</p></div>
                         <div className="grid gap-2 text-xs">{r.a?.basis ? <p className="text-muted-foreground">{r.a.basis}</p> : null}{r.a ? <Readings measurements={r.a.measurements} references={r.a.references} /> : null}</div>
                         <div className="grid gap-2 text-xs">{r.b?.basis ? <p className="text-muted-foreground">{r.b.basis}</p> : null}{r.b ? <Readings measurements={r.b.measurements} references={r.b.references} /> : null}</div>
