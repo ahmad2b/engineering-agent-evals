@@ -152,8 +152,8 @@ export async function ProblemDetail({ p, title, back, note, figure, tryIt, runs,
       ) : null}
 
       <Section title="Task">
-        {figure ? <div className="mb-4">{figure}</div> : null}
         <div className="prose-eval rounded-lg border px-5 py-4" dangerouslySetInnerHTML={{ __html: marked.parse(body || "_No statement yet._", { async: false }) as string }} />
+        {figure ? <div className="mt-4">{figure}</div> : null}
       </Section>
 
       <Section title="Checks" aside={<span className="text-xs text-muted-foreground">{requirements.filter((r) => r.kind === "gate").length} must pass · {requirements.length} in all</span>}>

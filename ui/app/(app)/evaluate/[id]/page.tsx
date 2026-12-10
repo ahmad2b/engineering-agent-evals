@@ -6,6 +6,8 @@ import { ArrowLeft, ArrowRight, ChevronRight, FileText } from "lucide-react";
 import { AutoRefresh } from "@/components/action-form";
 import { Callout, SectionTitle } from "@/components/evidence";
 import { GradingDetails, ResultBanner, ResultChecks } from "@/components/result-view";
+import { WorkViews } from "@/components/rendered-views";
+import { inputViews, workViews } from "@/lib/views";
 import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from "@/components/ui/code-block";
 import { CommandLine, ExampleTag, JobLog, JobStages, JobState } from "@/components/workspace-actions";
 import { EvidenceFields, reviewLink } from "@/components/workspace-evidence";
@@ -115,6 +117,7 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
       {identityFailed ? <div className="mt-4"><Callout>The client’s identity check failed: the evaluator’s reported identities did not match the problem, work or inputs that were sent. Do not rely on this result; see the log.</Callout></div> : null}
 
       <ResultBanner result={result} />
+      {problem ? <WorkViews input={inputViews(problem.dir, problem.name)} work={workViews(problem.dir, e.dir)} /> : null}
       <ResultChecks result={result} />
     </> : e.error ? <>
       <SectionTitle id="refused">Refused</SectionTitle>
