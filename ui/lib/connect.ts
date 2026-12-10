@@ -41,3 +41,17 @@ export function agentPrompts(project: string) {
   ];
 }
 
+/** Prompts for one problem: solve and submit it, see the result, compare, and (for your own problems) change or qualify it. */
+export function problemPrompts(key: string) {
+  return {
+    solve: { title: "Solve and submit", where: "Start your agent in a folder outside the project, such as ~/evals-work",
+      prompt: `Use the engineering-evals MCP server: take ${key}, solve it in a new folder here, and submit that folder with submit_work as system "my-agent".` },
+    result: { title: "See the result", where: "In the same session, after it submits",
+      prompt: "Use the engineering-evals MCP server: show me the result of the evaluation you just submitted, and explain what failed." },
+    compare: { title: "Compare with an earlier run", where: "Copy the earlier evaluation's id from its page under Evaluations",
+      prompt: "Use the engineering-evals MCP server: compare the evaluation you just submitted with evaluation <earlier id>, and tell me what changed." },
+    change: (file: string) =>
+      `Use the engineering-evals MCP server: read the authoring guide, then in the problem ${key} change problems/${key.replace(/^project\//, "")}/${file}: <what to change>. Then validate and qualify it.`,
+    qualify: `Use the engineering-evals MCP server: validate and qualify the problem ${key.replace(/^project\//, "")}, and tell me if any grader test fails.`,
+  };
+}

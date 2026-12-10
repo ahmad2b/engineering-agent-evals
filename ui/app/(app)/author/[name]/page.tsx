@@ -1,24 +1,26 @@
 import type { Metadata } from "next";
+import fs from "node:fs";
 import path from "node:path";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, CircleAlert, FileCode2, Pencil, Plus } from "lucide-react";
-import { ActionForm } from "@/components/action-form";
-import { Callout } from "@/components/evidence";
-import { PageHeader, Tag } from "@/components/labels";
-import { buttonVariants } from "@/components/ui/button";
-import { EDITABLE, GRADER, authoringStatus, lint, ownProblem, readProblemFile } from "@/lib/authoring";
-import { qualificationText } from "@/lib/project";
-import { fileRef } from "@/lib/sources";
-import { fileHref } from "@/lib/summary";
-import { actionsEnabled } from "@/lib/trust";
-import { cn } from "@/lib/utils";
+import { marked } from "marked";
+import { ArrowLeft, CheckCircle2, CircleAlert, CircleDashed, Loader2, XCircle } from "lucide-react";
+import { AutoRefresh } from "@/components/action-form";
+import { Command } from "@/components/command";
+import { Tag } from "@/components/labels";
+import { ProblemFiles, type ProblemFile } from "@/components/problem-files";
+import { PromptDialog } from "@/components/prompt-dialog";
 import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton } from "@/components/ui/code-block";
+import { GRADER, authoringStatus, editable, lint, ownProblem, readProblemFile } from "@/lib/authoring";
+import { actionsEnabled } from "@/lib/trust";
+import { problemPrompts } from "@/lib/connect";
+import { activeJob, qualificationText } from "@/lib/project";
+import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ name: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `Author ${(await params).name}` };
+  return { title: (await params).name };
 }
 
 const STATE_STYLE = {
@@ -27,11 +29,26 @@ const STATE_STYLE = {
   qualified: "border-pass/50 text-pass",
 } as const;
 
-function Step({ n, title, children, aside }: { n: number; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
+/** What each file is for, in plain words. Inputs and solution files are added from the folder itself. */
+const FILES: { file: string; label: string; purpose: string; change?: boolean }[] = [
+  { file: "instruction.md", label: "Statement", purpose: "What the solving agent sees: the outcome, the inputs, the deliverables and how the work is judged.", change: true },
+  { file: "tests/requirements.json", label: "Checks", purpose: "Each requirement, must pass or reporting, with its limit and where it comes from.", change: true },
+  { file: GRADER, label: "Grader", purpose: "The code that measures the submitted work: one verdict per check.", change: true },
+  { file: "tests/parameters.json", label: "Reference values", purpose: "Trusted values the grader compares against.", change: true },
+  { file: "tests/Dockerfile", label: "Grader toolbox", purpose: "The pinned software the grader measures with.", change: true },
+  { file: "task.toml", label: "Settings", purpose: "Description, deliverables, time limits and resources.", change: true },
+  { file: "environment/Dockerfile", label: "Solver environment", purpose: "Optional default environment for sandboxed runs. Connected agents use their own." },
+  { file: "solution/solve.sh", label: "Reference solution", purpose: "A known-good answer, proving the task can be solved." },
+];
+
+type Requirement = { id: string; kind: string; statement: string };
+type CaseResult = { case: string; ok: boolean; current?: boolean };
+
+function Section({ title, aside, children }: { title: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="mt-10" aria-labelledby={`step-${n}`}>
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b pb-2">
-        <h2 id={`step-${n}`} className="text-base font-semibold tracking-tight">{n}. {title}</h2>
+    <section className="mt-12">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         {aside}
       </div>
       {children}
@@ -39,127 +56,139 @@ function Step({ n, title, children, aside }: { n: number; title: string; childre
   );
 }
 
+const KIND: Record<string, string> = { gate: "must pass", reporting: "reporting", process: "process", objective: "objective" };
+
 export default async function AuthorPage({ params }: Props) {
   const { name } = await params;
   const p = ownProblem(name);
   if (!p) notFound();
+  const key = `project/${name}`;
+  const writable = actionsEnabled();
   const status = authoringStatus(p);
   const checks = await lint(p);
-  const writable = actionsEnabled();
-  const graderRef = fileRef(path.join(p.dir, GRADER));
-  const brief = (readProblemFile(p, "instruction.md") ?? "").split("\n").find((l) => l.startsWith("# "))?.slice(2).trim();
+  const job = activeJob();
+  const qualifying = job?.kind === "qualify" && job.outcome.problem === key ? job : null;
+  const prompts = problemPrompts(key);
+  const statement = readProblemFile(p, "instruction.md") ?? "";
+  const title = statement.split("\n").find((l) => l.startsWith("# "))?.slice(2).trim() || name;
+  const body = statement.replace(/^# .*\n/, "");
+
+  let requirements: Requirement[] = [];
+  try { requirements = JSON.parse(readProblemFile(p, "tests/requirements.json") ?? "{}").requirements ?? []; } catch { /* lint reports it */ }
+  let results: CaseResult[] = [];
+  try { results = JSON.parse(readProblemFile(p, "controls/results.json") ?? "{}").cases ?? []; } catch { /* not qualified yet */ }
+  const resultOf = new Map(results.map((r) => [r.case, r]));
+
+  const extra = (dir: string, label: (n: string) => string, purpose: string) => {
+    try {
+      return fs.readdirSync(path.join(p.dir, dir)).filter((n) => n !== "Dockerfile" && n !== "solve.sh" && !n.startsWith("."))
+        .map((n) => ({ file: `${dir}/${n}`, label: label(n), purpose }));
+    } catch { return []; }
+  };
+  const files: ProblemFile[] = [
+    ...FILES.slice(0, 6),
+    ...extra("environment", (n) => `Input: ${n}`, "Given to the solving agent with the statement."),
+    ...FILES.slice(6),
+    ...extra("solution", (n) => `Solution: ${n}`, "Part of the reference solution."),
+  ].map((f) => ({ file: f.file, label: f.label, purpose: f.purpose, content: readProblemFile(p, f.file),
+    change: "change" in f && f.change ? prompts.change(f.file) : undefined, editable: writable && !!editable(f.file) }));
+
+  const qText = status.state === "draft" ? null : qualificationText(p.record);
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/problems" className="hover:text-foreground hover:underline">Problems</Link><span className="px-1.5">/</span><span>Your problems</span>
-      </nav>
-      <div className="mt-2">
-        <PageHeader
-          title={brief || name}
-          eyebrow={<><Tag className={cn(STATE_STYLE[status.state])}>{status.label}</Tag><span className="font-mono text-xs">{name}</span></>}
-          actions={<Link href={`/evaluate/new?problem=${encodeURIComponent(`project/${name}`)}`} className={buttonVariants({ variant: "outline" })}>Evaluate work</Link>}>
-          {p.description || "No description yet: set it in Settings."}
-        </PageHeader>
-      </div>
-      <p className="mt-3 max-w-[85ch] text-sm text-muted-foreground">
-        A problem is a folder of files in <code className="font-mono">{p.dir}</code>. Editing here and in your code editor change the same files.
-      </p>
+      <AutoRefresh active={!!qualifying} />
+      <Link href="/problems" className="group -ml-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" /> Problems
+      </Link>
 
-      <Step n={1} title="Describe the task and its checks">
-        <ul className="divide-y rounded-md border">
-          {EDITABLE.filter((e) => !e.advanced).map((e) => {
-            const exists = readProblemFile(p, e.file) !== null;
-            return (
-              <li key={e.file} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-baseline gap-2"><span className="font-medium">{e.label}</span><span className="font-mono text-xs text-muted-foreground">{e.file}</span></div>
-                  <p className="text-sm text-muted-foreground">{e.purpose}</p>
-                </div>
-                <Link href={`/author/${name}/edit?file=${encodeURIComponent(e.file)}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  {exists ? <><Pencil aria-hidden="true" /> Edit</> : <><Plus aria-hidden="true" /> Create</>}
-                </Link>
-              </li>
-            );
-          })}
-          <li className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-muted/30 px-4 py-2.5">
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-baseline gap-2"><span className="font-medium">Grader</span><span className="font-mono text-xs text-muted-foreground">{GRADER}</span></div>
-              <p className="text-sm text-muted-foreground">The code that measures the work, one verdict per requirement. Edit it in your code editor: <code className="font-mono text-xs">{path.join(p.dir, GRADER)}</code></p>
-            </div>
-            {graderRef ? <Link href={fileHref(graderRef)} className={buttonVariants({ variant: "ghost", size: "sm" })}><FileCode2 aria-hidden="true" /> View</Link> : null}
-          </li>
-        </ul>
-        <details className="mt-2 rounded-md border">
-          <summary className="cursor-pointer px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground">Advanced: reference environment and reference solution (optional)</summary>
-          <ul className="divide-y border-t">
-          {EDITABLE.filter((e) => e.advanced).map((e) => {
-            const exists = readProblemFile(p, e.file) !== null;
-            return (
-              <li key={e.file} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-baseline gap-2"><span className="font-medium">{e.label}</span><span className="font-mono text-xs text-muted-foreground">{e.file}</span></div>
-                  <p className="text-sm text-muted-foreground">{e.purpose}</p>
-                </div>
-                <Link href={`/author/${name}/edit?file=${encodeURIComponent(e.file)}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  {exists ? <><Pencil aria-hidden="true" /> Edit</> : <><Plus aria-hidden="true" /> Create</>}
-                </Link>
-              </li>
-            );
-          })}
-          </ul>
-        </details>
-      </Step>
-
-      <Step n={2} title="Check for mistakes" aside={<span className="text-xs text-muted-foreground">Runs on every visit. Reads the files; runs nothing.</span>}>
-        <div className={cn("rounded-md border px-4 py-3", !checks.ok && "border-fail/40")}>
-          <p className="flex items-center gap-2 text-sm font-medium">
-            {checks.ok ? <CheckCircle2 className="size-4 text-pass" aria-hidden="true" /> : <CircleAlert className="size-4 text-fail" aria-hidden="true" />}
-            {checks.ok ? "No errors found" : "Fix these before qualifying"}
-          </p>
-          {checks.lines.length ? <CodeBlock size="sm" className="mt-2"><CodeBlockActions><CodeBlockCopyButton value={checks.lines.join("\n")} /></CodeBlockActions>
-            <CodeBlockContent wrap className="pr-10 text-muted-foreground">{checks.lines.join("\n")}</CodeBlockContent></CodeBlock> : null}
+      <header className="mt-2 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+        <div className="min-w-0 max-w-[80ch]">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
+            <Tag className={cn(STATE_STYLE[status.state])}>{qualifying ? "Qualifying…" : status.label}</Tag>
+            <Tag className="border-foreground/30 text-foreground">Yours</Tag>
+          </div>
+          <p className="mt-1 font-mono text-xs text-muted-foreground">{name}</p>
+          {p.description ? <p className="mt-2 text-sm text-pretty text-muted-foreground">{p.description}</p> : null}
         </div>
-      </Step>
+        <PromptDialog trigger="Evaluate your agent" title={`Evaluate your agent on ${title}`}
+          description="Paste these into your agent, one after another: it solves the problem and submits the work, which is graded independently and appears under Evaluations."
+          prompts={[prompts.solve, prompts.result, prompts.compare]} />
+      </header>
 
-      <Step n={3} title="Add sample answers"
-        aside={writable ? <Link href={`/author/${name}/samples/new`} className={buttonVariants({ variant: "outline", size: "sm" })}><Plus aria-hidden="true" /> Add a sample answer</Link> : null}>
-        <p id="samples" className="mb-3 max-w-[85ch] text-sm text-muted-foreground">
-          Answers you already know are right or wrong. Qualifying runs the grader on each one, to prove it accepts good work and catches every kind of
-          mistake. Add at least one correct answer, and one wrong answer for each requirement that must pass.
+      {qualifying ? (
+        <p className="mt-6 flex items-center gap-2 rounded-lg border px-4 py-3 text-sm">
+          <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
+          Qualifying now: running the grader on every grader test. This page updates by itself when it finishes.
         </p>
+      ) : null}
+
+      {!checks.ok ? (
+        <div className="mt-6 rounded-lg border border-fail/40 px-4 py-3">
+          <p className="flex items-center gap-2 text-sm font-medium"><CircleAlert className="size-4 text-fail" aria-hidden="true" />The problem's files have mistakes to fix before it can be qualified</p>
+          <CodeBlock size="sm" className="mt-2"><CodeBlockActions><CodeBlockCopyButton value={checks.lines.join("\n")} /></CodeBlockActions>
+            <CodeBlockContent wrap className="max-h-64 pr-10 text-muted-foreground">{checks.lines.join("\n")}</CodeBlockContent></CodeBlock>
+          <p className="mt-2 text-xs text-muted-foreground">Ask your agent to fix them; it can read this list with <code className="font-mono">validate_problem</code>.</p>
+        </div>
+      ) : null}
+
+      <Section title="Task">
+        <div className="prose-eval rounded-lg border px-5 py-4" dangerouslySetInnerHTML={{ __html: marked.parse(body || "_No statement yet._", { async: false }) as string }} />
+      </Section>
+
+      <Section title="Checks" aside={<span className="text-xs text-muted-foreground">{requirements.filter((r) => r.kind === "gate").length} must pass · {requirements.length} in all</span>}>
+        {requirements.length ? (
+          <ul className="divide-y rounded-lg border">
+            {requirements.map((r) => (
+              <li key={r.id} className="grid gap-1 px-4 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+                <div><span className="block font-mono text-xs">{r.id}</span><span className="text-xs text-muted-foreground">{KIND[r.kind] ?? r.kind}</span></div>
+                <p className="text-sm text-pretty">{r.statement}</p>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-muted-foreground">No checks yet.</p>}
+      </Section>
+
+      <Section title="Grader tests" aside={<span className="text-xs text-muted-foreground">Known-good and deliberately wrong answers that show the grader can be trusted</span>}>
+        <div className="mb-3 rounded-lg border px-4 py-3 text-sm">
+          <p className="font-medium">{qText ? qText.short : "Not qualified yet"}</p>
+          <p className="mt-0.5 text-muted-foreground">{qText ? qText.long : "The grader has not been run on its tests yet."}</p>
+          {status.state === "stale" ? (
+            <p className="mt-2 text-unmeasured">Changed since it was qualified: <span className="font-mono text-xs">{status.changed.slice(0, 8).join(", ")}{status.changed.length > 8 ? ` and ${status.changed.length - 8} more` : ""}</span>.</p>
+          ) : null}
+          {status.state !== "qualified" && !qualifying ? (
+            <div className="mt-3"><p className="mb-1.5 text-xs text-muted-foreground">To qualify it, ask your agent:</p><Command value={prompts.qualify} wrap /></div>
+          ) : null}
+        </div>
         {p.controls.length ? (
-          <ul className="divide-y rounded-md border">
+          <ul className="divide-y rounded-lg border">
             {p.controls.map((c) => {
-              const correct = !Object.values(c.expect).includes("fail");
+              const fails = Object.entries(c.expect).filter(([, v]) => v === "fail").map(([k]) => k);
+              const r = resultOf.get(c.name);
+              const state = !r ? "not run" : r.current === false ? "outdated" : r.ok ? "as expected" : "unexpected";
               return (
-                <li key={c.name} className="grid gap-1 px-4 py-2.5 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-4">
-                  <div className="flex items-center gap-2"><span className="font-mono text-sm">{c.name}</span><Tag className={correct ? "border-pass/50 text-pass" : "border-fail/40 text-fail"}>{correct ? "Correct" : "Wrong"}</Tag></div>
-                  <div className="text-sm"><p>{c.truth}</p><p className="text-xs text-muted-foreground">{c.intent}</p></div>
+                <li key={c.name} className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_8rem] sm:items-start sm:gap-6">
+                  <div className="min-w-0">
+                    <span className="block truncate font-mono text-sm">{c.name}</span>
+                    <span className={cn("text-xs", fails.length ? "text-fail" : "text-pass")}>{fails.length ? `should fail: ${fails.join(", ")}` : "should pass"}</span>
+                  </div>
+                  <p className="text-sm text-pretty text-muted-foreground">{c.truth ?? c.intent}</p>
+                  <span className={cn("inline-flex items-center gap-1.5 text-xs sm:justify-end",
+                    state === "as expected" ? "text-pass" : state === "unexpected" ? "text-fail" : "text-muted-foreground")}>
+                    {state === "as expected" ? <CheckCircle2 className="size-3.5" aria-hidden="true" /> : state === "unexpected" ? <XCircle className="size-3.5" aria-hidden="true" /> : <CircleDashed className="size-3.5" aria-hidden="true" />}
+                    {state}
+                  </span>
                 </li>
               );
             })}
           </ul>
-        ) : <Callout>No sample answers yet.</Callout>}
-      </Step>
+        ) : <p className="text-sm text-muted-foreground">No grader tests yet. Add at least one known-good answer and one deliberately wrong answer for each must-pass check.</p>}
+      </Section>
 
-      <Step n={4} title="Qualify">
-        <p className="max-w-[85ch] text-sm text-muted-foreground">
-          Builds the evaluator and runs it on every sample answer. When each one comes out as expected, the problem is qualified and ready to evaluate
-          real work. Needs Docker; the first run builds the evaluator and can take a few minutes.
-        </p>
-        <div className="mt-3 rounded-md border px-4 py-3 text-sm">
-          <p className="font-medium">{status.state === "draft" ? "Not qualified yet" : qualificationText(p.record).short}</p>
-          <p className="mt-0.5 text-muted-foreground">{status.state === "draft" ? "There is no qualification record yet." : qualificationText(p.record).long}</p>
-          {status.state === "stale" ? (
-            <p className="mt-2 text-unmeasured">Changed since: <span className="font-mono text-xs">{status.changed.slice(0, 8).join(", ")}{status.changed.length > 8 ? ` and ${status.changed.length - 8} more` : ""}</span>. Qualify again.</p>
-          ) : null}
-        </div>
-        {writable ? (
-          <ActionForm action={`/api/problems/${name}/qualify`} submit={status.state === "draft" ? "Qualify" : "Qualify again"}
-            note={checks.ok ? undefined : "The checks above found errors; qualifying will likely fail."} />
-        ) : null}
-      </Step>
+      <Section title="Files" aside={<span className="font-mono text-xs text-muted-foreground">{p.dir}</span>}>
+        <ProblemFiles files={files} problem={name} />
+      </Section>
     </>
   );
 }
