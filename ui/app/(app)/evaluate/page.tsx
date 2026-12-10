@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FlaskConical, LibraryBig, PlugZap } from "lucide-react";
+import { LibraryBig, PlugZap } from "lucide-react";
 import { PageHeader } from "@/components/labels";
 import { JobLink, ReadOnlyNote } from "@/components/workspace-actions";
 import { buttonVariants } from "@/components/ui/button";
@@ -44,10 +44,7 @@ export default async function EvaluatePage({ searchParams }: { searchParams: Wor
   const shown = source === "all" ? evaluations : evaluations.filter((e) => sourceOf(e) === source);
 
   return <>
-    <PageHeader title="Evaluations" actions={enabled ? <>
-      <Link href="/connect" className={buttonVariants({ variant: "outline" })}><PlugZap aria-hidden="true" /> Connect an agent</Link>
-      <Link href="/evaluate/new" className={buttonVariants({ variant: "default" })}>New evaluation</Link>
-    </> : null}>
+    <PageHeader title="Evaluations">
       How your agent performs: what it delivered, graded requirement by requirement, with the evidence. Run it again
       after a change and compare.
     </PageHeader>
@@ -75,10 +72,9 @@ export default async function EvaluatePage({ searchParams }: { searchParams: Wor
     </> : enabled ? (
       <div className="mt-8 rounded-lg border border-dashed px-6 py-12 text-center">
         <p className="text-base font-medium">No evaluations yet</p>
-        <p className="mx-auto mt-1 max-w-[60ch] text-sm text-muted-foreground">Connect your agent, start with a prepared design to see how a problem is checked, or upload work by hand.</p>
+        <p className="mx-auto mt-1 max-w-[60ch] text-sm text-muted-foreground">Connect your agent and ask it to solve a problem. Its evaluations appear here.</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Link href="/connect" className={buttonVariants({ variant: "default" })}><PlugZap aria-hidden="true" /> Connect an agent</Link>
-          <Link href="/evaluate/new" className={buttonVariants({ variant: "outline" })}><FlaskConical aria-hidden="true" /> New evaluation</Link>
           <Link href="/problems" className={buttonVariants({ variant: "outline" })}><LibraryBig aria-hidden="true" /> Explore problems</Link>
         </div>
       </div>

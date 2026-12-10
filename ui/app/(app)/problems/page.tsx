@@ -3,7 +3,6 @@ import { ArrowRight, ChevronRight, ShieldAlert, ShieldCheck } from "lucide-react
 import { PageHeader, Tag } from "@/components/labels";
 import { buttonVariants } from "@/components/ui/button";
 import { catalogue, qualificationSummary, qualificationText, type CatalogProblem } from "@/lib/project";
-import { actionsEnabled } from "@/lib/trust";
 import { presentation } from "@/lib/presentation";
 import { allResults } from "@/lib/results";
 import { PROJECT } from "@/lib/sources";
@@ -71,11 +70,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Work
   const asked = queryValue(query.show) as Filter;
   const active: Filter = filters.includes(asked) ? asked : "all";
   const shown = ordered.filter((p) => matches(p, active));
-  const enabled = actionsEnabled();
 
   return (
     <>
-      <PageHeader title="Problems" actions={enabled ? <Link href="/problems/new" className={buttonVariants({ variant: "outline" })}>New problem</Link> : null}>
+      <PageHeader title="Problems">
         Engineering tasks for your agent. Each says what to deliver and is graded requirement by requirement.
       </PageHeader>
 
@@ -103,8 +101,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Work
             Turn a brief or a past job into a problem. It is graded, qualified and compared exactly like the library.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Link href={enabled ? "/problems/new" : "/guide/command-line#author"} className={buttonVariants({ variant: "default" })}>{enabled ? "New problem" : "How to add a problem"}</Link>
-            <Link href="/connect" className={buttonVariants({ variant: "outline" })}>Let your agent write one</Link>
+            <Link href="/connect" className={buttonVariants({ variant: "default" })}>Ask your agent to write one</Link>
           </div>
           {PROJECT ? <p className="mt-4 text-xs text-muted-foreground">Problems in <code className="font-mono">{PROJECT}/problems/</code> appear here.</p> : null}
         </div>
