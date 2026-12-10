@@ -13,6 +13,7 @@ import { fileRef } from "@/lib/sources";
 import { fileHref } from "@/lib/summary";
 import { actionsEnabled } from "@/lib/trust";
 import { cn } from "@/lib/utils";
+import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton } from "@/components/ui/code-block";
 
 type Props = { params: Promise<{ name: string }> };
 
@@ -116,7 +117,8 @@ export default async function AuthorPage({ params }: Props) {
             {checks.ok ? <CheckCircle2 className="size-4 text-pass" aria-hidden="true" /> : <CircleAlert className="size-4 text-fail" aria-hidden="true" />}
             {checks.ok ? "No errors found" : "Fix these before qualifying"}
           </p>
-          {checks.lines.length ? <pre className="mt-2 overflow-x-auto font-mono text-xs whitespace-pre-wrap text-muted-foreground">{checks.lines.join("\n")}</pre> : null}
+          {checks.lines.length ? <CodeBlock size="sm" className="mt-2"><CodeBlockActions><CodeBlockCopyButton value={checks.lines.join("\n")} /></CodeBlockActions>
+            <CodeBlockContent wrap className="pr-10 text-muted-foreground">{checks.lines.join("\n")}</CodeBlockContent></CodeBlock> : null}
         </div>
       </Step>
 

@@ -4,13 +4,16 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { Job } from "@/lib/project";
 import { reviewLink } from "@/components/workspace-evidence";
+import { Command } from "@/components/command";
+import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton } from "@/components/ui/code-block";
 
 export function ExampleTag({ title = "Shipped with the foundation as a demonstration; not your data" }: { title?: string }) {
   return <span title={title} className="inline-flex h-5 items-center rounded-sm border px-1.5 text-xs font-medium text-muted-foreground">Example</span>;
 }
 
+/** A command the workspace shows or ran, copyable. */
 export function CommandLine({ command }: { command: string }) {
-  return <pre className="overflow-x-auto rounded-md border bg-muted/40 px-3 py-2 font-mono text-xs whitespace-pre-wrap break-all">{command}</pre>;
+  return <Command value={command} wrap />;
 }
 
 const STATE: Record<Job["status"], string> = {
@@ -75,7 +78,12 @@ export function JobStages({ job, preparedNow }: { job: Job; preparedNow?: boolea
 export function JobLog({ log, open = true }: { log: string; open?: boolean }) {
   return <details className="mt-3 rounded-md border" open={open}>
     <summary className="cursor-pointer px-3 py-2 text-sm text-muted-foreground">Log</summary>
-    <pre className="max-h-96 overflow-auto border-t px-3 py-2 font-mono text-xs whitespace-pre-wrap break-all">{log || "No output yet."}</pre>
+    <div className="border-t p-2">
+      <CodeBlock size="sm" className="border-0">
+        {log ? <CodeBlockActions><CodeBlockCopyButton value={log} /></CodeBlockActions> : null}
+        <CodeBlockContent wrap className="max-h-96 pr-10">{log || "No output yet."}</CodeBlockContent>
+      </CodeBlock>
+    </div>
   </details>;
 }
 

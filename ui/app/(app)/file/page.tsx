@@ -6,6 +6,7 @@ import { safePath } from "@/lib/sources";
 import { rawHref } from "@/lib/summary";
 import { bytes } from "@/components/evidence";
 import StlViewer from "@/components/stl-viewer";
+import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockTitle } from "@/components/ui/code-block";
 
 type SP = Promise<{ path?: string | string[] }>;
 const fileParam = (value: string | string[] | undefined) => typeof value === "string" ? value : "";
@@ -60,21 +61,18 @@ export default async function FilePage({ searchParams }: { searchParams: SP }) {
       ) : isStl ? (
         <StlViewer url={rawHref(rel)} label={path.basename(abs)} height={560} />
       ) : text !== null ? (
-        <pre className="overflow-auto rounded-md border text-[12.5px] leading-5">
-          <code className="grid grid-cols-[max-content_1fr]">
-            {text.split("\n").slice(0, MAX_LINES).map((line, i) => (
-              <span key={i} className="contents">
-                <span className="border-r bg-muted/40 px-3 text-right text-muted-foreground tabular-nums select-none">{i + 1}</span>
-                <span className="px-3 whitespace-pre">{line || " "}</span>
-              </span>
-            ))}
-          </code>
+        <CodeBlock size="sm">
+          <CodeBlockHeader className="border-b pb-2">
+            <CodeBlockTitle className="font-mono text-xs">{path.basename(abs)}</CodeBlockTitle>
+            <CodeBlockActions><CodeBlockCopyButton value={text.split("\n").slice(0, MAX_LINES).join("\n")} /></CodeBlockActions>
+          </CodeBlockHeader>
+          <CodeBlockContent lineNumbers className="max-h-[75vh] text-[12.5px] leading-5">{text.split("\n").slice(0, MAX_LINES).join("\n")}</CodeBlockContent>
           {text.split("\n").length > MAX_LINES ? (
-            <div className="border-t px-3 py-2 font-sans text-sm text-muted-foreground">
+            <CodeBlockFooter className="border-t pt-2 font-sans text-sm">
               Showing the first {MAX_LINES.toLocaleString("en-US")} lines. Open <a href={rawHref(rel)} className="underline">Raw</a> for the rest.
-            </div>
+            </CodeBlockFooter>
           ) : null}
-        </pre>
+        </CodeBlock>
       ) : (
         <p className="text-sm text-muted-foreground">
           {binary ? "Binary file." : `Larger than ${bytes(MAX_TEXT)}.`} Use <a href={rawHref(rel)} className="underline">Raw</a> to download it.

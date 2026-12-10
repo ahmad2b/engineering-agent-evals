@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { EDITABLE, editable, lint, ownProblem, readProblemFile } from "@/lib/authoring";
 import { actionsEnabled } from "@/lib/trust";
 import { cn } from "@/lib/utils";
+import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton } from "@/components/ui/code-block";
 
 type Props = { params: Promise<{ name: string }>; searchParams: Promise<{ file?: string; saved?: string }> };
 
@@ -45,7 +46,8 @@ export default async function EditPage({ params, searchParams }: Props) {
             {checks.ok ? <CheckCircle2 className="size-4 text-pass" aria-hidden="true" /> : <CircleAlert className="size-4 text-fail" aria-hidden="true" />}
             Saved. {checks.ok ? "The problem's checks found no errors." : "The problem's checks found errors:"}
           </p>
-          {checks.lines.length ? <pre className="mt-2 overflow-x-auto font-mono text-xs whitespace-pre-wrap text-muted-foreground">{checks.lines.join("\n")}</pre> : null}
+          {checks.lines.length ? <CodeBlock size="sm" className="mt-2"><CodeBlockActions><CodeBlockCopyButton value={checks.lines.join("\n")} /></CodeBlockActions>
+            <CodeBlockContent wrap className="pr-10 text-muted-foreground">{checks.lines.join("\n")}</CodeBlockContent></CodeBlock> : null}
         </div>
       ) : null}
 
@@ -59,7 +61,8 @@ export default async function EditPage({ params, searchParams }: Props) {
       ) : (
         <div className="mt-4 grid gap-3">
           <Callout>This workspace is read-only. Start it with <code className="font-mono">./evals start</code> to edit.</Callout>
-          <pre className="overflow-x-auto rounded-md border p-3 font-mono text-xs">{content}</pre>
+          <CodeBlock size="sm"><CodeBlockActions><CodeBlockCopyButton value={content} /></CodeBlockActions>
+            <CodeBlockContent lineNumbers className="max-h-[70vh]">{content}</CodeBlockContent></CodeBlock>
         </div>
       )}
     </>
