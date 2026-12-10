@@ -6,8 +6,9 @@ Your agent solves engineering tasks; the harness grades what it actually deliver
 with engineering tools, and keeps the evidence. Use it to develop, to gate releases, to choose models, and to show
 how your agent performs.
 
-**See it in two minutes:** [the walkthrough video](docs/media/two-minute-walkthrough.mp4), a private problem
-written from a brief, two models evaluated on it, and the comparison.
+
+https://github.com/user-attachments/assets/ada932dd-1ea1-4f66-9693-2af5b09eab2c
+
 
 ## Where it sits
 
