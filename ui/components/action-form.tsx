@@ -6,8 +6,10 @@ import { useEffect, useState } from "react";
 
 export const actionButton = "inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50";
 
-export function ActionForm({ action, submit, note, children, className, compact, busyLabel }: {
+export function ActionForm({ action, submit, note, children, className, compact, busyLabel, footerClassName, submitClassName, before, disabled }: {
   action: string; submit: string; note?: string; children?: React.ReactNode; className?: string; compact?: boolean; busyLabel?: string;
+  /** Optional overrides for forms that need their own footer (for example a dialog). */
+  footerClassName?: string; submitClassName?: string; before?: React.ReactNode; disabled?: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState("");
@@ -45,8 +47,9 @@ export function ActionForm({ action, submit, note, children, className, compact,
   return (
     <form onSubmit={onSubmit} className={className}>
       {children}
-      <div className={compact ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "mt-4 flex flex-wrap items-center gap-3"}>
-        <button type="submit" className={actionButton} disabled={busy}>{busy ? busyLabel ?? "Starting…" : submit}</button>
+      <div className={footerClassName ?? (compact ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "mt-4 flex flex-wrap items-center gap-3")}>
+        {before}
+        <button type="submit" className={submitClassName ?? actionButton} disabled={busy || disabled}>{busy ? busyLabel ?? "Starting…" : submit}</button>
         {note ? <span className="text-xs text-muted-foreground">{note}</span> : null}
       </div>
       {error ? <p role="alert" className="mt-3 rounded-md border px-3 py-2 text-sm">{error}</p> : null}
@@ -83,16 +86,17 @@ export function AutoRefresh({ active, every = 2000 }: { active: boolean; every?:
 }
 
 /** One collection entry's output for a version: not delivered, uploaded, or one of the problem's example cases. */
-export function EntrySource({ entry, examples }: { entry: string; examples: { name: string; label: string }[] }) {
+export function EntrySource({ entry, examples, title }: { entry: string; examples: { name: string; label: string }[]; title?: string }) {
   const [choice, setChoice] = useState("none");
   return (
     <div className="grid gap-2 border-t py-3 first:border-t-0">
       <label className="grid gap-1 text-sm sm:grid-cols-[minmax(10rem,1fr)_minmax(0,2fr)] sm:items-center sm:gap-3">
-        <span className="font-mono text-xs break-all">{entry}</span>
+        {title ? <span className="min-w-0"><span className="block font-medium">{title}</span><span className="block truncate font-mono text-xs text-muted-foreground">{entry}</span></span>
+          : <span className="font-mono text-xs break-all">{entry}</span>}
         <select name={`source:${entry}`} value={choice} onChange={(e) => setChoice(e.target.value)}
           className="min-w-0 rounded-md border bg-background px-2 py-1.5 text-sm">
-          <option value="none">No output (recorded as not delivered)</option>
-          <option value="upload">Upload this version’s output</option>
+          <option value="none">Skip (recorded as not delivered)</option>
+          <option value="upload">Upload the files</option>
           {examples.length ? <optgroup label="Example work">
             {examples.map((x) => <option key={x.name} value={`example:${x.name}`}>{x.label}</option>)}
           </optgroup> : null}

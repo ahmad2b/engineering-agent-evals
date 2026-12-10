@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { act, discard, foundation, Refused, script, uploads, writeUpload } from "@/lib/actions";
 import { activeJob, Busy, COMPONENT, docker, newId, SLUG, startJob } from "@/lib/project";
 import { PROJECT } from "@/lib/sources";
-import { loadCollection } from "@/lib/workspace";
+import { collectionRuns, loadCollection } from "@/lib/workspace";
 
 // Evaluate one system version over a project collection with `collection.py evaluate`.
 // Outputs per entry come from an upload, from one of the problem's example cases, or are recorded as not delivered.
@@ -15,12 +15,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const home = path.join(PROJECT!, "collections", id);
     if (!collection || path.dirname(collection.manifest) !== home) throw new Refused("Only collections in your project can be evaluated here.", 404);
     const form = await request.formData();
-    const system = String(form.get("system") ?? "").trim();
-    const version = String(form.get("version") ?? "").trim();
+    // The workspace shows runs as Run 1, Run 2, … with an optional label. The run record still stores an agent and a
+    // version (the command line and CI use them): when the form gives none, they are filled in here.
+    const system = String(form.get("system") ?? "").trim() || "workspace";
+    const version = String(form.get("version") ?? "").trim() || `run-${collectionRuns(collection).filter((r) => r.data.system.name === "workspace").length + 1}`;
     if (!COMPONENT.test(system) || !COMPONENT.test(version)) {
-      throw new Refused("System and version use letters, digits, '.', '_' or '-' (for example designer and 1.5).");
+      throw new Refused("Agent and version use letters, digits, '.', '_' or '-'.");
     }
     const conditions: Record<string, string> = {};
+    const label = String(form.get("label") ?? "").trim().slice(0, 80);
+    if (label) conditions.label = label;
     for (const line of String(form.get("conditions") ?? "").split("\n").map((l) => l.trim()).filter(Boolean)) {
       const match = /^([A-Za-z0-9_.-]{1,64})\s*=\s*(.{0,200})$/.exec(line);
       if (!match) throw new Refused(`Conditions are key = value lines: ${line.slice(0, 60)}`);
