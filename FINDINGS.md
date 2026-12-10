@@ -24,16 +24,20 @@ Which records can be shared publicly, and which need privacy or licensing review
    numbers in CalculiX task-01, whose one-element reference is itself 25% below the converged deflection. A FEniCS
    verifier rejected two correct scripts on string matching. Verifiers that recompute from native outputs were
    stronger than geometry checks based on sparse probes.
+   _Evidence: audits of published verifiers · [log entry](#2026-12-07--feasibility-auditing-published-verifiers)_
 2. **A proxy score can rank designs in the opposite order to the physics.** On the OpenSCAD bridge, 3D FE reversed
    the task's ranking: the design the proxy scored best was physically the worst, and no design, including the
    reference, met the stated deflection limit. A Codex run optimised against the proxy's sampling, and once
    said so in its summary.
+   _Evidence: audits of published verifiers; agent trials through Harbor · [log entry](#2026-12-07--feasibility-auditing-published-verifiers)_
 3. **Unstated formats decided verdicts before any engineering was checked.** A missing summary token (bridge) and
    handoff columns the instruction never stated (sensor pod) failed otherwise sound work. Corrected versions state
    every machine-read format and grade geometry against trusted inputs; Codex's sensor-pod work then passed every
    engineering gate.
+   _Evidence: agent trials through Harbor · [log entry](#2026-12-07--a-complete-multi-tool-assignment)_
 4. **Stating the physical requirement changed agent behaviour.** With the FE requirement stated, Codex produced a
    bridge that passed independent FE (0.0271 mm against 0.03), using 8× the tokens and 3× the time.
+   _Evidence: agent trials through Harbor · [log entry](#2026-12-07--first-problem-set-and-codex-through-harbor)_
 5. **Samples catch grader bugs, but not all of them.** Controls exposed:
    - an FE instrument that was sensitive to the mesh;
    - a missing library graded as a submission failure;
@@ -43,19 +47,24 @@ Which records can be shared publicly, and which need privacy or licensing review
 
    Integration with an independent product then found a false rejection that no control covered: rounded node
    coordinates. Qualification is bounded evidence, not proof.
+   _Evidence: grader qualification · [log entry](#2026-12-08--one-evaluation-operation-and-an-independent-product)_
 6. **One score per problem was wrong in both directions.** It rejected sound work over a format and would have
    fully credited a design 5× over the physical limit. Per-requirement verdicts, with `unmeasured` kept distinct
    from `fail`, are the only honest summary.
+   _Evidence: agent trials through Harbor; audits of published verifiers · [log entry](#2026-12-07--first-problem-set-and-codex-through-harbor)_
 7. **Comparisons are valid only under matching conditions.** Rebuilt evaluator images can change the runtime
    fingerprint, and a change to the foundation entry changes the evaluator's identity. Comparison refuses to classify
    verdicts across such differences, so a gate fails closed. The CI pattern re-evaluates the baseline outputs in
    the same job.
+   _Evidence: fixture and replay demonstrations · [log entry](#2026-12-08--adoption-journeys-workspace-authoring-kit-and-licensing-review)_
 8. **The library's problems sit at the ceiling for current agents.** GPT-6.1 Sol and GPT-6.2 Sol passed every
    beam, sizing, missing-load and revision task in single trials. The missing-load task measures compliance with a
    stated protocol, not unprompted recognition. These problems demonstrate the method; they do not separate the
    two models.
+   _Evidence: agent trials through Harbor · [log entry](#2026-12-08--problem-variation-and-a-same-harness-model-pilot)_
 9. **The product path works with a real agent.** Four Codex sessions connected, solved, authored a qualified problem
-   from a brief, and solved it in a separate session, with no implementation details given (below).
+   from a brief, and solved it in a separate session, with no implementation details given.
+   _Evidence: real agent through the product path · [log entry](#2026-12-09--real-agent-acceptance-through-mcp)_
 
 ## Log
 

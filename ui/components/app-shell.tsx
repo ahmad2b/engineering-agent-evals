@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   Cable,
-  BookOpen, Boxes, ChevronRight, ChevronsLeft, ChevronsRight, FlaskConical, GitCompareArrows, Home, Layers, LibraryBig, Menu, Monitor, Moon,
+  BookOpen, Boxes, ChevronRight, Lightbulb, ChevronsLeft, ChevronsRight, FlaskConical, GitCompareArrows, Home, Layers, LibraryBig, Menu, Monitor, Moon,
   ScrollText, Sun, X,
 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -43,6 +43,7 @@ const GROUPS: { label?: string; items: Item[]; muted?: boolean }[] = [
     ] },
   ] },
   { label: "Research", muted: true, items: [
+    { href: "/findings", label: "Findings", icon: Lightbulb, match: (p) => p.startsWith("/findings") },
     { href: "/research", label: "Problem versions", icon: Layers, match: (p) => p.startsWith("/research") || p.endsWith("/derive") },
     { href: "/runs", label: "Agent trials", icon: ScrollText, match: (p) => p.startsWith("/runs") },
     { href: "/compare", label: "Trial comparison", icon: GitCompareArrows, match: (p) => p.startsWith("/compare") },
