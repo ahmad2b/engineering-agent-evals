@@ -12,6 +12,8 @@ import { FormDialog } from "@/components/form-dialog";
 import { dialogFooter, dialogSubmit } from "@/lib/dialog";
 import { activeJob, catalogue, examplesIn, isExampleCollection, problemKey } from "@/lib/project";
 import { gateCounts } from "@/lib/results";
+import { GateMarks } from "@/components/evaluation-report";
+import { checksOf } from "@/lib/checks";
 import { actionsEnabled } from "@/lib/trust";
 import { presentation } from "@/lib/presentation";
 import { PageHeader, Tag } from "@/components/labels";
@@ -106,11 +108,16 @@ function VersionGrid({ id, collection, runs, comparisons }: {
             {collection.entries.map((e) => {
               const name = path.basename(e.dir);
               const foundation = path.dirname(e.dir) === path.join(ROOT, "problems");
+              const yours = !!PROJECT && path.dirname(e.dir) === path.join(PROJECT, "problems");
+              // Every problem opens on the same problem page as under Problems; the old entry view stays only for
+              // problems kept outside both the library and your project.
+              const problemHref = foundation ? `/problems/${name}?collection=${encodeURIComponent(id)}`
+                : yours ? `/author/${name}?collection=${encodeURIComponent(id)}` : workspaceHref({ collection: id, entry: e.entryId });
               return (
                 <tr key={e.entryId} className="align-top">
                   <th scope="row" className="sticky left-0 z-10 bg-background px-4 py-3 text-left font-normal">
-                    <Link className="font-medium hover:underline" href={foundation ? `/problems/${name}` : workspaceHref({ collection: id, entry: e.entryId })}>{presentation(name, {}).title}</Link>
-                    <div className="mt-0.5 text-xs text-muted-foreground">{e.inputs ? `Your inputs${e.inputs_source ? ` · ${e.inputs_source}` : ""}` : "Problem’s own instance"}</div>
+                    <Link className="font-medium hover:underline" href={problemHref}>{presentation(name, {}).title}</Link>
+                    {e.inputs ? <div className="mt-0.5 text-xs text-muted-foreground">Your inputs{e.inputs_source ? ` · ${e.inputs_source}` : ""}</div> : null}
                   </th>
                   {!columns.length ? <td className="border-l px-4 py-3 text-muted-foreground">—</td> : null}
                   {columns.map((run) => {
@@ -122,8 +129,10 @@ function VersionGrid({ id, collection, runs, comparisons }: {
                     const failing = found.result.verdicts.filter((v) => v.verdict === "fail" && kinds.get(v.requirement) === "gate").map((v) => v.requirement.replace(/_/g, " "));
                     return (
                       <td key={run.id} className="relative border-l px-4 py-3 hover:bg-muted/40">
-                        <Link href={workspaceHref({ file: found.ref, collection: id, run: run.id }, "/result")} className="after:absolute after:inset-0">
-                          {c.fail ? <span className="text-fail">{c.fail} of {c.total} must-pass fail</span> : c.unmeasured ? <span className="text-unmeasured">{c.unmeasured} unmeasured</span> : <span className="text-pass">All {c.total} pass</span>}
+                        <Link href={workspaceHref({ file: found.ref, collection: id, run: run.id }, "/result")} className="flex items-center gap-2 after:absolute after:inset-0">
+                          <GateMarks checks={checksOf(found.result)} />
+                          <span className={cn("text-xs", c.fail ? "text-fail" : c.unmeasured ? "text-unmeasured" : "text-muted-foreground")}>
+                            {c.total - c.fail - c.unmeasured} of {c.total} must-pass</span>
                         </Link>
                         {failing.length ? <div className="mt-0.5 text-xs text-muted-foreground">{failing.join(", ")}</div> : null}
                       </td>
