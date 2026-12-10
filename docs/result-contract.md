@@ -79,7 +79,7 @@ A result records who verified it, where, how independently of the system, and on
 
 ```json
 "verification": {
-  "by": "Vector OS structural checks, CI job 412",
+  "by": "the team's structural checks, CI job 412",
   "environment": "native: CalculiX 2.21 on the team's build agents",
   "independent_of_system": true,
   "independence_basis": "separate pipeline; the agent has no access to the checks or their inputs",
