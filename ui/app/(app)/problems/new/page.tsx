@@ -18,8 +18,8 @@ export default function NewProblemPage() {
       <div className="mt-2">
         <PageHeader title="New problem">
           Starts from a small working example (sizing an aluminium sheet under a mass limit), so every part already works. You then replace the
-          brief, the requirements and the sample answers with your own. Faster: ask your agent to author it with the{" "}
-          <Link href="/connect#author" className="underline underline-offset-4 hover:text-foreground">authoring skill</Link>, which writes and qualifies the evaluator and reports its assumptions.
+          brief, the requirements and the sample answers with your own. Faster: <Link href="/connect" className="underline underline-offset-4 hover:text-foreground">ask your connected agent</Link> to write it
+          from your brief; it writes and qualifies the evaluator and reports its assumptions.
         </PageHeader>
       </div>
       {actionsEnabled() && PROJECT ? (

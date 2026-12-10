@@ -9,8 +9,8 @@ export function connectInfo() {
     url,
     tokenFile,
     commands: {
-      codex: `export EVALS_MCP_TOKEN="$(cat ${tokenFile})"\ncodex mcp add engineering-evals --url ${url} --bearer-token-env-var EVALS_MCP_TOKEN`,
-      claude: `claude mcp add --transport http engineering-evals ${url} --header "Authorization: Bearer $(cat ${tokenFile})"`,
+      codex: `export EVALS_MCP_TOKEN="$(cat ${tokenFile})"\ncodex mcp add engineering-evals \\\n  --url ${url} \\\n  --bearer-token-env-var EVALS_MCP_TOKEN`,
+      claude: `claude mcp add --transport http engineering-evals ${url} \\\n  --header "Authorization: Bearer $(cat ${tokenFile})"`,
       other: JSON.stringify({ mcpServers: { "engineering-evals": { url, headers: { Authorization: "Bearer <contents of the token file>" } } } }, null, 2),
     },
   };
@@ -22,4 +22,19 @@ export function solvePrompt(agent = "<your agent name>") {
   return `Use the engineering-evals MCP server. List the problems, take ${FIRST_PROBLEM}, solve it in a new folder `
     + `in the current directory, and submit that folder with submit_work as system "${agent}". `
     + "Tell me the evaluation id when it is submitted.";
+}
+
+/** Copyable prompts for the Connect page: one setup (MCP), then plain requests. `where` says which folder to start the
+ * agent in, because the server refuses work folders inside the project and authoring writes into the project. */
+export function agentPrompts(project: string) {
+  return [
+    { key: "solve", title: "Solve a problem", where: "Start your agent in a folder outside the project, such as ~/evals-work",
+      prompt: `Use the engineering-evals MCP server: take ${FIRST_PROBLEM}, solve it in a new folder here, and submit that folder with submit_work as system "my-agent".` },
+    { key: "results", title: "See the result", where: "In the same session, after it submits",
+      prompt: "Use the engineering-evals MCP server: show me the result of the evaluation you just submitted, and explain what failed." },
+    { key: "compare", title: "Compare two evaluations", where: "Copy the earlier evaluation's id from its page under Evaluations",
+      prompt: "Use the engineering-evals MCP server: compare the evaluation you just submitted with evaluation <earlier id>, and tell me what changed." },
+    { key: "author", title: "Bring your own problem", where: `Start your agent in your project folder, ${project}, with the brief saved there`,
+      prompt: "Use the engineering-evals MCP server: read the authoring guide, then turn brief.md into a qualified problem named my-problem. Ask me about anything the brief leaves open." },
+  ];
 }

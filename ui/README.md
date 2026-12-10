@@ -18,7 +18,7 @@ It reads the repository one level up. To point it at another checkout, set `EVAL
 | An engineer wants to… | Where | What they see first |
 | --- | --- | --- |
 | See how an agent is doing | **Evaluations**, By agent | Each agent that submitted work (by the name it gave), the latest outcome per problem with each must-pass requirement shown, and its attempt history; each evaluation lists failed requirements first, with evidence, and offers a comparison with earlier evaluations of the same problem |
-| Connect an agent | **Connect an agent** | The MCP address, token location and one setup line per agent, plus the authoring skill |
+| Connect an agent | **Connect an agent** | One setup command per agent, then copyable prompts: solve a problem, see and compare results, bring your own problem |
 | Author a problem | **Problems → New problem** | The problem's files in order (brief, requirements, evaluator data and toolbox, settings), checks on every visit, sample answers and a Qualify button |
 | Understand a problem | **Problem** | A load-case schematic and the parameters (load, span, material, limits) read from the problem's inputs, next to the latest run: verdict strip and each measured quantity against its limit |
 | See how a system did | **Run** | The submitted geometry (STL, or the submitted mesh drawn on the schematic) beside the quantities and the verdict strip. Full verdicts, measurements by instrument, deliverables and logs follow |

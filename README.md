@@ -95,8 +95,9 @@ with you.
 
 ## Bring your own problems
 
-Copy `skills/engineering-eval-problem` into your agent's skills folder, start the agent in your evaluation project,
-and ask it to turn a brief or a past job into a problem. It writes:
+With your agent connected, start it in your evaluation project and ask it to turn a brief or a past job into a
+problem; the Connect page has the prompt. It reads the authoring guide from the server (also available as the agent
+skill `skills/engineering-eval-problem`) and writes:
 
 - the task statement (outcomes, inputs and deliverables, with no tools prescribed);
 - requirements, each with its basis;

@@ -11,7 +11,7 @@ Run an independent evaluator against engineering work, then use its recorded req
 Run it in the foundation checkout. It checks prerequisites, builds the workspace on first start, creates your project directory (`~/engineering-evals`, or `--project DIR`) and opens the browser on a private link. Then:
 
 - **Connect your agent** on the **Connect an agent** page: one line for Codex, Claude Code or any MCP client. Your agent lists problems, reads a task, solves it in its own environment and submits the folder of deliverables. Results appear under **Evaluations**, grouped by agent; compare any two evaluations of a problem.
-- **Bring your own problems** with the authoring skill (`skills/engineering-eval-problem`) and the MCP authoring tools, or by hand on the **Problems** page.
+- **Bring your own problems:** ask your connected agent, which reads the authoring guide from the server (also available as the skill `skills/engineering-eval-problem`), or write one by hand on the **Problems** page.
 - **Explore and evaluate by hand:** browse problems and example results (no Docker needed), upload work from any source, and use collections and version comparison.
 
 Workspace actions run the commands below and show them, so anything done in the browser can be repeated from a terminal or by a coding agent (`./evals --help`).
