@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { act, discard, Refused, uploads, writeUpload } from "@/lib/actions";
 import { ownProblem, type Expectation } from "@/lib/authoring";
 
-// Add a sample answer (a control case): the uploaded work plus expected.json saying what the evaluator should conclude.
+// Add a grader test (a control case): the uploaded work plus expected.json saying what the evaluator should conclude.
 export async function POST(request: NextRequest, { params }: { params: Promise<{ name: string }> }) {
   return act(request, async () => {
     const { name } = await params;

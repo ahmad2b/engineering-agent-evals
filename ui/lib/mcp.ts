@@ -255,13 +255,13 @@ export function createServer(client: () => { name: string; version?: string } | 
   }));
 
   server.registerTool("qualify_problem", {
-    description: "Run the problem's evaluator on every sample answer in controls/ and record whether each reaches its expected outcome. "
+    description: "Run the problem's evaluator on every grader test (known-good and deliberately wrong answers) in controls/ and record whether each reaches its expected outcome. "
       + "Runs as a job; poll problem_status. One job runs at a time.",
     inputSchema: z.object({ name: z.string() }),
   }, async ({ name }) => guarded(async () => {
     const p = ownProblem(name);
     if (!p) throw new Refused(`Unknown problem "${name}" in the user's project.`);
-    if (!p.controls.length) throw new Refused("Add at least one sample answer under controls/ first.");
+    if (!p.controls.length) throw new Refused("Add at least one grader test under controls/ first.");
     if (!(await docker()).ok) throw new Refused("Docker is not available. Ask the user to start Docker.");
     const job = startJob({ kind: "qualify", title: `Qualify ${name}`, argv: [script("check_controls.py"), p.dir], outcome: { problem: `project/${name}` } });
     return { job: job.id, status: "running", workspace: workspace(`/jobs/${job.id}`) };
