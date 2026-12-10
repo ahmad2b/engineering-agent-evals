@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   Cable,
-  BookOpen, Boxes, ChevronsLeft, ChevronsRight, FlaskConical, GitCompareArrows, Home, Layers, LibraryBig, Menu, Monitor, Moon,
-  PlugZap, ScrollText, Sun, X,
+  BookOpen, Boxes, ChevronRight, ChevronsLeft, ChevronsRight, FlaskConical, GitCompareArrows, Home, Layers, LibraryBig, Menu, Monitor, Moon,
+  ScrollText, Sun, X,
 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,8 @@ function Tip({ label, show, side = "right", children }: { label: string; show: b
   );
 }
 
-type Item = { href: string; label: string; icon: React.ComponentType<{ className?: string }>; match: (p: string) => boolean };
+type Sub = { href: string; label: string; match: (p: string) => boolean };
+type Item = { href: string; label: string; icon: React.ComponentType<{ className?: string }>; match: (p: string) => boolean; children?: Sub[] };
 
 const GROUPS: { label?: string; items: Item[]; muted?: boolean }[] = [
   { items: [{ href: "/", label: "Overview", icon: Home, match: (p) => p === "/" }] },
@@ -35,8 +36,11 @@ const GROUPS: { label?: string; items: Item[]; muted?: boolean }[] = [
   ] },
   { label: "Build on it", items: [
     { href: "/connect", label: "Connect an agent", icon: Cable, match: (p) => p.startsWith("/connect") },
-    { href: "/extend", label: "Extend and integrate", icon: PlugZap, match: (p) => p.startsWith("/extend") },
-    { href: "/guide", label: "Guide", icon: BookOpen, match: (p) => p.startsWith("/guide") },
+    { href: "/guide", label: "Guide", icon: BookOpen, match: (p) => p.startsWith("/guide"), children: [
+      { href: "/guide", label: "Terms", match: (p) => p === "/guide" },
+      { href: "/guide/questions", label: "Common questions", match: (p) => p.startsWith("/guide/questions") },
+      { href: "/guide/command-line", label: "Command line", match: (p) => p.startsWith("/guide/command-line") },
+    ] },
   ] },
   { label: "Research", muted: true, items: [
     { href: "/research", label: "Problem versions", icon: Layers, match: (p) => p.startsWith("/research") || p.endsWith("/derive") },
@@ -51,6 +55,7 @@ export function AppShell({ children, project }: { children: React.ReactNode; pro
   const path = usePathname();
   const [open, setOpen] = useState(false);          // mobile drawer
   const [collapsed, setCollapsed] = useState(false); // desktop rail
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({}); // groups with sub-pages
   useEffect(() => { setCollapsed(localStorage.getItem("evals-sidebar") === "collapsed"); }, []);
   useEffect(() => { setOpen(false); }, [path]);
   const toggle = () => setCollapsed((c) => { localStorage.setItem("evals-sidebar", c ? "open" : "collapsed"); return !c; });
@@ -62,8 +67,38 @@ export function AppShell({ children, project }: { children: React.ReactNode; pro
           {g.label && !compact ? <div className={cn("px-2 pb-1 text-[11px] font-medium tracking-wide uppercase", g.muted ? "text-muted-foreground/70" : "text-muted-foreground")}>{g.label}</div> : null}
           {g.label && compact ? <div className="mx-2 mb-2 border-t" /> : null}
           <ul className="grid gap-0.5">
-            {g.items.map(({ href, label, icon: Icon, match }) => {
+            {g.items.map(({ href, label, icon: Icon, match, children }) => {
               const active = match(path);
+              if (children && !compact) {
+                const isOpen = expanded[href] ?? active;
+                return (
+                  <li key={href}>
+                    <button type="button" aria-expanded={isOpen} onClick={() => setExpanded((e) => ({ ...e, [href]: !isOpen }))}
+                      className={cn("flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                        active ? "text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground")}>
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{label}</span>
+                      <ChevronRight className={cn("ml-auto size-4 shrink-0 transition-transform", isOpen && "rotate-90")} aria-hidden="true" />
+                    </button>
+                    {isOpen ? (
+                      <ul className="mt-0.5 ml-4 grid gap-0.5 border-l pl-2">
+                        {children.map((c) => {
+                          const on = c.match(path);
+                          return (
+                            <li key={c.href}>
+                              <Link href={c.href} aria-current={on ? "page" : undefined}
+                                className={cn("flex h-7 items-center rounded-md px-2 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                                  on ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground")}>
+                                <span className="truncate">{c.label}</span>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : null}
+                  </li>
+                );
+              }
               return (
                 <li key={href}>
                   <Tip label={label} show={compact}>

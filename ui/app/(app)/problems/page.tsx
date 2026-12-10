@@ -103,8 +103,8 @@ export default async function LibraryPage({ searchParams }: { searchParams: Work
             Turn a brief or a past job into a problem. It is graded, qualified and compared exactly like the library.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Link href={enabled ? "/problems/new" : "/extend"} className={buttonVariants({ variant: "default" })}>{enabled ? "New problem" : "How to add a problem"}</Link>
-            <Link href="/connect#author" className={buttonVariants({ variant: "outline" })}>Let your agent author one</Link>
+            <Link href={enabled ? "/problems/new" : "/guide/command-line#author"} className={buttonVariants({ variant: "default" })}>{enabled ? "New problem" : "How to add a problem"}</Link>
+            <Link href="/connect" className={buttonVariants({ variant: "outline" })}>Let your agent write one</Link>
           </div>
           {PROJECT ? <p className="mt-4 text-xs text-muted-foreground">Problems in <code className="font-mono">{PROJECT}/problems/</code> appear here.</p> : null}
         </div>
