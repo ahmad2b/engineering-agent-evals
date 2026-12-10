@@ -1,3 +1,6 @@
+import path from "node:path";
+import fs from "node:fs";
+import { ROOT } from "@/lib/sources";
 import Link from "next/link";
 import { CornerDownRight } from "lucide-react";
 import { allGradings, allProblems, allTrials, families } from "@/lib/repo";
@@ -5,6 +8,15 @@ import { controlsSummary, outcome, trialHref } from "@/lib/summary";
 import { OutcomeLabel, Verdict } from "@/components/evidence";
 
 export const metadata = { title: "Problem versions" };
+
+/**
+ * Why each version exists: one plain sentence in the problem's own lineage.md, next to its task.toml. Kept outside
+ * task.toml on purpose: task.toml is part of the problem's identity, and editing it would invalidate qualification.
+ */
+function lineage(name: string) {
+  const file = path.join(ROOT, "problems", name, "lineage.md");
+  return fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim() : null;
+}
 
 export default function ResearchPage() {
   const problems = allProblems();
@@ -29,7 +41,7 @@ export default function ResearchPage() {
         </span>
       </div>
       <p className="-mt-3 mb-6 max-w-[72ch] text-sm text-muted-foreground">
-        Every problem in the repository, including historical and derived versions, with Harbor agent trials.{" "}
+        How each problem came to be: originals kept as evidence, and each derived version with why it was made.{" "}
         <Link href="/runs" className="underline underline-offset-4">Runs</Link> and{" "}
         <Link href="/compare" className="underline underline-offset-4">Compare</Link> cover the trials. The curated problems are on the{" "}
         <Link href="/problems" className="underline underline-offset-4">Problems</Link> page.
@@ -74,7 +86,7 @@ export default function ResearchPage() {
                           <Link href={`/problems/${p.name}`} className="font-mono text-[13px] font-medium hover:underline">
                             {p.name}
                           </Link>
-                          <p className="mt-0.5 line-clamp-2 max-w-[56ch] text-muted-foreground">{p.description}</p>
+                          <p className="mt-0.5 max-w-[60ch] text-pretty text-muted-foreground">{lineage(p.name) ?? p.description}</p>
                         </div>
                       </div>
                     </td>
