@@ -60,7 +60,7 @@ export function QualificationRecord({ record }: { record: ControlRecord | null }
   </>;
 }
 
-function EvaluationTrust({ evaluation, result }: { evaluation: Evaluation; result: GraderRecord }) {
+export function EvaluationTrust({ evaluation, result }: { evaluation: Evaluation; result: GraderRecord }) {
   const q = evaluation.qualification;
   const instance = evaluation.instance;
   const ranges = Object.entries(q?.record?.tested_ranges ?? {});
@@ -186,7 +186,7 @@ export function ResultSummary({ g }: { g: GraderRecord }) {
 }
 
 /** Verification provenance as recorded: who, where, independence and qualification. Unknowns are said, never inferred. */
-function VerificationFacts({ v }: { v: Verification }) {
+export function VerificationFacts({ v }: { v: Verification }) {
   if (v.source === "not-recorded") return <p className="mt-2 text-sm text-muted-foreground">Who verified this result is not recorded.</p>;
   const independence = v.independent_of_system === true ? "yes" : v.independent_of_system === false ? "no" : "not declared";
   return <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
